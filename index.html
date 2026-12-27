@@ -1044,14 +1044,18 @@ const inn = (() => {
   return O;
 })();
 function blink() { const f = $('fade'); f.style.transition = 'none'; f.style.opacity = 1; void f.offsetWidth; f.style.transition = 'opacity .45s'; f.style.opacity = 0; }
-function crossDoor(x, z, a) { for (const q of air) { scene.remove(q.m); q.done?.(); } air.length = 0; me.g.position.set(x, 0, z); me.g.rotation.y = a; vel.set(0, 0, 0); trail = null; doorArm = false; doorT = 0; hold = 0; blink(); view(0, true); mood(0, true); }
+const want = { x: 0, z: 0 };                                          // 지금 가려는 방향. 벽에 막혀 멈춰 있어도 남아 있다
+/* 문이나 계단 쪽으로 걸어가고 있는지. (dx, dz)는 문으로 들어가는 방향, w는 문의 반 너비 */
+const heading = (x, z, dx, dz, w, from = -.25) => { const t = x * dx + z * dz, s = abs(x * dz - z * dx); return want.x * dx + want.z * dz > .6 && t > from && t < 1.2 && s < w; };
+function crossDoor(x, z, a) { for (const q of air) { scene.remove(q.m); q.done?.(); } air.length = 0; me.g.position.set(x, 0, z); me.g.rotation.y = a; vel.set(0, 0, 0); want.x = want.z = 0; trail = null; doorArm = false; doorT = 0; hold = 0; blink(); view(0, true); mood(0, true); }
 function goIn(z) { if (!z.o || !z.f.lv) return; room = z; inn.enter(z); crossDoor(RO.x, RO.z + 3.4, PI); }
 function goOut() { const z = room; if (!z) return; room = null; inn.g.visible = false; crossDoor(z.door.x, z.door.z + 1.05, 0); }
-/* 문 앞 칸에 잠깐 서 있으면 드나든다. 막 지나온 문은 한 번 벗어나야 다시 열린다 */
+/* 문이나 계단 쪽으로 걸어가면 바로 드나든다. 문 앞 칸에 잠깐 서 있어도 되는데, 이때 막 지나온 문은 한 번 벗어나야 다시 열린다 */
 function doors(dt) {
-  if (home) { const q = homeLocal(me.g.position), m = mansion.f.mats.find(m => abs(q.x - m.x) < .7 && abs(q.z - m.z) < .42); if (!m) { doorArm = true; doorT = 0; } else if (doorArm && (doorT += dt) > .3) m.to < 0 ? leaveHome() : goFloor(m.to); return; }
-  { const p = me.g.position, d = house.door; if (!room && abs(p.x - d.x) < .65 && abs(p.z - d.z) < .4) { if (doorArm && (doorT += dt) > .3) enterHome(); return; } }
-  const p = me.g.position, on = room ? abs(p.x - RO.x) < 1 && p.z > RO.z + 4.5 : ZONES.find(z => z.o && z.f.lv && abs(p.x - z.door.x) < .65 && abs(p.z - z.door.z) < .45);
+  if (home) { const q = homeLocal(me.g.position), go = mansion.f.mats.find(m => heading(q.x - m.x, q.z - m.z, m.dx, m.dz, m.w)), m = go || mansion.f.mats.find(m => abs(q.x - m.x) < .7 && abs(q.z - m.z) < .42); if (go) return go.to < 0 ? leaveHome() : goFloor(go.to); if (!m) { doorArm = true; doorT = 0; } else if (doorArm && (doorT += dt) > .3) m.to < 0 ? leaveHome() : goFloor(m.to); return; }
+  { const p = me.g.position, d = house.door; if (!room && heading(p.x - d.x, p.z - d.z, 0, -1, .9)) return enterHome(); if (!room && abs(p.x - d.x) < .65 && abs(p.z - d.z) < .4) { if (doorArm && (doorT += dt) > .3) enterHome(); return; } }
+  const p = me.g.position; if (room) { if (heading(p.x - RO.x, p.z - RO.z - 5.15, 0, 1, 1.2)) return goOut(); } else { const z = ZONES.find(z => z.o && z.f.lv && heading(p.x - z.door.x, p.z - z.door.z, 0, -1, .65, 0)); if (z) return goIn(z); }
+  const on = room ? abs(p.x - RO.x) < 1 && p.z > RO.z + 4.5 : ZONES.find(z => z.o && z.f.lv && abs(p.x - z.door.x) < .65 && abs(p.z - z.door.z) < .45);
   if (!on) { doorArm = true; doorT = 0; } else if (doorArm && (doorT += dt) > .3) room ? goOut() : goIn(on);
 }
 
@@ -1093,7 +1097,7 @@ const HOMES = [null,
 const ROOMS = {
   shack: ['오두막', '바람이 새고 지붕에서 물이 떨어지지만, 여기서 모든 게 시작돼요'], cabin: ['통나무집', '난로가 따뜻해요. 이제 제대로 된 침대에서 자요'], cottage: ['거실과 부엌', '햇살이 들어오고 고양이가 함께 살아요'],
   living: ['거실', '벽난로 앞 소파에서 하루의 피로를 풀어요'], kitchen: ['부엌', '목장에서 난 재료로 요리해요'], kitchen2: ['큰 부엌', '요리사 여럿이 한꺼번에 요리할 수 있어요'], bed: ['침실', '푹신한 침대에서 단잠을 자요'], master: ['안방', '커튼이 드리운 큰 침대가 있어요'], dining: ['식당', '온 가족이 둘러앉아 밥을 먹어요'], banquet: ['연회장', '손님을 모두 불러 잔치를 열 수 있어요'],
-  entry: ['현관', '어서 오세요! 안쪽으로 들어가 구경하세요'], hall: ['계단 복도', '계단 앞 칸에 서면 다른 층으로 가요'], grand: ['대계단 홀', '붉은 융단이 깔린 넓은 계단이에요'], bath: ['욕실', '거품 목욕을 하며 쉬어요'], spa: ['온천탕', '김이 오르는 따뜻한 물에 몸을 담가요'], laundry: ['세탁실', '흙 묻은 작업복을 깨끗하게 빨아요'], garden: ['온실', '일 년 내내 꽃이 피어요'],
+  entry: ['현관', '어서 오세요! 안쪽으로 들어가 구경하세요'], hall: ['계단 복도', '계단 쪽으로 걸어가면 다른 층으로 가요'], grand: ['대계단 홀', '붉은 융단이 깔린 넓은 계단이에요'], bath: ['욕실', '거품 목욕을 하며 쉬어요'], spa: ['온천탕', '김이 오르는 따뜻한 물에 몸을 담가요'], laundry: ['세탁실', '흙 묻은 작업복을 깨끗하게 빨아요'], garden: ['온실', '일 년 내내 꽃이 피어요'],
   dress: ['옷방', '옷과 모자, 구두를 모아 두었어요'], art: ['화실', '목장 풍경을 그림으로 남겨요'], lounge: ['쉼터', '창가에 앉아 차를 마셔요'], study: ['서재', '목장 살림을 꼼꼼히 기록해요'], kids: ['놀이방', '장난감 기차가 빙글빙글 달려요'], balcony: ['전망 난간', '난간 아래로 아래층이 내려다보여요'], library: ['도서관', '천장까지 책이 가득해요'], music: ['음악실', '그랜드 피아노와 하프가 있어요'], music2: ['음악실', '작은 연주회를 열어요'],
   game: ['오락실', '당구를 치고 오락기도 해요'], cinema: ['영화관', '큰 화면으로 영화를 봐요'], gym: ['운동실', '튼튼해야 목장 일도 잘해요'], ballroom: ['무도회장', '샹들리에 아래에서 춤을 춰요'], museum: ['미술관', '귀한 그림과 조각을 모았어요'], tea: ['다실', '향긋한 차와 과자가 있어요'], throne: ['왕좌의 방', '이 목장의 주인이 앉는 자리예요'], armory: ['갑옷의 방', '은빛 갑옷이 줄지어 지키고 있어요'], vault: ['보물 창고', '금화와 보석이 산더미예요'],
   aquarium: ['수족관', '커다란 어항에서 물고기가 헤엄쳐요'], observatory: ['천문대', '망원경으로 별을 보고, 행성이 머리 위를 돌아요'], pool: ['수영장', '집 안에서 물놀이를 해요'], skygarden: ['하늘 정원', '구름 가까운 곳에 나무와 분수가 있어요']
@@ -1350,13 +1354,15 @@ const mansion = (() => {
   const minus = (R, holes) => { let L = [R]; for (const h of holes) L = L.flatMap(a => { if (h[0] >= a[1] || h[1] <= a[0] || h[2] >= a[3] || h[3] <= a[2]) return [a]; const o = []; if (h[2] > a[2]) o.push([a[0], a[1], a[2], h[2]]); if (h[3] < a[3]) o.push([a[0], a[1], h[3], a[3]]); const z0 = max(a[2], h[2]), z1 = min(a[3], h[3]); if (h[0] > a[0]) o.push([a[0], h[0], z0, z1]); if (h[1] < a[1]) o.push([h[1], a[1], z0, z1]); return o; }); return L; };
   /* 난간: 두 점 사이 */
   const rail = (x0, z0, x1, z1) => { const l = hypot(x1 - x0, z1 - z0), n = max(1, Math.round(l / .32)), c = S.g ? GOLD : '#ffffff', L = [b(l + .1, .09, .13, S.g ? GOLD : S.w2, 0, .86, 0, S.g ? 1 : 0), b(l, .06, .1, S.w2, 0, .06), ...N(n + 1, i => [cy(.035, .045, .76, c === GOLD ? W0 : c, -l / 2 + i * l / n, .1, 0, 0, undefined, 7)]), ...two(s => [b(.18, .98, .18, S.g ? W0 : S.w2, s * l / 2, 0), o(.12, S.g ? GOLD : S.w, s * l / 2, 1.04, 0, 1, 1)])]; A(L, (x0 + x1) / 2, (z0 + z1) / 2, abs(x1 - x0) > abs(z1 - z0) ? 0 : PI / 2); };
+  /* 계단을 오르는(1), 내려가는(-1) 방향과 계단의 반 너비 */
+  const climb = (s, k) => s.dir === 'x' ? [k, 0, (s.z1 - s.z0) / 2] : [0, -k, (s.x1 - s.x0) / 2];
   function steps3(s) {
     const n = 15, L = [], c = S.g ? W0 : S.w; for (let i = 0; i < n; i++) { const y = (i + 1) * FH / n; if (s.dir === 'x') { const w = (s.x1 - s.x0) / n, x = s.x0 + (i + .5) * w; L.push(b(w + .02, y - .06, s.z1 - s.z0 - .1, i % 2 ? S.w : sh(S.w, 1.06), x, 0, (s.z0 + s.z1) / 2), b(w + .08, .07, s.z1 - s.z0, S.w2, x, y - .07, (s.z0 + s.z1) / 2), b(w + .09, .02, .95, S.a, x, y, (s.z0 + s.z1) / 2)); if (i % 2) L.push(cy(.035, .035, .8, '#ffffff', x, y, s.z1 - .07, 0, undefined, 7)); }
       else { const w = (s.z1 - s.z0) / n, z = s.z1 - (i + .5) * w, X = (s.x0 + s.x1) / 2, W = s.x1 - s.x0; L.push(b(W - .1, y - .06, w + .02, i % 2 ? c : sh(c, .95), X, 0, z), b(W, .07, w + .07, S.g ? '#efe2c6' : S.w2, X, y - .07, z, 1), b(W * .62, .02, w + .08, S.a, X, y, z), b(W * .62, FH / n - .05, .03, S.a, X, y - FH / n, z + w / 2 + .03), ...two(t => [b(.05, .021, w + .08, GOLD, X + t * W * .31, y, z, 1)])); if (i % 2) L.push(...two(t => [cy(.04, .05, .8, W0, X + t * (W / 2 - .1), y, z, 1, undefined, 7)])); } }
     const len = s.dir === 'x' ? s.x1 - s.x0 : s.z1 - s.z0, a = Math.atan2(FH, len), H2 = hypot(FH, len); if (s.dir === 'x') L.push(b(H2, .1, .13, S.w2, (s.x0 + s.x1) / 2, FH / 2 + .95, s.z1 - .07, 0, [0, 0, a])); else L.push(...two(t => [b(.15, .1, H2, S.g ? GOLD : S.w2, (s.x0 + s.x1) / 2 + t * ((s.x1 - s.x0) / 2 - .1), FH / 2 + .95, (s.z0 + s.z1) / 2, S.g ? 1 : 0, [a, 0, 0])]));
     A(L, 0, 0, 0, { n: 1 }); q.rects.push({ x: (s.x0 + s.x1) / 2, z: (s.z0 + s.z1) / 2, hx: (s.x1 - s.x0) / 2, hz: (s.z1 - s.z0) / 2 });
   }
-  const mats2 = new Map(), mat = (id, label, x, z, to) => { let m = mats2.get(id); if (!m) mats2.set(id, m = doorMat(label)); m.draw(); m.m.position.set(x, .055, z); m.m.userData.keep = 1; q.g.add(m.m); q.mats.push({ x, z, to, d: m }); };
+  const mats2 = new Map(), mat = (id, label, x, z, to, dx = 0, dz = 1, w = 1.2) => { let m = mats2.get(id); if (!m) mats2.set(id, m = doorMat(label)); m.draw(); m.m.position.set(x, .055, z); m.m.userData.keep = 1; q.g.add(m.m); q.mats.push({ x, z, to, d: m, dx, dz, w }); };
   function floor3(k, below) {
     const F = H.fl[k], { hx, hz } = H, wh = H.h, g = new THREE.Group(); q = { g, G: [], rects: [], live: [], mats: [], rooms: [], back: -hz, k, F }; O.floors[k] = q;
     const row = (L, i, T, B) => { let x = -hx; const w = sum(L.map(r => r[0])); return L.map(([v, t, f = '']) => { const r = { t, f, row: i, L: x, R: x += v * hx * 2 / w, T, B }; r.X = (r.L + r.R) / 2; r.Z = (T + B) / 2; r.k = skin(t); q.rooms.push(r); return r; }); };
@@ -1387,7 +1393,7 @@ const mansion = (() => {
     const lap = (a, c) => [max(a.L, c.L), min(a.R, c.R)], len = ([a, c]) => c - a, best = (r, L) => L.reduce((m, v) => len(lap(r, v)) > len(lap(r, m)) ? v : m);
     for (const f of Fr) for (const r of Bk) { const [a, c] = lap(f, r); if (c - a < .05) continue; const main = best(f, Bk) === r; if (main && f.f === 'o') continue; if ((main || best(r, Fr) === f) && c - a > 2.8) { const m = (a + c) / 2; seg(a, sp, m - 1.15, sp, 1.05, wc(r), wc(f)); seg(m + 1.15, sp, c, sp, 1.05, wc(r), wc(f)); A([...post(m - 1.15, sp, 1.05), ...post(m + 1.15, sp, 1.05)], 0, 0, 0, { n: 1 }); } else seg(a, sp, c, sp, 1.05, wc(r), wc(f)); }
     /* 계단과 칸 */
-    if (stairs) { steps3(stairs); mat('u' + k, `${k + 2}층으로`, ...stairs.foot, k + 1); } for (const s of below) mat('d' + k, `${k}층으로`, ...s.top, k - 1);
+    if (stairs) { steps3(stairs); mat('u' + k, `${k + 2}층으로`, ...stairs.foot, k + 1, ...climb(stairs, 1)); } for (const s of below) mat('d' + k, `${k}층으로`, ...s.top, k - 1, ...climb(s, -1));
     for (const r of q.rooms) FIT[r.t](r);
     join(q.G, q.rects).forEach((geo, i) => { if (geo) g.add(mesh(geo, [MAT, SHINY, LIT, PANE][i], i < 2)); }); q.G = null; root.add(g); return stairs ? [stairs] : [];
   }
@@ -1415,7 +1421,7 @@ const mansion = (() => {
   return O;
 })();
 const homeLocal = p => ({ x: p.x - HO.x, z: p.z - HO.z });
-function enterHome() { if (room) return; home = { lv: house.lv, fl: 0 }; mansion.build(house.lv); mansion.show(0); const m = mansion.f.mats.find(m => m.to < 0); crossDoor(HO.x + m.x, HO.z + m.z - .2, PI); say(`${HOMES[house.lv].n}에 들어왔어요. ${HOMES[house.lv].fl.length > 1 ? '계단 앞 칸에 서면 다른 층으로 가요' : '집을 레벨업하면 더 넓어지고 새 방이 생겨요'}`, 4); }
+function enterHome() { if (room) return; home = { lv: house.lv, fl: 0 }; mansion.build(house.lv); mansion.show(0); const m = mansion.f.mats.find(m => m.to < 0); crossDoor(HO.x + m.x, HO.z + m.z - .2, PI); say(`${HOMES[house.lv].n}에 들어왔어요. ${HOMES[house.lv].fl.length > 1 ? '계단 쪽으로 걸어가면 다른 층으로 가요' : '집을 레벨업하면 더 넓어지고 새 방이 생겨요'}`, 4); }
 function goFloor(k) { const from = home.fl; home.fl = k; mansion.show(k); const m = mansion.f.mats.find(m => m.to === from); crossDoor(HO.x + m.x, HO.z + m.z, 0); }
 function leaveHome() { if (!home) return; home = null; mansion.root.visible = false; crossDoor(house.door.x, house.door.z + .35, 0); }
 
@@ -1634,7 +1640,7 @@ function step(dt) {
     let ix = (key.has('ArrowRight') || key.has('KeyD')) - (key.has('ArrowLeft') || key.has('KeyA')), iz = (key.has('ArrowDown') || key.has('KeyS')) - (key.has('ArrowUp') || key.has('KeyW')), slow = 1;
     if (ix || iz) trail = null;
     else if (trail) { while (trail.length && hypot(trail[0][0] - p.x, trail[0][1] - p.z) < (trail.length > 1 ? .3 : .1)) trail.shift(); if (!trail.length) trail = null; else { ix = trail[0][0] - p.x; iz = trail[0][1] - p.z; if (trail.length === 1) slow = clamp(hypot(ix, iz) * 2.2, .15, 1); } }
-    L = hypot(ix, iz); const sp = L ? speedOf() * slow : 0; if (L) { ix /= L; iz /= L; }
+    L = hypot(ix, iz); const sp = L ? speedOf() * slow : 0; if (L) { ix /= L; iz /= L; } want.x = ix; want.z = iz;
     const e = 1 - Math.exp(-(trail ? 16 : 11) * dt), ox = p.x, oz = p.z; vel.x = mix(vel.x, ix * sp, e); vel.z = mix(vel.z, iz * sp, e);
     if (stormOn() && !room && !home && wx.t > LIMIT.storm) { const [x, z] = torPos(), a = p.x - x, b = p.z - z, d = hypot(a, b) || 1; if (d < 6) { p.x += (a / d - b / d) * (6 - d) * dt * 1.4; p.z += (b / d + a / d) * (6 - d) * dt * 1.4; } }
     p.x += vel.x * dt; p.z += vel.z * dt; keepIn(p); pushIn(p); if (room || home) keepIn(p);
@@ -1942,7 +1948,7 @@ const guide = (() => {
       p('작은 밭 하나로 시작해서 농장 8곳을 열고, 낡은 오두막을 하늘 궁전으로 키우는 게임이에요.'),
       h('ol', 'gs', [['심기', '밭이나 우리를 걸으면 저절로 심거나 먹이를 줘요'], ['거두기', '다 자란 것 가까이 가면 가방에 담겨요'], ['가공하기', '공장에 넣으면 더 비싼 제품이 돼요'], ['팔기', '판매처 앞 칸에 서면 손님에게 팔려요'], ['키우기', '번 돈으로 농장, 로봇, 집을 레벨업해요']].map(([a, b]) => h('li', '', h('b', '', a), h('span', '', b)))),
       ...folds([
-        fold(title('조작 방법', '움직이기, 물건 사기, 카메라'), () => list('가고 싶은 곳을 누르거나 방향키, WASD로 움직여요', `바닥의 값이 적힌 칸 위에 ${HOLD}초 서 있으면 사져요`, '집이나 공장 건물을 누르면 문 앞으로 걸어가 안으로 들어가요', '오른쪽 위 작은 지도를 눌러도 그곳으로 가요', 'Shift를 누른 채 휠을 굴리면 카메라 거리가 바뀌어요. 메뉴에서도 고를 수 있어요', '날씨에 대처하는 단추는 스페이스로도 누를 수 있어요')),
+        fold(title('조작 방법', '움직이기, 물건 사기, 카메라'), () => list('가고 싶은 곳을 누르거나 방향키, WASD로 움직여요', `바닥의 값이 적힌 칸 위에 ${HOLD}초 서 있으면 사져요`, '집이나 공장 건물을 누르면 문 앞으로 걸어가 안으로 들어가요', '문이나 계단 쪽으로 걸어가면 바로 드나들어요', '오른쪽 위 작은 지도를 눌러도 그곳으로 가요', 'Shift를 누른 채 휠을 굴리면 카메라 거리가 바뀌어요. 메뉴에서도 고를 수 있어요', '날씨에 대처하는 단추는 스페이스로도 누를 수 있어요')),
         fold(title('하루의 흐름', `하루는 ${sum(DAY.map(d => d[2]))}초`), () => [table('하루는 세 때로 나뉘어요', ['때', '길이'], DAY.map(d => [d[1], `${d[2]}초`])), p('밤에는 농장을 노리는 동물이 더 자주 나타나요. 날씨는 하루가 새로 시작될 때 정해져요.')]),
         fold(title('판매처와 손님', '왼쪽은 식물, 오른쪽은 축산물'), () => list('왼쪽 끝 식물 판매처에서는 토마토, 옥수수, 호박, 딸기와 그 제품을 팔아요', '오른쪽 끝 축산물 판매처에서는 달걀, 우유, 양털, 타조알과 그 제품을 팔아요', '손님 머리 위 그림이 사고 싶은 물건이고, 숫자가 개수예요', '손님은 많이 쌓인 물건을 더 자주 찾고, 많이 쌓일수록 한꺼번에 많이 사요')),
         fold(title('저장하기', ONLINE ? `브라우저 저장 칸 ${SLOTS}개` : '저장 파일로 보관'), () => ONLINE ? list(`이 기기의 브라우저에 저장 칸 ${SLOTS}개가 있어요`, '약 30초마다, 물건을 살 때, 화면을 떠날 때 저절로 저장돼요', '메뉴의 "파일로 내보내기"로 따로 보관하거나 다른 기기로 옮길 수 있어요') : list('저장 단추를 누르고 저장할 파일을 정해요', '파일을 정하면 약 30초마다, 물건을 살 때 같은 파일에 저절로 저장돼요', '첫 화면의 "저장 파일 불러오기"로 이어서 해요'))
