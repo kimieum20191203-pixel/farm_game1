@@ -1,0 +1,9 @@
+# 비밀번호와 데이터베이스 주소는 절대 올리지 않는다
+.env
+.env.*
+node_modules/
+.vercel/
+# 개인 저장 파일
+목장게임_*.json
+.DS_Store
+Thumbs.db
