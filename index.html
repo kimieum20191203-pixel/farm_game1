@@ -621,7 +621,7 @@ ZONES.forEach(z => {
 });
 /* 주인집 */
 const house = { lv: 1, g: new THREE.Group(), rect: wall(HOUSE.x, HOUSE.z, 2, 1.5), smoke: [], show: 1 }; house.g.position.set(HOUSE.x, 0, HOUSE.z); scene.add(house.g); house.door = { x: HOUSE.x, z: 1.4 }; house.mat = doorMat('집 안으로'); house.mat.m.position.set(HOUSE.x, .17, 1.4); scene.add(house.mat.m);
-const HUP = ['', '', '이동 속도 +10%', '이동 속도 +10%', '가방 +10칸, 싣고 내리는 속도 2배', '가방 +10칸. 이제 날씨가 바뀌어요', '가방 +10칸', '새 탑이 생겨요. 농장을 노리는 동물이 나타나기 시작해요', '두 번째 탑이 생겨요. 멧돼지와 곰이 나타나요', '황금 지붕의 저택. 드물게 폭풍이 와요', '위풍당당한 성이 돼요', '가방 +10칸', '가방 +10칸. 가장 높고 화려한 궁전'];
+const HUP = ['', '', '이동 속도 +10%', '이동 속도 +10%', '가방 +10칸, 싣고 내리는 속도 2배', '가방 +10칸. 이제 날씨가 바뀌어요', '가방 +10칸', '새 탑이 생겨요. 농장을 노리는 동물이 나타나기 시작해요', '두 번째 탑이 생겨요. 멧돼지와 곰이 나타나요', '황금 지붕의 저택. 드물게 폭풍이 와요', '위풍당당한 성이 돼요', '가방 +10칸, 싣고 내리는 속도 3배', '가방 +10칸. 가장 높고 화려한 궁전'];
 mkPad(LOT.x, 5.75, { price: () => TRK.n && TRK.n < 4 ? TRUCKCOST[TRK.n] : 0, l: () => `트럭 ${TRK.n + 1}대째`, tip: () => `로봇 트럭을 한 대 더 사요. 한 번에 100개를 싣고 모든 농장이 함께 써요 (지금 ${TRK.n}대, 최고 4대)`, buy: () => { TRK.n++; drawTexts(); say(`로봇 트럭이 ${TRK.n}대가 됐어요`, 4); party(LOT.x, 0, '#ff8a3c'); } });
 mkPad(0, 4.35, { house: 1, price: () => house.lv < 12 ? homeCost(house.lv) : 0, l: () => `집 레벨 ${house.lv + 1}`, tip: () => house.lv < 12 ? `${HUP[house.lv + 1]}. 집 안: ${homeTip(house.lv + 1)}` : '가장 높은 레벨이에요', buy: upHouse });
 
@@ -823,7 +823,7 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 /* 집 레벨 효과 */
 const capOf = () => (CH[ch].cap || 30) + homeBag(house.lv);
 const speedOf = () => 5 * (CH[ch].speed || 1) * (1 + homeWalk(house.lv)) * wetK();
-const handOf = () => house.lv >= 4 ? 2 : 1;
+const LIFT = 1 / 15, homeHand = lv => lv >= 11 ? 3 : lv >= 4 ? 2 : 1, handOf = () => homeHand(house.lv);
 const tip = t => { const e = $('tip'); if (e.textContent !== t) { e.textContent = t; e.hidden = !t; } };
 const say = (t, s = 2.6) => { note = t; noteT = s; };
 function hudBag() { const n = bag.length, m = capOf(); $('bag').querySelector('b').textContent = `${n}/${m}`; $('bag').querySelector('u i').style.width = min(100, n / m * 100) + '%'; }
@@ -1555,7 +1555,7 @@ $('act').firstElementChild.onclick = () => { wxAct(); c.focus({ preventScroll: t
 let onPad = null, padZone = null, holdZ = null;
 function logic(dt) {
   play += dt; clock += dt; if (clock >= 150) { clock -= 150; if (!stormOn()) rollWx(); } cd = max(0, cd - dt); stepWx(dt); const stop = blocked(), shut = sheltered();
-  const p = me.g.position, cap = capOf(), hand = handOf(); takeT -= dt; sellT -= dt; mark = '';
+  const p = me.g.position, cap = capOf(), hand = handOf(); takeT = max(-dt, takeT - dt); sellT = max(-dt, sellT - dt); mark = '';   // 화면이 느려도 시간만큼 옮기도록 남은 시간을 이어 간다
   for (const z of ZONES) {
     if (!z.o) continue; const g = stop ? 0 : dt / z.grow, mine = abs(p.x - z.x) < 6.2 && abs(p.z - z.z) < 4.6;
     for (const c of z.cells) {
@@ -1567,13 +1567,13 @@ function logic(dt) {
     if (shut || abs(p.z - z.cz + 2.6) > 1.3) continue;
     /* 공장 앞에 쌓인 원물과 가공물: 앞에 서면 그 물건을 집는다 */
     const k = z.piles.findIndex(q => q.on && abs(p.x - q.x) < .64);
-    if (k >= 0) { mark = 'out' + z.i + '_' + k; const have = k ? z.f.out[k - 1] : z.box; if (have > 0 && bag.length < cap && takeT <= 0) { takeT = .05 / hand; k ? z.f.out[k - 1]-- : z.box--; bag.push(z.i * 4 + k); late++; hudBag(); fly(ITEMS[z.i * 4 + k].geo, V(z.piles[k].x, .7, z.home.z), backTop, .3, .8, () => { late = max(0, late - 1); }); } }
-    else if (z.f.lv && z.r.lv < 2 && abs(p.x - z.inP.x) < .85) { mark = 'in' + z.i; const i = bag.lastIndexOf(z.i * 4); if (i >= 0 && sellT <= 0) { sellT = .055 / hand; const from = backTop(); bag.splice(i, 1); late = min(late, bag.length); z.f.inq++; hudBag(); fly(z.k.item, from, () => V(z.inP.x, 1, z.cz - 4.3), .32, .8); } }
+    if (k >= 0) { mark = 'out' + z.i + '_' + k; while (takeT <= 0 && (k ? z.f.out[k - 1] : z.box) > 0 && bag.length < cap) { takeT += LIFT / hand; k ? z.f.out[k - 1]-- : z.box--; bag.push(z.i * 4 + k); late++; hudBag(); fly(ITEMS[z.i * 4 + k].geo, V(z.piles[k].x, .7, z.home.z), backTop, .3, .8, () => { late = max(0, late - 1); }); } }
+    else if (z.f.lv && z.r.lv < 2 && abs(p.x - z.inP.x) < .85) { mark = 'in' + z.i; for (let i; sellT <= 0 && (i = bag.lastIndexOf(z.i * 4)) >= 0;) { sellT += LIFT / hand; const from = backTop(); bag.splice(i, 1); late = min(late, bag.length); z.f.inq++; hudBag(); fly(z.k.item, from, () => V(z.inP.x, 1, z.cz - 4.3), .32, .8); } }
   }
   if (!stormOn()) stepTrucks(dt);
   /* 판매 칸: 그 판매처가 다루는 물건만 내려놓는다 */
   onPad = SHOPS.find(s => max(abs(p.x - s.pad.x), abs(p.z - s.pad.z)) < s.pad.r) || null;
-  if (onPad && !shut && sellT <= 0) { const s = onPad, i = bag.findLastIndex(t => ITEMS[t].kind === s.kind); if (i >= 0) { sellT = .055 / hand; const from = backTop(), [t] = bag.splice(i, 1); late = min(late, bag.length); stock[t]++; s.dirty = true; hudBag(); learned = max(learned, 3); fly(ITEMS[t].geo, from, () => binPos(s, t), .38, 1.1); } }
+  if (onPad && !shut) { const s = onPad; for (let i; sellT <= 0 && (i = bag.findLastIndex(t => ITEMS[t].kind === s.kind)) >= 0;) { sellT += LIFT / hand; const from = backTop(), [t] = bag.splice(i, 1); late = min(late, bag.length); stock[t]++; s.dirty = true; hudBag(); learned = max(learned, 3); fly(ITEMS[t].geo, from, () => binPos(s, t), .38, 1.1); } }
   if (!stormOn()) for (const s of SHOPS) {
     const u = s.line[0]; if (!u) continue; const [ax, az] = s.slot(0), q = u.g.position; u.cool -= dt; const here = hypot(q.x - ax, q.z - az) < .2;
     if (here && u.got >= u.want) { if (u.cool <= 0) leave(u); }
@@ -1968,7 +1968,7 @@ const guide = (() => {
     home: ['집', () => [
       p('집은 12레벨까지 있고, 레벨마다 겉모습과 집 안이 모두 달라요. 레벨 6부터 2층, 레벨 11부터 3층이에요. 집을 누르면 집 안과 방을 볼 수 있어요.'),
       ...folds(HOMES.slice(1).map((H, i) => { const lv = i + 1, n = sum(H.fl.map(f => f.back.length + (f.front || []).length)); return fold([outside(lv), title(`레벨 ${lv}. ${H.n}`, lv > 1 ? `올리는 값 ${W(homeCost(lv - 1))}` : '처음부터 있는 집', lv > 1 ? HUP[lv] : '여기서 모든 게 시작돼요', `${H.fl.length}층, 공간 ${n}개`)], () => [
-        h('p', 'gb', `이 레벨의 능력: 가방 +${homeBag(lv)}칸, 걷는 속도 +${Math.round(homeWalk(lv) * 100)}%${lv > 3 ? ', 싣고 내리는 속도 2배' : ''}`),
+        h('p', 'gb', `이 레벨의 능력: 가방 +${homeBag(lv)}칸, 걷는 속도 +${Math.round(homeWalk(lv) * 100)}%${homeHand(lv) > 1 ? `, 싣고 내리는 속도 ${homeHand(lv)}배` : ''}`),
         ...H.fl.flatMap((f, k) => [h('h4', '', H.fl.length > 1 ? `${k + 1}층` : '집 안'), inside(lv, k), h('ul', 'gr', [...f.back, ...(f.front || [])].map(r => h('li', '', h('b', '', ROOMS[r[1]][0]), h('span', '', ROOMS[r[1]][1]))))])]); }))]],
     animal: ['동물', () => [
       h('h3', '', '함께 사는 동물'), p('먹이를 주면 농장에서 좋은 것을 내어 줘요.'),
