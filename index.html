@@ -86,6 +86,10 @@ button:disabled{cursor:default;color:#a48d72;background:#efe2bf}button.plate:act
 @media(max-height:460px){#menu{padding:10px 14px}#menu>div{gap:7px 12px;margin-top:4px}#menu .big,#menu .seg button,#m-tune,#menu .x,#cheat input,#cheat button{height:34px}.mrow{gap:2px}#cheat{gap:2px}}
 /* 세로 휴대폰: 안내창을 얼굴 아래로 내려 넓게 쓴다 */
 @media(max-width:620px){#tip{left:10px;top:74px;transform:none;text-align:left}#map,#b-map{top:160px}}
+/* 튜토리얼 */
+#tut{left:50%;top:14px;transform:translateX(-50%);width:min(470px,calc(100vw - 440px));flex-direction:column;padding:10px 16px 12px;border-color:#e79a14}body:not(.tut) #tut{display:none!important}#tut div{display:flex;align-items:center;justify-content:space-between;gap:10px}#tut b{font-weight:400;font-size:17px;color:#b0301f}#tut span{font-size:20px;line-height:1.3;margin-top:4px}#tut u{margin-top:8px;height:10px}#tut i{background:var(--leaf);transition:width .2s}#tut button{pointer-events:auto;height:32px;padding:0 12px;border-width:2px;border-radius:12px;font-size:15px;background:#fff;box-shadow:none;flex:none}
+@media(max-width:760px),(max-height:460px){#tut{width:min(430px,calc(100vw - 340px));padding:7px 12px 9px;top:10px}#tut span{font-size:17px}#tut b{font-size:15px}}
+@media(max-width:620px){#tut{left:10px;top:74px;transform:none;width:calc(100vw - 92px)}.tut #map,.tut #b-map{top:220px}}
 /*guide*/
 #guide{width:min(980px,calc(100vw - 24px));height:calc(100vh - 24px);height:calc(100dvh - 24px);max-height:900px;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:18px 18px 0}
 #g-tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#g-tabs button{height:44px;padding:0 4px;border:3px solid var(--edge);border-radius:14px;background:#fff}#g-tabs button[aria-selected=true]{background:var(--leaf);border-color:#2c7429;color:#fff}
@@ -112,9 +116,10 @@ button:disabled{cursor:default;color:#a48d72;background:#efe2bf}button.plate:act
 <canvas id="c" tabindex="0" aria-label="목장 게임 화면. 가고 싶은 곳을 누르거나 방향키, WASD로 움직이고, Shift를 누른 채 휠을 굴려 카메라 거리를 조절합니다."></canvas>
 <button class="hud game" id="who" aria-label="캐릭터 바꾸기"><b id="cd" hidden></b><img alt="" id="face"><span class="plate">소년</span></button>
 <div class="hud plate game" id="tip" role="status"></div>
+<div class="hud plate game" id="tut" role="status"><div><b></b><button class="plate"></button></div><span></span><u><i></i></u></div>
 <div class="hud plate game" id="money"><i></i><b>150</b></div>
 <div class="hud game" id="tools"><button class="plate" id="b-store">상점</button><button class="plate" id="b-menu">메뉴</button></div>
-<canvas class="hud plate game" id="map" width="280" height="280" role="button" tabindex="0" aria-label="목장 지도. 누르면 작은 단추로 접습니다."></canvas>
+<canvas class="hud plate game" id="map" width="280" height="280" role="button" tabindex="0" aria-label="목장 지도. 누르면 지도가 작아집니다."></canvas>
 <button class="hud plate game" id="b-map" aria-label="지도 펼치기"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M3 8l8-4 10 4 8-4v20l-8 4-10-4-8 4z" fill="#a9d86c" stroke="#4a2c17" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 4v20M21 8v20" stroke="#4a2c17" stroke-width="2"/><circle cx="16" cy="14" r="3.4" fill="#e5402e" stroke="#fff" stroke-width="1.6"/></svg></button>
 <div class="hud plate game" id="bag"><div><span>가방</span><b>0/30</b></div><u><i></i></u></div>
 <div class="hud plate game" id="clock"><b>낮</b><u><i></i></u><span id="wx">☀️ 맑음</span><span id="buff" hidden></span></div>
@@ -719,12 +724,12 @@ ZONES.forEach(z => {
   const py = cz + 6.9; z.pads = [
     mkPad(cx, py, { price: () => z.o || !openAt(z) ? 0 : z.price, l: () => `${z.name} 농장`, tip: () => `${z.name} 농장`, buy: () => openFarm(z) }),
     mkPad(cx - 2.3, py, { price: () => z.o && z.r.lv < 2 ? robotCost(z, z.r.lv) : 0, need: () => z.r.lv && !z.f.lv ? '이 로봇은 공장에서 일해요. 먼저 오른쪽 버튼에서 공장을 지어 주세요' : '', l: () => BOTS[z.r.lv], tip: () => [z.kind === 'p' ? '씨앗을 심고 거두는 일을 도와주는 로봇' : '먹이를 주고 거두는 일을 도와주는 로봇', '공장에서 제품을 대신 만들어 주는 로봇'][z.r.lv], buy: () => upRobot(z) }),
-    mkPad(cx + 2.3, py, { price: () => z.o && z.f.lv < 3 ? farmCost(z, z.f.lv) : 0, l: () => `농장 레벨 ${z.f.lv + 2}`, tip: () => `${josa(ITEMS[z.i * 4 + z.f.lv + 1].name, '을', '를')} 만드는 공장`, buy: () => upFarm(z) })];
+    mkPad(cx + 2.3, py, { price: () => z.o && z.f.lv < 3 ? farmCost(z, z.f.lv) : 0, l: () => z.f.lv ? `농장 레벨 ${z.f.lv + 2}` : '공장 짓기', tip: () => `${josa(ITEMS[z.i * 4 + z.f.lv + 1].name, '을', '를')} 만드는 공장`, buy: () => upFarm(z) })];
   z.matT = 0; z.guard = {}; z.guardG = new THREE.Group(); G.add(z.guardG);
 });
 /* 주인집 */
 const house = { lv: 1, part: 0, g: new THREE.Group(), rect: wall(HOUSE.x, HOUSE.z, 2, 1.5), smoke: [], show: 1 }; house.g.position.set(HOUSE.x, 0, HOUSE.z); scene.add(house.g); house.door = { x: HOUSE.x, z: 1.4 }; house.mat = doorMat('집 안으로'); house.mat.m.position.set(HOUSE.x, .17, 1.4); scene.add(house.mat.m);
-const HUP = ['', '', '걷는 속도 +10%', '가방 +10칸', '가방 +20칸', '싣고 내리는 속도 2배. 날씨가 바뀌고 참새가 나타나요', '걷는 속도 +20%. 까마귀와 뱀도 나타나요', '가방 +50칸. 사슴과 들개도 나타나요', '걷는 속도 +30%. 멧돼지와 곰도 나타나요', '싣고 내리는 속도 3배. 드물게 폭풍이 와요', '걷는 속도 +40%, 가방 +80칸. 일요일에 무지개 다리로 모험을 떠나요', '생산과 트럭 속도 +15%, 인물을 기다리지 않고 바꿔요', '생산과 트럭 속도 +30%, 걷는 속도 +50%, 가방 +100칸, 손님이 0.5초 만에 사요', '생산과 트럭 속도 +50%, 구름 기차가 다니고, 손님이 천사로 변하고, 왼쪽 위 문이 열려요', '생산과 트럭 속도 +100%, 밤손님이 오고, 내일 날씨를 미리 알고, 오른쪽 위 문이 열려요', '아기 용을 키우고, 이름을 새긴 거대 동상을 세울 수 있어요'];
+const HUP = ['', '', '걷는 속도 +10%', '가방 +10칸', '가방 +20칸', '물건 옮기는 속도 2배. 날씨가 바뀌고 참새가 나타나요', '걷는 속도 +20%. 까마귀와 뱀도 나타나요', '가방 +50칸. 사슴과 들개도 나타나요', '걷는 속도 +30%. 멧돼지와 곰도 나타나요', '물건 옮기는 속도 3배. 드물게 폭풍이 와요', '걷는 속도 +40%, 가방 +80칸. 일요일에 무지개 다리로 모험을 떠나요', '농장과 트럭 속도 +15%, 캐릭터를 기다리지 않고 바꿔요', '농장과 트럭 속도 +30%, 걷는 속도 +50%, 가방 +100칸, 손님이 0.5초 만에 사요', '농장과 트럭 속도 +50%, 구름 기차가 다니고, 손님이 천사로 변하고, 왼쪽 위 문이 열려요', '농장과 트럭 속도 +100%, 밤손님이 오고, 내일 날씨를 미리 알고, 오른쪽 위 문이 열려요', '아기 용을 키우고, 이름을 새긴 거대 동상을 세울 수 있어요'];
 /* 13~15레벨은 값을 네 번에 나누어 내고, 낼 때마다 성이 한 부분씩 지어진다 */
 const PARTS = { 13: ['구름 받침', '무지개 다리', '구름 탑', '하늘 성 완성'], 14: ['달빛 등불', '천문대', '초승달 탑', '달빛 성 완성'], 15: ['황금 성벽', '보물 더미', '용의 탑', '전설의 성 완성'] }, quest = { vip: 0, storm: 0 };
 const QUEST = { 13: ['VIP에게 물건 팔기', 3, () => quest.vip], 14: ['폭풍 막아 내기', 3, () => quest.storm], 15: ['농장을 레벨 4로 키우기', 10, () => ZONES.filter(z => z.o && z.f.lv === 3).length] };
@@ -732,7 +737,7 @@ const questLeft = lv => { const q = QUEST[lv]; return q && !house.part && q[2]()
 
 mkPad(LOT.x, 5.75, { price: () => TRK.n < 4 ? TRUCKCOST[TRK.n] : 0, l: () => `트럭 로봇 ${TRK.n + 1}`, tip: () => '농장의 물건을 판매처까지 실어다 주는 트럭', buy: () => { TRK.n++; drawTexts(); say(TRK.n > 1 ? `트럭 로봇이 ${TRK.n}대가 됐어요` : '트럭 로봇이 왔어요! 농장에 쌓인 물건을 판매처까지 실어다 줘요', 4); party(LOT.x, 0, '#ff8a3c'); } });
 /* 알바생: 판매처마다 한 명씩 고용한다. 사는 값은 없고 판 돈의 10%를 가져간다 */
-SHOPS.forEach(s => { s.hired = 0; mkPad(s.side * 25.4, 6.5, { live: () => !s.hired && ZONES.some(z => z.o && z.kind === s.kind), price: () => 0, sub: `판 돈의 ${CUT * 100}%`, l: () => '알바생 고용', tip: () => '물건을 대신 팔아 주는 알바생', buy: () => { s.hired = 1; say(`${s.name}에 알바생이 왔어요! 이제 알바생이 물건을 대신 팔아 줘요`, 5); party(s.x - s.side, s.z + 2, '#ffd23e'); } }); });
+SHOPS.forEach(s => { s.hired = 0; mkPad(s.side * 25.4, 6.5, { live: () => ZONES.some(z => z.o && z.kind === s.kind), price: () => 0, sub: () => s.hired ? '지금 일하는 중' : `판 돈의 ${CUT * 100}%`, l: () => s.hired ? '알바생 쉬게 하기' : '알바생 부르기', tip: () => !armed ? `버튼에서 내려왔다가 다시 올라서면 알바생을 ${s.hired ? '쉬게 할' : '부를'} 수 있어요` : s.hired ? '2초 동안 서 있으면 알바생을 쉬게 할 수 있어요. 쉬는 동안에는 내가 직접 팔아요' : `2초 동안 서 있으면 알바생을 부를 수 있어요. 알바생은 판 돈의 ${CUT * 100}%를 받아요`, buy: () => { s.hired = s.hired ? 0 : 1; if (s.hired) { say(`${s.name}에 알바생이 왔어요! 이제 알바생이 물건을 대신 팔아 줘요`, 5); party(s.x - s.side, s.z + 2, '#ffd23e'); } else say('알바생이 쉬러 갔어요. 이제 판매대 앞에 직접 서서 물건을 팔아 주세요', 5); } }); });
 mkPad(0, 4.35, { house: 1, price: () => house.lv >= TOPLV ? 0 : homeCost(house.lv) / (house.lv > 11 ? 4 : 1), need: () => questLeft(house.lv + 1), l: () => house.lv > 11 ? `레벨 ${house.lv + 1} (${house.part}/4)` : `집 레벨 ${house.lv + 1}`, tip: () => { const lv = house.lv + 1; return lv > TOPLV ? '' : lv > 12 ? `${HOMES[lv].n}: ${PARTS[lv][house.part]}` : HOMES[lv].n; }, buy: upHouse });
 
 /* 헛간과 풍차 */
@@ -813,7 +818,7 @@ const FOES = {
 };
 /* 환상종을 훔치러 오는 용. 환상종 농장(kind m)만 노린다 */
 FOES.dragon = { name: '용', kind: 'm', angel: 1, brave: 1, fly: 1, big: 1, lv: 13, sp: 4, eat: 8, bite: 1, tool: '황금의 종', price: 50000, note: '맑은 종소리를 들으면 용이 놀라요', s: 1.7, L: (() => { const c = '#6a4bb0', b = '#f2a6d8', h = '#2f2358', w = s => [P(cap(.05, .7), h, [s * .5, .98, -.06], [0, 0, -s * .95]), P(cap(.04, .7), h, [s * 1.05, 1.05, -.12], [0, 0, -s * 1.95]), ...[[.45, .8, .62, .4], [.85, .86, .6, .44], [1.2, .78, .42, .34]].map(([x, y, l, k]) => P(ball(.5, 12, 8), b, [s * x, y, -.16], [.25, 0, -s * .12], [l, k * 1.5, .06]))]; return [...dragonBody(c, b, h), ...at(dragonHead(c, b, h), 0, .98, .34), ...w(-1), ...w(1)]; })() };
-const FKIND = { p: '식물', a: '동물', m: '환상종' }, hunts = (k, z) => z.myth ? FOES[k].kind === 'm' : FOES[k].kind === z.kind, needOf = F => F.angel ? '경호천사와 내가 함께 가야 도망가요' : F.pair ? F.brave ? '개 두 마리와 내가 함께 가야 도망가요' : '개 두 마리가 함께 가야 도망가요' : '가까이 다가가거나 개가 한 마리만 가도 도망가요';
+const FKIND = { p: '식물', a: '동물', m: '환상종' }, hunts = (k, z) => z.myth ? FOES[k].kind === 'm' : FOES[k].kind === z.kind, needOf = F => F.angel ? '경호천사와 내가 함께 가면 쫓아낼 수 있어요' : F.pair ? F.brave ? '개 두 마리와 내가 함께 가면 쫓아낼 수 있어요' : '개 두 마리가 함께 가면 쫓아낼 수 있어요' : '내가 다가가거나 개가 한 마리만 가도 쫓아낼 수 있어요';
 const FK = Object.keys(FOES); for (const k of FK) FOES[k].geo = bake(FOES[k].L, .2);
 /* 도구 모형. 울타리 두 가지는 밭을 빙 두른다 */
 const round = (hx, hz, step, f) => { const L = []; for (let x = -hx; x <= hx + .01; x += step) L.push(...f(x, -hz), ...f(x, hz)); for (let z = -hz + step; z < hz - .01; z += step) L.push(...f(-hx, z), ...f(hx, z)); return L; };
@@ -881,11 +886,11 @@ const turn = (g, a, dt) => { let d = (a - g.rotation.y) % (2 * PI); if (d > PI) 
 
 /* ---------- 놀이 상태 ---------- */
 const CH = [
-  { id: 'boy', name: '소년', skill: '이동속도 +20%', note: '같은 거리를 더 빨리 걸어요', speed: 1.2, scale: 1, look: { style: 'boy', top: '#fff4e0', pants: '#3f7fc0', pocket: '#5a9ad8', bib: 1, hair: '#7a4526', hat: '#ffc531', hat2: '#ef4b38', shoe: '#e5402e' } },
-  { id: 'girl', name: '소녀', skill: '동물교감능력 +20%', note: '달걀, 우유, 양털, 타조알이 더 나와요', animal: 1.2, scale: .97, look: { style: 'tails', top: '#ff8fa8', pants: '#5ab7a8', skirt: 1, hair: '#8a4a2a', ribbon: '#ffd23e', band: '#ef4b38', shoe: '#ef4b38' } },
-  { id: 'gramps', name: '할아버지', skill: '농사노하우 +20%', note: '열매가 더 많이 열려요', plant: 1.2, scale: 1.02, look: { style: 'bald', top: '#7fae5a', pants: '#7a5a43', pocket: '#92705a', bib: 1, hair: '#f4f1ea', glasses: 1, beard: 1, shoe: '#5b3a29' } },
+  { id: 'boy', name: '소년', skill: '이동속도 +20%', note: '다른 캐릭터보다 빨리 걸어요', speed: 1.2, scale: 1, look: { style: 'boy', top: '#fff4e0', pants: '#3f7fc0', pocket: '#5a9ad8', bib: 1, hair: '#7a4526', hat: '#ffc531', hat2: '#ef4b38', shoe: '#e5402e' } },
+  { id: 'girl', name: '소녀', skill: '동물교감능력 +20%', note: '동물 농장에서 물건이 더 많이 나와요', animal: 1.2, scale: .97, look: { style: 'tails', top: '#ff8fa8', pants: '#5ab7a8', skirt: 1, hair: '#8a4a2a', ribbon: '#ffd23e', band: '#ef4b38', shoe: '#ef4b38' } },
+  { id: 'gramps', name: '할아버지', skill: '농사노하우 +20%', note: '밭에서 열매가 더 많이 열려요', plant: 1.2, scale: 1.02, look: { style: 'bald', top: '#7fae5a', pants: '#7a5a43', pocket: '#92705a', bib: 1, hair: '#f4f1ea', glasses: 1, beard: 1, shoe: '#5b3a29' } },
   { id: 'granny', name: '할머니', skill: '친화력 +10%', note: '같은 물건을 더 비싸게 팔아요', sell: 1.1, scale: .97, look: { style: 'bun', top: '#b48be0', pants: '#f2e4c8', skirt: 1, hair: '#e6e1ea', glasses: 1, shoe: '#7a5a8a' } },
-  { id: 'youth', name: '청년', skill: '근력 +50%', note: '가방이 30개에서 45개로 커져요', cap: 45, scale: 1.13, look: { style: 'spiky', top: '#ef7a34', pants: '#3f4a63', hair: '#2f2a35', headband: '#ffffff', skin: '#f3bd8f', shoe: '#ffffff' } }
+  { id: 'youth', name: '청년', skill: '근력 +50%', note: '가방에 물건을 더 많이 담아요', cap: 45, scale: 1.13, look: { style: 'spiky', top: '#ef7a34', pants: '#3f4a63', hair: '#2f2a35', headband: '#ffffff', skin: '#f3bd8f', shoe: '#ffffff' } }
 ];
 const heroes = CH.map(c => { const p = person(c.look); p.g.scale.setScalar(c.scale); p.g.visible = false; return p; });
 let me = heroes[0], ch = 0;
@@ -947,7 +952,7 @@ LAND.forEach((q, k) => {
 const GOLDWALL = [-1, 1].map(() => wall(99, 99, 1, 1));
 function gates() { for (const q of LAND) { const shut = house.lv < q.lv; q.shut = shut; Object.assign(q.r, shut ? { x: q.x, z: -38, hx: q.hx, hz: 10.2 } : { x: 99, z: 99, hx: 1, hz: 1 }); } const on = house.lv > 14 || house.lv === 14 && house.part > 0; GOLDWALL.forEach((r, i) => Object.assign(r, on ? { x: (i ? 1 : -1) * 3.25, z: 1.45, hx: 1.75, hz: .3 } : { x: 99, z: 99, hx: 1, hz: 1 })); }
 
-/* ----- 구름 기차: 정거장에 서면 갈 곳 단추가 나온다 ----- */
+/* ----- 구름 기차: 정거장에 서면 갈 곳 버튼이 나온다 ----- */
 const STOPS = [{ id: 0, name: '집', x: 4.5, z: 5 }, { id: 1, name: '식물 판매처', x: -25.4, z: 13.7 }, { id: 2, name: '축산물 판매처', x: 25.4, z: 13.7 }, { id: 3, name: '황금 복숭아', x: -25.9, z: -30.3 }, { id: 4, name: '유니콘', x: 25.9, z: -30.3, lv: 14 }];
 const sky2 = { ride: null, at: null, x: 4.5, z: 5, y: .6, a: 0, g: new THREE.Group() }, stopOn = q => house.lv >= (q.lv || 13);
 {
@@ -1070,7 +1075,7 @@ function layStall(s) {
 }
 const shopOf = t => SHOPS[ITEMS[t].kind === 'p' ? 0 : 1];
 const live = q => q.live ? q.live() : q.price() > 0;
-function drawPad(q) { const p = q.price(), v = live(q), ok = money >= p && !q.need?.(), s = p + '/' + ok + v; if (q.key === s) return; q.key = s; q.m.visible = v; if (v) { PADTEX(q.t.g, 448, 208, q.l(), q.sub || won(p) + '원', ok); q.t.t.needsUpdate = true; } }
+function drawPad(q) { const p = q.price(), v = live(q), ok = money >= p && !q.need?.(), b = typeof q.sub === 'function' ? q.sub() : q.sub, s = p + '/' + ok + v + q.l() + b; if (q.key === s) return; q.key = s; q.m.visible = v; if (v) { PADTEX(q.t.g, 448, 208, q.l(), b || won(p) + '원', ok); q.t.t.needsUpdate = true; } }
 function drawCount(c, n, full) { if (c.n === n && c.full === full) return; c.n = n; c.full = full; const g = c.c.getContext('2d'); g.clearRect(0, 0, 192, 88); g.fillStyle = '#fff6dc'; g.strokeStyle = '#c98a45'; g.lineWidth = 7; g.beginPath(); g.roundRect(6, 6, 180, 76, 30); g.fill(); g.stroke(); g.fillStyle = full ? '#d8321f' : n ? '#4a2c17' : '#b39b7a'; g.font = '56px Jua,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(won(n), 96, 47, 164); c.t.needsUpdate = true; }
 function setHero(i) { const g = me.g; me.g.visible = false; heroes[i].g.position.copy(g.position); heroes[i].g.rotation.copy(g.rotation); me = heroes[i]; ch = i; me.g.visible = true; me.body.add(basket); $('face').src = CH[i].face; $('who').querySelector('span').textContent = CH[i].name; hudBag(); }
 function refreshZone(z) {
@@ -1577,8 +1582,8 @@ const park = outing({
     const starG = new THREE.Shape(); for (let k = 0; k < 10; k++) { const a = PI / 2 + k * PI / 5, r = k % 2 ? .2 : .45; k ? starG.lineTo(cos(a) * r, sin(a) * r) : starG.moveTo(cos(a) * r, sin(a) * r); } const starM = new THREE.MeshStandardMaterial({ color: '#ffd23e', emissive: '#ffb300', emissiveIntensity: .5, roughness: .4 }), star = new THREE.Mesh(new THREE.ExtrudeGeometry(starG, { depth: .14, bevelEnabled: false }), starM); star.position.set(cc[0], 2.75, cc[1] + R + .1); w.g.add(star);
     const post = mesh(bake([P(cyl(.05, .07, 2.4, 8), '#fff3dc', [cc[0] + 1.2, 1.2, cc[1] + 3.75]), P(cyl(.05, .07, 2.4, 8), '#fff3dc', [cc[0] - 1.2, 1.2, cc[1] + 3.75]), P(box(2.6, .12, .12, .03), '#ffd23e', [cc[0], 2.42, cc[1] + 3.75])], .1)); w.g.add(post);
     let spin = 0; const horsePose = (h, i, a) => { const t = i * PI / 3, y = .32 + (sin(spin * 2.2 + i * 2) + 1) * .17; h.position.set(sin(t) * R, y, cos(t) * R); h.rotation.y = t + PI / 2; return [a + t, y]; };
-    w.rides.push({ key: 'car', name: '회전목마', go: '타기', label: '별 잡기!', mat: [cc[0], 4.2], look: [cc[0], 1.6, cc[1] + .2], hint: '앞을 지날 때 별을 잡아요',
-      start(q) { Object.assign(q, { a: -PI, round: 0, hit: 0, used: false, got: 0 }); }, now: q => abs(wrapA(q.a)) < .42 && !q.used, text: q => q.msg && q.t < q.mt ? q.msg : `내 말이 별 앞에 오면 눌러요. 별 ${q.hit}개`, bar: q => q.round / 5,
+    w.rides.push({ key: 'car', name: '회전목마', go: '타기', label: '별 잡기!', mat: [cc[0], 4.2], look: [cc[0], 1.6, cc[1] + .2], hint: '내 말이 별 앞을 지날 때 버튼을 누르면 별을 잡을 수 있어요',
+      start(q) { Object.assign(q, { a: -PI, round: 0, hit: 0, used: false, got: 0 }); }, now: q => abs(wrapA(q.a)) < .42 && !q.used, text: q => q.msg && q.t < q.mt ? q.msg : `내 말이 별 앞에 오면 버튼을 눌러 주세요. 잡은 별 ${q.hit}개`, bar: q => q.round / 5,
       press(q) { if (q.used) return; const d = wrapA(q.a); if (abs(d) < .42) { q.used = true; q.hit++; q.msg = '잡았어요!'; q.mt = q.t + 1; burst(w.x + star.position.x, 2.8, w.z + star.position.z, ['#ffd23e', '#fff7c9', '#ff9fb8'], 16, 2.6, 3); } else if (d > -1.3 && d < 0) { q.used = true; q.msg = '조금 빨랐어요'; q.mt = q.t + 1; } },
       step(dt, q) { const o = wrapA(q.a); q.a += dt * 1.55; spin = q.a; const n = wrapA(q.a); if (o < .9 && n >= .9) { q.round++; q.used = false; if (q.round >= 5) return endRide(q.hit > 3 ? 3 : q.hit > 1 ? 2 : 1, `회전목마에서 별을 ${q.hit}개 잡았어요!`); } fun.crew.forEach((p, i) => { const k = i, [t, y] = horsePose(horse[k], k, q.a); seat(p, cc[0] + sin(t) * R, y + .42, cc[1] + cos(t) * R, t + PI / 2, 0, i ? 0 : abs(n) < .42, -.7); }); star.visible = !q.used || n < -.9; starM.emissiveIntensity = abs(n) < .42 ? 1.6 : .5; } });
     /* 바이킹 */
@@ -1586,8 +1591,8 @@ const park = outing({
     boat.add(mesh(bake([...[-1, 1].flatMap(s => [P(cyl(.05, .05, 3.3, 8), '#dfe5ea', [s * .62, -1.5, 0], [0, 0, s * .4]), P(new THREE.TorusGeometry(.34, .1, 9, 20, 4.4), '#ffd23e', [s * 2.2, -1.75, 0], [0, s > 0 ? 0 : PI, -1.2]), P(box(1, .5, 1, .16), '#c0552e', [s * 1.45, -2.72, 0], [0, 0, s * .5])]), P(box(2.4, .55, 1.1, .16), '#c0552e', [0, -3, 0]), P(box(2.7, .12, 1.2, .04), '#ffd23e', [0, -2.72, 0]), ...[-1, 1].map(s => P(box(.9, .12, 1.12, .04), '#ffd23e', [s * 1.62, -2.42, 0], [0, 0, s * .5])), P(ball(.22, 12, 9), GOLD, [0, 0, 0]), ...[-.8, 0, .8].map(x => P(cyl(.2, .2, .08, 14), '#4fb3e6', [x, -3, .56], [PI / 2, 0, 0]))], .15)));
     for (const z of [-1.25, 1.25]) for (const s of [-1, 1]) L.push(P(cyl(.12, .16, 5.1, 10), '#4f8fc4', [vv[0] + s * 1.15, 2.25, vv[1] + z], [0, 0, s * .48])); L.push(P(cyl(.12, .12, 2.9, 12), '#8b93a3', [vv[0], PY, vv[1]], [PI / 2, 0, 0]));
     const lampM = new THREE.MeshStandardMaterial({ color: '#d9e2ea', emissive: '#30d060', emissiveIntensity: 0 }), lampO = new THREE.Mesh(new THREE.TorusGeometry(.5, .1, 10, 30), lampM); lampO.rotation.x = -PI / 2; lampO.position.set(vv[0], .12, vv[1] + 1.75); w.g.add(lampO); let sway = 0;
-    w.rides.push({ key: 'vik', name: '바이킹', go: '타기', label: '지금 밀기!', mat: [vv[0], 3], look: [vv[0], 2.6, vv[1]], hint: '맨 아래를 지날 때 밀면 높이 올라가요',
-      start(q) { Object.assign(q, { A: .3, f: 0, used: false, half: 0, best: 0, end: 0 }); }, now: q => !q.end && !q.used && abs(sin(q.f)) < .42, text: q => q.end ? '와아아아!' : q.msg && q.t < q.mt ? q.msg : '배가 맨 아래를 지날 때 눌러요', bar: q => clamp((q.A - .3) / .85, 0, 1),
+    w.rides.push({ key: 'vik', name: '바이킹', go: '타기', label: '지금 밀기!', mat: [vv[0], 3], look: [vv[0], 2.6, vv[1]], hint: '배가 맨 아래를 지날 때 버튼을 누르면 높이 올라가요',
+      start(q) { Object.assign(q, { A: .3, f: 0, used: false, half: 0, best: 0, end: 0 }); }, now: q => !q.end && !q.used && abs(sin(q.f)) < .42, text: q => q.end ? '와아아아!' : q.msg && q.t < q.mt ? q.msg : '배가 맨 아래를 지날 때 버튼을 눌러 주세요', bar: q => clamp((q.A - .3) / .85, 0, 1),
       press(q) { if (q.used || q.end) return; q.used = true; const on = abs(sin(q.f)) < .42; q.msg = on ? '더 높이!' : '조금 엇갈렸어요'; q.mt = q.t + .9; if (on) { q.up = (q.up || 0) + .17; burst(w.x + vv[0], .5, w.z + vv[1] + 1, ['#7df0ff', '#ffffff', '#ffd23e'], 12, 3, 3); } },
       step(dt, q) { q.f += dt * 1.9; const add = min(q.up || 0, dt * .4); q.up = (q.up || 0) - add; q.A = min(1.18, q.A + add); const h = floor(q.f / PI + .5); if (h !== q.half) { q.half = h; q.used = false; } if (!q.end && (q.A >= 1.14 || q.t > 24)) q.end = q.t + 3; const n = q.A >= 1.1 ? 3 : q.A > .7 ? 2 : 1; if (q.end && q.t > q.end) return endRide(n, n > 2 ? '바이킹이 하늘 끝까지 올라갔어요!' : '바이킹을 재미있게 탔어요!');
         sway = q.A * sin(q.f); lampM.emissiveIntensity = this.now(q) ? 2 : 0; const N = fun.crew.length; fun.crew.forEach((p, i) => { const k = (i - (N - 1) / 2) * .78, y = -2.95 + abs(k) * .12; seat(p, vv[0] + cos(sway) * k - sin(sway) * y, PY + sin(sway) * k + cos(sway) * y, vv[1] + .1, 0, sway, abs(sway) > .55); }); }, stop() { lampM.emissiveIntensity = 0; } });
@@ -1597,8 +1602,8 @@ const park = outing({
     L.push(P(box(1.1, .12, 1.3, .03), '#ffd23e', [sx - 1.1, top - .06, sz]), ...gable(1.2, 1.4, 0, .6, '#fff3dc', '#ef4b38', .15).map(q => ({ ...q, p: [q.p[0] + sx - 1.1, q.p[1] + top + .95, q.p[2] + sz] })));
     for (let i = 0; i < 16; i++) { const a = curve(i / 16), b = curve((i + 1) / 16), l = hypot(b[0] - a[0], b[1] - a[1]), r = Math.atan2(b[1] - a[1], b[0] - a[0]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - .06]; L.push(P(box(l + .06, .1, 1, .02), '#ff8a3c', [m[0], m[1], sz], [0, 0, r]), ...[-1, 1].map(s => P(box(l + .06, .3, .1, .02), '#ffd23e', [m[0], m[1] + .1, sz + s * .52], [0, 0, r]))); if (i % 5 === 3) L.push(P(cyl(.07, .08, m[1], 8), '#4f8fc4', [m[0], m[1] / 2, sz])); }
     L.push(P(cyl(1.15, 1.2, .34, 26), '#4fb3e6', [sx + 4, .17, sz])); for (let i = 0; i < 46; i++) { const a = i * 2.4, r = Math.sqrt(i / 46) * 1; L.push(P(ball(.15, 8, 6), rainbow[i % 6], [sx + 4 + cos(a) * r, .36 + (i % 3) * .04, sz + sin(a) * r])); }
-    const NEED = 14; w.rides.push({ key: 'sli', name: '미끄럼틀', go: '타기', label: '올라가기!', mat: [sx - 1.2, 5.6], look: [sx + .3, 1.5, sz], hint: '빠르게 눌러 계단을 올라가요',
-      start(q) { Object.assign(q, { c: 0, y: 0, t0: 0, top: 0 }); }, now: q => !q.top, text: q => q.top ? '슝! 내려간다!' : `빠르게 눌러 계단을 올라가요 ${q.c}/${NEED}`, bar: q => q.c / NEED,
+    const NEED = 14; w.rides.push({ key: 'sli', name: '미끄럼틀', go: '타기', label: '올라가기!', mat: [sx - 1.2, 5.6], look: [sx + .3, 1.5, sz], hint: '버튼을 빠르게 누르면 계단을 올라가요',
+      start(q) { Object.assign(q, { c: 0, y: 0, t0: 0, top: 0 }); }, now: q => !q.top, text: q => q.top ? '슝! 내려간다!' : `버튼을 빠르게 눌러서 계단을 올라가 주세요 ${q.c}/${NEED}`, bar: q => q.c / NEED,
       press(q) { if (q.top) return; if (!q.c++) q.t0 = q.t; if (q.c >= NEED) { q.top = q.t; q.time = q.t - q.t0; } },
       step(dt, q) { q.y = mix(q.y, q.c / NEED, 1 - Math.exp(-12 * dt)); const N = fun.crew.length, s = q.top ? q.t - q.top - .3 : -1; fun.crew.forEach((p, i) => { const u = clamp((s - i * .5) / 1.7, 0, 1); if (u > 0) { const [x, y] = curve(u), last = u >= 1; if (last && !(q.pop > i)) { q.pop = i + 1; burst(w.x + sx + 4, .5, w.z + sz, rainbow, 16, 3, 4); } seat(p, x + (last ? .55 + i * .12 : 0), y - .32 + (last ? .1 : 0), sz + (last ? (i % 2 ? .35 : -.35) : 0), PI / 2, 0, 1); } else { const v = clamp(q.y - i * .13 + (q.top ? (q.t - q.top) * 1.5 : 0), 0, 1), [x, y] = climb(v), up = sin(time.value * 16 + i) * (q.top || q.y < q.c / NEED - .01 ? .8 : 0); seat(p, x - (v ? 0 : i * .6), y, sz, PI / 2, 0, 0, 0); p.lL.rotation.x = up; p.lR.rotation.x = -up; } });
         if (q.top && s > 1.7 + (N - 1) * .5 + .9) { const n = q.time < 3.5 ? 3 : q.time < 6.5 ? 2 : 1; endRide(n, n > 2 ? '번개처럼 올라가서 슝 내려왔어요!' : '미끄럼틀을 신나게 탔어요!'); } } });
@@ -1636,8 +1641,8 @@ const spa = outing({
     const duck = mesh(bake([P(ball(.22, 12, 9), '#ffd23e', [0, .12, 0], [0, 0, 0], [.9, .75, 1.2]), P(ball(.14, 12, 9), '#ffd23e', [0, .36, .15]), P(new THREE.ConeGeometry(.05, .12, 7), '#ff8a1f', [0, .34, .32], [PI / 2, 0, 0]), ...eyes(.07, .41, .24, .02)], .1)); w.g.add(duck);
     const towel = bake([P(box(.42, .1, .3, .04), '#ffffff', [0, 0, 0]), P(box(.44, .04, .08, .01), '#ff9fb8', [0, .04, 0])], .05), hats = [0, 1, 2].map(() => mesh(towel)); let st = 0, heat = .55;
     const warm = q => q.h < .36 ? -1 : q.h > .8 ? 1 : 0;
-    w.rides.push({ key: 'bath', name: '온천', go: '몸 담그기', label: '따뜻한 물 붓기', mat: [0, 4.6], look: [0, 1, .2], hint: '셋이 함께 푹 쉬어요',
-      start(q) { Object.assign(q, { h: .55, rest: 0 }); fun.crew.forEach((p, i) => { hats[i].position.set(0, .8, 0); hats[i].rotation.set(0, i * .4, .06); p.head.add(hats[i]); }); }, now: q => warm(q) < 0, bar: q => q.rest, text: q => ['물이 식었어요. 따뜻한 물을 부어요', '아, 따뜻하고 좋다', '조금 뜨거워요. 잠깐 기다려요'][warm(q) + 1],
+    w.rides.push({ key: 'bath', name: '온천', go: '몸 담그기', label: '따뜻한 물 붓기', mat: [0, 4.6], look: [0, 1, .2], hint: '버튼을 누르면 셋이 함께 온천에 들어가요',
+      start(q) { Object.assign(q, { h: .55, rest: 0 }); fun.crew.forEach((p, i) => { hats[i].position.set(0, .8, 0); hats[i].rotation.set(0, i * .4, .06); p.head.add(hats[i]); }); }, now: q => warm(q) < 0, bar: q => q.rest, text: q => ['물이 식었어요. 버튼을 눌러 따뜻한 물을 부어 주세요', '아, 따뜻하고 좋다!', '물이 조금 뜨거워요. 잠깐 기다려 주세요'][warm(q) + 1],
       press(q) { q.h = min(1, q.h + .17); for (let i = 0; i < 5; i++) puff(w.x - 3.4 + rnd(-.4, .4), .7, w.z - 1.6 + rnd(-.3, .3)); burst(w.x - 3.6, .7, w.z - 1.7, ['#cfeef8', '#ffffff'], 10, 1.4, 2.4); },
       step(dt, q) { q.h = max(0, q.h - dt * .085); heat = q.h; q.rest = min(1, q.rest + dt / (warm(q) ? 45 : 13)); fun.crew.forEach((p, i) => { seat(p, [0, -2, 2][i], -.44 + sin(time.value * 1.6 + i) * .03, .25 + (i ? -.3 : .3), i ? (i > 1 ? -.35 : .35) : 0, 0, 0); p.aL.rotation.x = p.aR.rotation.x = -.2; p.head.rotation.z = sin(time.value * .9 + i * 2) * .07; }); if (q.rest >= 1) endRide(3, '온천에서 푹 쉬었어요!'); }, stop() { hats.forEach(h => h.removeFromParent()); } });
     w.live = dt => { wm.color.lerp(C1.set(heat < .36 ? '#74b9d8' : heat > .8 ? '#f0b48a' : '#86dbd0'), .05); water.position.y = .44 + sin(time.value * 1.4) * .012; const t = time.value; duck.position.set(-2.9 + sin(t * .4) * .7, .42 + sin(t * 2) * .02, -1.5 + cos(t * .3) * .3); duck.rotation.y = t * .3; capy.position.y = .12 + sin(t * 1.2) * .02; if (!paused && (st -= dt) < 0) { st = .13; const a = rnd(6.28), r = Math.sqrt(rnd()); puff(w.x + C[0] + cos(a) * r * RX * .9, .5, w.z + C[1] + sin(a) * r * RZ * .9); } };
@@ -1742,7 +1747,7 @@ function climb(dt) {
 /* 다리 앞에서 위쪽으로 걸으면 올라간다 */
 function bridgeDoor() {
   if (!advOpen() || room || home) return false; const p = me.g.position; if (!heading(p.x - FOOT[0], p.z - FOOT[1] - .3, 0, -1, 1.25, -.3)) { bridge.free += .03; return false; }
-  if (bridge.free < .2) return false;                                     // 막 내려온 뒤에는 위쪽 단추를 한 번 떼야 다시 올라간다
+  if (bridge.free < .2) return false;                                     // 막 내려온 뒤에는 위쪽 버튼을 한 번 떼야 다시 올라간다
   if (!sunday()) { if (noteT <= 0) say('무지개 다리는 일요일에만 나타나요. 일요일에 다시 와 주세요', 3); return false; } startClimb(); return true;
 }
 
@@ -2356,7 +2361,7 @@ const sky = (() => {
     spr.forEach((q, i) => { q.g.visible = out && k === 'heat' && !!ZONES[i].o && ZONES[i].g.visible; q.w.visible = wx.done; });
     tor.visible = out && st; if (st) { const [x, z] = torPos(), t = time.value; tor.position.set(x, 0, z); rings.forEach((m, i) => { m.rotation.y = -t * (7 - i * .35); m.position.x = sin(t * 2.1 + i * .45) * .12 * i; m.position.z = cos(t * 1.7 + i * .5) * .1 * i; }); for (let i = 0; i < 70; i++) { const h = (i * .37 + t * 2.2) % 11, a = i * 2.4 + t * (5 - h * .2), q = 1 + (h / 11) ** 1.4 * 5.8; put(dust, i, cos(a) * q, h + .3, sin(a) * q, 1 + (i % 3) * .5, a, t * 5 + i, i); } dust.instanceMatrix.needsUpdate = true; if (out && !paused && rnd() < dt * 20) puff(x + rnd(-1.5, 1.5), .3, z + rnd(-1.5, 1.5)); }
     /* 화면 글과 단추 */
-    const b = $('act').firstElementChild, left = Math.ceil((LIMIT[k] || 0) - wx.t), s = !playing || !canAct() ? '' : { snow: '제설 작업하기', heat: '스프링클러 켜기', storm: '비상태세!' }[k] + (wx.fail ? '' : ` ${left}초`) + (phone ? '' : ' (스페이스)'); const w = WX[k].join(' ') + (house.lv > 13 && tomorrow.day === day + 1 ? `\n내일 ${WX[tomorrow.k].join(" ")}` : ''); if (s + w !== sig) { sig = s + w; b.hidden = !s; b.textContent = s; $('wx').textContent = w; }
+    const b = $('act').firstElementChild, left = Math.ceil((LIMIT[k] || 0) - wx.t), s = !playing || !canAct() ? '' : { snow: '눈 치우기', heat: '물 뿌리기', storm: '비상태세!' }[k] + (wx.fail ? '' : ` ${left}초`) + (phone ? '' : ' (스페이스)'); const w = WX[k].join(' ') + (house.lv > 13 && tomorrow.day === day + 1 ? `\n내일 ${WX[tomorrow.k].join(" ")}` : ''); if (s + w !== sig) { sig = s + w; b.hidden = !s; b.textContent = s; $('wx').textContent = w; }
   };
 })();
 $('act').firstElementChild.onclick = () => { wxAct(); c.focus({ preventScroll: true }); };
@@ -2365,7 +2370,7 @@ let onPad = null, padZone = null, holdZ = null;
 function logic(dt) {
   if (fun) { cd = max(0, cd - dt); return; }                              // 놀이공원과 온천에서는 목장의 시간이 멈춘다
   if (sunday() && trip === day) passDay();
-  play += dt; clock += dt; if (clock >= 150) { clock -= 150; newDay(); } cd = max(0, cd - dt); stepRain(dt); stepWx(dt); const stop = blocked(), shut = sheltered();
+  play += dt; if (!tutDay()) clock += dt; if (clock >= 150) { clock -= 150; newDay(); } cd = max(0, cd - dt); stepRain(dt); stepWx(dt); const stop = blocked(), shut = sheltered();
   const p = sky2.ride ? V(999, 0, 999) : me.g.position, cap = capOf(), hand = handOf(); takeT = max(-dt, takeT - dt); sellT = max(-dt, sellT - dt); mark = '';   // 화면이 느려도 시간만큼 옮기도록 남은 시간을 이어 간다
   for (const z of ZONES) {
     if (!z.o) continue; const made = dt * (1 + homeMake(house.lv) + rainUp()), g = stop ? 0 : made / z.grow, mine = abs(p.x - z.x) < 6.2 && abs(p.z - z.z) < 4.6;
@@ -2464,7 +2469,7 @@ function step(dt) {
     if (z.beasts) { z.beasts.forEach(b => beast(z, b, dt)); drinkWater(z, dt); }
   });
 
-  drawEdge(dt); stepUp(dt); drawTrucks(dt); sky(dt); drawVip(dt); drawDogs(dt); drawMyth(dt); drawAngel(dt); drawRain(dt); if (room) inn.step(dt); if (home) mansion.step(dt); if (fun) fun.w.step(dt); funBox();
+  drawEdge(dt); stepUp(dt); drawTrucks(dt); sky(dt); drawVip(dt); drawDogs(dt); drawMyth(dt); drawAngel(dt); drawRain(dt); drawTut(dt); if (room) inn.step(dt); if (home) mansion.step(dt); if (fun) fun.w.step(dt); funBox();
   SHOPS.forEach(s => { s.padMat.color.lerp(C1.set(onPad === s ? '#ffd23e' : '#ffffff'), .15); s.padM.scale.setScalar(mix(s.padM.scale.x, onPad === s ? 1.07 : 1 + sin(time.value * 3) * .015, .2)); });
   moveGuests(dt);
   music.step(dt); flies2.forEach(({ g, a, b, i, x, z }) => { const t = time.value * .35 + i * 2.1; g.position.set(x + sin(t * 1.3) * 1.8, 1.1 + sin(t * 4) * .25, z + cos(t) * 1.1); g.rotation.y = -t; const f = sin(time.value * 17 + i) * .95; a.rotation.z = f; b.rotation.z = PI - f; });
@@ -2475,12 +2480,74 @@ function step(dt) {
   if (abs(shown - money) >= .1) { shown = shown < money ? min(money, shown + max(1, (money - shown) * dt * 9)) : money; $('money').querySelector('b').textContent = cash(shown); if ($('money').offsetWidth !== moneyW) { moneyW = $('money').offsetWidth; fitTip(); } }
   hudTip(dt); hudPut(); hudMap(dt); hudClock(); mood(dt); view(dt);
 }
+/* ----- 튜토리얼: 새 게임에서 농장을 열고, 거두고, 팔고, 공장을 지어 첫 제품을 만들 때까지 한 걸음씩 알려 준다 ----- */
+const tut = { on: 0, step: 0, z: 0, base: 0, pop: 0, end: 0, skip: 0, at: null, spot: V(0, 0, 0) };
+const tutZ = () => ZONES[tut.z], tutShop = () => shopOf(tut.z * 4), tutCost = () => farmCost(tutZ(), 0);
+const tutFed = () => { const f = tutZ().f; return f.inq + f.prog.filter(v => v > 0).length + sum(f.out); };
+/* 처음 8분 동안은 해가 지지 않아 천천히 배울 수 있다 */
+const tutDay = () => tut.on && play < 480 && clock >= 40 && clock < 90;
+/* 가장 가까운, 할 일이 있는 칸 */
+const tutCell = f => { const p = me.g.position; let b = null, bd = 1e9; for (const c of tutZ().cells) { const d = hypot(c.x - p.x, c.z - p.z); if (f(c) && d < bd) { bd = d; b = c; } } return b; };
+/* 심고 거두는 동안의 안내: [글, 화살표 자리] */
+function tutGrow() {
+  const z = tutZ(), p = z.kind === 'p', ripe = tutCell(c => c.t === 1), empty = tutCell(c => c.t < 0);
+  if (ripe) return [p ? `${josa(z.item, '이', '가')} 다 자랐어요! 옆을 지나가면 가방에 담겨요` : `${josa(z.item, '이', '가')} 나왔어요! 옆을 지나가면 가방에 담겨요`, ripe];
+  if (empty) return [p ? '빈 밭 위를 걸어서 씨앗을 심어 주세요' : '우리 안의 빈 곳을 걸어서 먹이를 주세요', empty];
+  return [p ? `${josa(z.item, '이', '가')} 자라고 있어요. 조금만 기다려 주세요` : '동물이 먹이를 먹고 있어요. 조금만 기다려 주세요', null];
+}
+const tutSell = () => { const s = tutShop(); return [sunday() ? '일요일에는 가게가 쉬어요. 월요일 아침까지 기다려 주세요' : !lineMax() ? '밤에는 손님이 오지 않아요. 아침까지 기다려 주세요' : onPad === s ? '좋아요! 여기에 서 있으면 손님이 물건을 사 가요' : '손님이 기다려요. 판매대 앞으로 가 주세요', onPad === s ? null : s.pad]; };
+const tutHave = () => bag.filter(t => ITEMS[t].kind === tutZ().kind).length, tutStock = () => sum(tutShop().items.map(t => stock[t]));
+/* 단계마다 [이름, 안내와 화살표 자리, 다 됐는가, 얼마나 됐는가(0~1)] */
+const TUT = [
+  ['농장 만들기', () => [padZone === tutZ().pads[0] ? '좋아요! 그대로 2초 동안 서 있어 주세요' : `화살표를 따라가서 ${tutZ().name} 농장 버튼 위에 서 주세요`, tutZ().pads[0]], () => ZONES.some(z => z.o), () => hold],
+  ['심기', () => { const p = tutZ().kind === 'p'; return [p ? '밭 위를 걸어 다니면 씨앗이 저절로 심어져요' : '우리 안을 걸어 다니면 동물에게 먹이를 줄 수 있어요', tutCell(c => c.t < 0)]; }, () => learned >= 2 || tutZ().cells.every(c => c.t >= 0), () => tutZ().cells.filter(c => c.t >= 0).length / 15],
+  ['거두기', tutGrow, () => learned >= 3 || tutHave() >= 10, () => tutHave() / 10],
+  ['판매대로 가져가기', () => tutHave() ? [`가방이 채워졌어요! 화살표를 따라 ${tutShop().name}로 가 주세요`, tutShop().pad] : tutGrow(), () => learned >= 3, () => 0],
+  ['물건 팔기', () => tutStock() ? tutSell() : tutHave() ? ['가방에 든 물건을 판매대에 놓아 주세요', tutShop().pad] : tutGrow(), () => (tutShop().sold || 0) - tut.base >= 5, () => ((tutShop().sold || 0) - tut.base) / 5],
+  ['공장 지을 돈 모으기', () => { const [t, a] = tutHave() >= 10 && onPad !== tutShop() ? ['가방에 든 물건을 팔러 가요', tutShop().pad] : tutStock() ? tutSell() : tutGrow(); return [`${won(tutCost())}원을 모으면 공장을 지을 수 있어요. ${t}`, a]; }, () => tutZ().f.lv > 0 || money >= tutCost(), () => money / tutCost()],
+  ['공장 짓기', () => [padZone === tutZ().pads[2] ? '좋아요! 그대로 2초 동안 서 있어 주세요' : '돈을 다 모았어요! 농장으로 돌아가서 공장 짓기 버튼 위에 서 주세요', tutZ().pads[2]], () => tutZ().f.lv > 0, () => hold],
+  ['공장에 재료 넣기', () => { const z = tutZ(), n = bag.filter(t => t === z.i * 4).length; return n >= min(5, 5 - tutFed()) || n && mark === 'in' + z.i ? [`공장 앞 파란 버튼 위에 서서 ${josa(z.item, '을', '를')} 넣어 주세요`, z.inP] : tutGrow(); }, () => tutFed() >= 5, () => tutFed() / 5],
+  ['첫 제품 만들기', () => { const z = tutZ(), n = z.made[0]; return z.f.out[0] ? [`${josa(n, '이', '가')} 나왔어요! 공장 앞에 있는 ${josa(n, '을', '를')} 가져가 주세요`, { x: z.piles[1].x, z: z.cz - 2.2 }] : [`공장에서 ${josa(n, '을', '를')} 만들고 있어요. 조금만 기다려 주세요`, null]; }, () => bag.includes(tut.z * 4 + 1) || stock[tut.z * 4 + 1] > 0, () => 0]
+];
+function tutStart(step = 1, z = 0) { Object.assign(tut, { on: step > 0 ? 1 : 0, step: max(0, step - 1), z, base: tutShopSold(z), pop: 0, end: 0, skip: 0, at: null }); tutSig = ''; document.body.classList.toggle('tut', !!tut.on); }
+const tutShopSold = z => shopOf(z * 4).sold || 0;
+function tutStop() { tut.on = 0; tut.end = 0; document.body.classList.remove('tut'); dirty = true; autosave(); c.focus({ preventScroll: true }); }
+let tutSig = '';
+/* 화살표: 할 일이 있는 곳 위에서 통통 뛰는 것과, 멀리 있을 때 발밑에서 방향을 가리키는 것 */
+const tutArrow = (() => {
+  const s = new THREE.Shape(); [[0, 0], [.62, .72], [.26, .72], [.26, 1.5], [-.26, 1.5], [-.26, .72], [-.62, .72]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath();
+  const G = new THREE.ExtrudeGeometry(s, { depth: .2, bevelEnabled: true, bevelSize: .07, bevelThickness: .06, bevelSegments: 3 }); G.translate(0, 0, -.1);
+  const mk = (over, k) => { const g = new THREE.Group(), M = c => new THREE.MeshBasicMaterial({ color: c, depthTest: !over, transparent: true, fog: false, toneMapped: false }), a = new THREE.Mesh(G, M('#8a3414')), b = new THREE.Mesh(G, M('#ffb01f')); a.scale.set(1.2, 1.12, .7); a.position.set(0, -.08, -.08); a.renderOrder = 60; b.renderOrder = 61; g.add(a, b); g.scale.setScalar(k); g.visible = false; scene.add(g); return g; };
+  const top = mk(1, 1), low = new THREE.Group(), l = mk(1, .72); scene.remove(l); l.visible = true; l.rotation.x = -PI / 2; l.position.z = 0; low.add(l); low.visible = false; scene.add(low); return { top, low };
+})();
+function stepTut() {
+  if (!tut.on || tut.end) return; if (!tut.step) { const o = ZONES.find(z => z.o && !z.myth); if (o) { tut.z = o.i; tut.base = tutShopSold(o.i); } }
+  if (tut.step === 6 && !tutZ().f.lv && money < tutCost()) tut.step = 5;
+  if (tut.step && !tutZ().o) return tutStop();
+  while (tut.step < TUT.length && TUT[tut.step][2]()) { tut.step++; tut.pop = 1; noteT = 0; tut.skip = 0; if (tut.step === 4) tut.base = tutShopSold(tut.z); dirty = true; if (tut.step < TUT.length) tap('buy'); }
+  if (tut.step >= TUT.length) { tut.end = 9; for (let i = 0; i < 3; i++) party(me.g.position.x + i - 1, me.g.position.z, ['#ffd23e', '#ff7f9c', '#7cc46a'][i]); tap('buy'); autosave(); }
+}
+function drawTut(dt) {
+  const box = $('tut'), show = tut.on && playing; if (!show) { tutArrow.top.visible = tutArrow.low.visible = false; return; }
+  if (!paused) { stepTut(); if (!tut.on) return; tut.pop = max(0, tut.pop - dt * 1.5); if (tut.skip > 0 && (tut.skip -= dt) <= 0) tut.skip = 0; if (tut.end && (tut.end -= dt) <= 0) return tutStop(); }
+  const fin = tut.end > 0, S = fin ? null : TUT[tut.step], q = padZone, other = !fin && q && q !== tutZ().pads[tut.step === 0 ? 0 : 2], inside = room || home || fun;
+  const [t, at] = fin ? [`${josa(tutZ().made[0], '을', '를')} 판매대에 가져가면 더 비싸게 팔 수 있어요. 이제 농장과 집을 마음껏 키워 보세요!`, null] : inside ? ['화살표를 따라가려면 먼저 밖으로 나가 주세요', null] : S[1](), text = !fin && !inside && q && padWait.t > .7 && (other || tut.step !== 0 && tut.step !== 6) ? padText(q) : noteT > 0 && !fin ? note : t, bar = fin ? 100 : Math.round(clamp(S[3](), 0, 1) * 100), sig = [tut.step, text, bar, fin, tut.skip > 0].join('|');
+  if (sig !== tutSig) { tutSig = sig; box.querySelector('b').textContent = fin ? '참 잘했어요!' : `튜토리얼 ${tut.step + 1}/${TUT.length} · ${S[0]}`; box.querySelector('span').textContent = text; box.querySelector('i').style.width = bar + '%'; const b = box.querySelector('button'); b.textContent = fin ? '닫기' : tut.skip > 0 ? '한 번 더 누르기' : '건너뛰기'; }
+  const p = me.g.position, k = sin(time.value * 5); if (!at) { tut.at = null; tutArrow.top.visible = tutArrow.low.visible = false; return; }
+  if (!tut.at) { tut.at = 1; tut.spot.set(at.x, 0, at.z); } else { tut.spot.x = mix(tut.spot.x, at.x, 1 - Math.exp(-9 * dt)); tut.spot.z = mix(tut.spot.z, at.z, 1 - Math.exp(-9 * dt)); }
+  const dx = tut.spot.x - p.x, dz = tut.spot.z - p.z, d = hypot(dx, dz), T = tutArrow; T.top.visible = true; T.top.position.set(tut.spot.x, 1.5 + abs(k) * .45, tut.spot.z); T.top.rotation.x = -.35; T.top.scale.setScalar(1 + tut.pop * .35);
+  T.low.visible = d > 5.5; if (T.low.visible) { const r = 1.55 + k * .12; T.low.position.set(p.x + dx / d * (r + 1.1), .16, p.z + dz / d * (r + 1.1)); T.low.rotation.y = Math.atan2(-dx, -dz) + PI; T.low.children[0].rotation.z = 0; }
+}
+$('tut').querySelector('button').onclick = () => { if (tut.end || tut.skip > 0) return tutStop(); tut.skip = 3; };
+
 let padWait = { q: null, t: 0 };
+function padText(q) { const p = q.price(), no = q.need?.(); return no ? no : money < p && padWait.t > 1.2 ? `아직 돈이 모자라요. ${won(Math.ceil(p - money))}원을 더 모아 주세요` : !ZONES.some(z => z.o) && /농장$/.test(q.tip()) ? `버튼 위에 2초 동안 서 있으면 ${josa(q.tip(), '을', '를')} 살 수 있어요` : q.tip(); }
 function hudTip(dt) {
   if (!playing) return; noteT -= dt; const q = padZone, cap = capOf(); if (fun) return tip(noteT > 0 ? note : fun.w.tip());
   /* 사는 칸 위에서는 그 칸이 하는 일만 보여 준다 */
   if (q !== padWait.q) padWait = { q, t: 0 }; else if (q && hypot(vel.x, vel.z) < .6) padWait.t += dt; else padWait.t = 0;
-  if (q) { const p = q.price(), no = q.need?.(); return tip(no ? no : money < p && padWait.t > 1.2 ? `아직 돈이 모자라요. ${won(Math.ceil(p - money))}원을 더 모아 주세요` : !ZONES.some(z => z.o) && /농장$/.test(q.tip()) ? `버튼 위에 2초 동안 서 있으면 ${josa(q.tip(), '을', '를')} 살 수 있어요` : q.tip()); }
+  if (tut.on) return tip('');
+  if (q) return tip(!armed && noteT > 0 ? note : padText(q));
   if (noteT > 0) return tip(note);
   if (canAct()) return tip(wx.k === 'storm' ? '회오리바람이 와요! 빨간 비상태세 버튼을 눌러서 농장을 지켜 주세요' : wx.k === 'snow' ? wx.fail ? '농장이 눈에 덮여 아무것도 자라지 않아요. 빨간 버튼을 눌러 눈을 치워 주세요' : '농장에 눈이 쌓이고 있어요. 빨간 버튼을 눌러 눈을 치워 주세요' : wx.fail ? '땅이 말라서 아무것도 자라지 않아요. 빨간 버튼을 눌러 물을 뿌려 주세요' : '농장의 땅이 마르고 있어요. 빨간 버튼을 눌러 물을 뿌려 주세요');
   if (onPad && bag.length && !bag.some(t => ITEMS[t].kind === onPad.kind)) return tip(onPad.kind === 'p' ? '이곳에서는 채소와 과일만 팔 수 있어요. 가방에 든 물건은 오른쪽 끝 판매처에서 팔아 주세요' : '이곳에서는 동물 농장의 물건만 팔 수 있어요. 가방에 든 물건은 왼쪽 끝 판매처에서 팔아 주세요');
@@ -2492,7 +2559,7 @@ function hudTip(dt) {
   if (bag.length + 2 > cap) return tip('가방이 가득 찼어요. 판매처로 가서 물건을 팔아 주세요');
   if (sunday() && learned >= 3) return tip(advOpen() ? '오늘은 일요일이에요. 놀이공원, 온천, 무지개 모험 중 한 곳에 놀러 갈 수 있어요' : day < buff.park && day < buff.spa ? '' : '오늘은 일요일이에요. 목장 아래쪽 문으로 나가면 놀이공원이나 온천에 갈 수 있어요');
   if (phase()[0][0] === 'night' && !lineMax() && onPad) return tip('밤에는 손님이 오지 않아요. 물건을 놓아두면 아침에 손님이 사 가요');
-  { const s = SHOPS.find(s => !s.hired && onPad !== s && s.items.some(t => stock[t])); if (s && lineMax()) return tip(`${s.name}에서 손님이 기다려요. 판매대 앞에 서 있으면 물건을 팔 수 있어요`); }
+  { const s = SHOPS.find(s => !s.hired && onPad !== s && s.items.some(t => stock[t])); if (s && lineMax()) return tip(`${s.name}에서 손님이 기다려요. 직접 팔거나 알바생을 불러 주세요`); }
   if (learned >= 3) return tip('');
   if (!ZONES.some(z => z.o)) return tip('캐릭터가 토마토나 닭 농장 앞 버튼 위에 2초 동안 서 있으면 농장을 살 수 있어요');
   if (bag.length > 9) return tip(ITEMS[bag[0]].kind === 'p' ? '목장 왼쪽 끝에 있는 판매처로 가면 가방에 든 물건을 팔 수 있어요' : '목장 오른쪽 끝에 있는 판매처로 가면 가방에 든 물건을 팔 수 있어요');
@@ -2504,7 +2571,7 @@ let putSig = '';
 const hereZone = () => { if (fun) return null; const p = me.g.position; return ZONES.find(z => z.o && abs(p.x - z.cx) < 7.5 && abs(p.z - z.cz) < 8.8); };
 const canPut = () => { const z = playing && !paused && hereZone(); return z ? FK.filter(k => inv[k] > 0 && hunts(k, z) && !z.guard[k]).map(k => [z, k]) : []; };
 function install(z, k) { if (!(inv[k] > 0) || z.guard[k] || !hunts(k, z)) return; inv[k]--; z.guard[k] = 1; drawGuards(z); party(z.x, z.z, '#ffd23e'); say(`${z.name} 농장에 ${josa(FOES[k].tool, '을', '를')} 설치했어요`, 3); dirty = true; putSig = '-'; autosave(); }
-/* 아래쪽 단추 줄: 장화 신기, 구름 기차 타기, 도구 설치. 첫 단추는 E로도 누른다 */
+/* 아래쪽 단추 줄: 장화 신기, 구름 기차 타기, 도구 설치. 첫 버튼은 E로도 누른다 */
 const rainy = () => playing && !paused && wx.k === 'rain' && boots.own && !boots.on && !fun && !room && !home && !sky2.ride;
 function wearBoots() { if (!rainy()) return; boots.on = 1; dirty = true; putSig = '-'; burst(me.g.position.x, .3, me.g.position.z, ['#ffd23e', '#9fd6f2'], 12, 2, 2.4); say('장화를 신었어요! 이제 빗길에서도 잘 걸을 수 있어요', 4); }
 const putList = () => [...(rainy() ? [['boots', '장화 신기', FACE.boots, wearBoots]] : []), ...skyStops().map(q => ['go' + q.id, josa(q.name, '으로', '로'), '', () => skyRide(q)]), ...canPut().map(([z, k]) => [z.i + k, `${FOES[k].tool} 설치`, FACE['t' + k], () => install(z, k)]), ...(byTree() ? [['tree', '무지개 나무', FACE.fruit, openTree]] : [])];
@@ -2524,6 +2591,7 @@ function hudMap(dt) {
   if (sunday()) { g.font = '30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🎡', u(-12.95), W - 20); g.fillText('♨️', u(12.95), W - 20); if (advOpen()) g.fillText('🌈', u(FOOT[0]), w(FOOT[1] - 2)); }
   if (stormOn()) { const [x, z] = torPos(); g.strokeStyle = '#59626f'; g.lineWidth = 5; g.beginPath(); for (let a = 0; a < 16; a += .4) g.lineTo(clamp(u(x), 14, W - 14) + cos(a + time.value * 5) * a, clamp(w(z), 14, W - 14) + sin(a + time.value * 5) * a); g.stroke(); }
   for (const e of foes) if (e.mode !== 'flee') { g.fillStyle = '#e5402e'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(clamp(u(e.g.position.x), 8, W - 8), clamp(w(e.g.position.z), 8, W - 8), 8, 0, 7); g.fill(); g.stroke(); }
+  if (tut.on && tut.at) { const R = 9 + sin(time.value * 6) * 3; g.fillStyle = '#ffb01f'; g.strokeStyle = '#8a3414'; g.lineWidth = 4; g.beginPath(); g.arc(clamp(u(tut.spot.x), 14, W - 14), clamp(w(tut.spot.z), 14, W - 14), R, 0, 7); g.fill(); g.stroke(); mapT = .05; }
   const p = room ? room.door : me.g.position; g.fillStyle = '#1f6fb5'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(u(p.x), w(p.z), 8, 0, 7); g.fill(); g.stroke();
 }
 
@@ -2619,7 +2687,7 @@ function aim(e, tap) { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.V
 c.addEventListener('pointerdown', e => { if (pid !== null || !playing || paused || openId || e.button || sky2.ride) return; if (fun?.ride) return funAct(); pid = e.pointerId; downX = e.clientX; downY = e.clientY; try { c.setPointerCapture(pid); } catch {} c.focus({ preventScroll: true }); aim(e, true); });
 c.addEventListener('pointermove', e => { if (e.pointerId !== pid || paused || hypot(e.clientX - downX, e.clientY - downY) < 14 || e.timeStamp - dragT < 110) return; dragT = e.timeStamp; aim(e); });
 for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(n, e => { if (e.pointerId === pid) pid = null; });
-/* 지도: 누르면 작은 단추로 접히고, 단추를 누르면 다시 펼쳐진다 */
+/* 지도: 누르면 작은 버튼으로 접히고, 버튼을 누르면 다시 펼쳐진다 */
 { const keep = 'ranch-game.map', fold = (on, save) => { document.body.classList.toggle('nomap', on); mapT = 0; if (save) { try { localStorage.setItem(keep, on ? '0' : '1'); } catch {} c.focus({ preventScroll: true }); } }; let was; try { was = localStorage.getItem(keep); } catch {} fold(was === '0');
   mapC.onclick = () => fold(true, true); $('b-map').onclick = () => fold(false, true); mapC.onkeydown = e => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); fold(true, true); } }; }
 /* Shift+휠: 카메라 거리. Shift를 누르면 휠 값이 가로(deltaX)로 들어오는 브라우저가 많다 */
@@ -2633,53 +2701,53 @@ const ONLINE = /^https?:$/.test(location.protocol), SLOTS = 3; let slot = -1;
 /* 저장 칸을 읽고 쓰는 곳은 여기뿐이다. 나중에 서버(Neon)를 붙일 때 이 부분에 이어 붙인다 */
 const shelf = { key: i => 'ranch-game.slot.' + (i + 1), get: i => { try { return localStorage.getItem(shelf.key(i)); } catch { return null; } }, set: (i, t) => localStorage.setItem(shelf.key(i), t), del: i => { try { localStorage.removeItem(shelf.key(i)); } catch {} } };
 function keepSlot() { try { shelf.set(slot, JSON.stringify(pack())); dirty = false; autoT = 0; return true; } catch { return false; } }
-function beginSlot(i, d, opt) { slot = i; begin(d, opt); if (!keepSlot()) say('이 브라우저에는 저장할 수 없어요. 메뉴에서 파일로 내보내 주세요', 6); navigator.storage?.persist?.().catch(() => {}); }
+function beginSlot(i, d, opt) { slot = i; begin(d, opt); if (!keepSlot()) say('이 브라우저에는 게임을 저장할 수 없어요. 메뉴에서 파일로 내보내기를 눌러 주세요', 6); navigator.storage?.persist?.().catch(() => {}); }
 /* 빈칸이 있으면 바로 쓰고, 모두 찼으면 어느 칸을 덮어쓸지 묻는다 */
 function pickSlot(done, note) { for (let i = 0; i < SLOTS; i++) if (shelf.get(i) === null) return done(i); slotCards({ done, note }); open('slots'); }
 let slotMode = null;
 function slotCards(m = null) {
-  slotMode = m; $('sl-title').textContent = m ? '어느 칸에 저장할까요?' : '이어하기'; $('sl-note').textContent = m ? m.note || '저장 칸이 모두 찼어요. 덮어쓸 칸을 골라 주세요' : '이 기기의 브라우저에 저장된 게임이에요. 다른 기기로 옮기려면 파일로 내보내세요'; $('sl-file').hidden = !!m;
+  slotMode = m; $('sl-title').textContent = m ? '어느 칸에 저장할까요?' : '이어하기'; $('sl-note').textContent = m ? m.note || '저장 칸이 모두 찼어요. 저장할 칸을 골라 주세요. 그 칸에 있던 게임은 지워져요' : '이어서 할 게임을 골라 주세요. 내보내기를 누르면 다른 기기로 옮길 수 있어요'; $('sl-file').hidden = !!m;
   $('sl-list').replaceChildren(...Array.from({ length: SLOTS }, (_, i) => {
     const raw = shelf.get(i), box = el('div', 'slot'), txt = el('div'), acts = el('div', 'acts'); let d = null, at = ''; if (raw !== null) try { d = unpack(raw); at = new Date(JSON.parse(raw).at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch {}
-    const im = el('img'); im.alt = ''; if (d) { im.src = CH[d.ch].face; box.append(im); } txt.append(el('strong', '', `${i + 1}번 칸`), el('span', '', raw === null ? '비어 있어요' : d ? `집 레벨 ${d.house}, ${won(Math.floor(d.money))}원` : '읽을 수 없는 저장이에요')); if (d) txt.append(el('small', '', at)); box.append(txt, acts);
+    const im = el('img'); im.alt = ''; if (d) { im.src = CH[d.ch].face; box.append(im); } txt.append(el('strong', '', `${i + 1}번 칸`), el('span', '', raw === null ? '비어 있어요' : d ? `집 레벨 ${d.house}, ${won(Math.floor(d.money))}원` : '저장된 게임을 열 수 없어요')); if (d) txt.append(el('small', '', at)); box.append(txt, acts);
     const twice = (label, sure, cls, fn) => { const b = el('button', 'plate' + cls, label); let on = 0; b.onclick = () => { if (on) return fn(); on = 1; b.textContent = sure; b.classList.add('red'); }; acts.append(b); };
-    if (m) twice('여기에 저장', '정말 덮어쓰기', ' main', () => { close(); m.done(i); });
-    else if (raw !== null) { if (d) { const go = el('button', 'plate main', '이어하기'), out = el('button', 'plate', '내보내기'); go.onclick = () => { beginSlot(i, d); say(`${i + 1}번 칸의 게임을 이어서 해요`, 3); }; out.onclick = () => { download(raw); $('sl-note').textContent = '저장 파일을 내려받았어요. 다운로드 폴더를 확인하세요'; }; acts.append(go, out); } twice('지우기', '정말 지우기', '', () => { shelf.del(i); slotCards(); }); }
+    if (m) twice('여기에 저장', '지우고 저장하기', ' main', () => { close(); m.done(i); });
+    else if (raw !== null) { if (d) { const go = el('button', 'plate main', '이어하기'), out = el('button', 'plate', '내보내기'); go.onclick = () => { beginSlot(i, d); say(`${i + 1}번 칸의 게임을 이어서 해요`, 3); }; out.onclick = () => { download(raw); $('sl-note').textContent = '저장 파일을 내려받았어요. 다운로드 폴더에서 찾을 수 있어요'; }; acts.append(go, out); } twice('지우기', '정말 지우기', '', () => { shelf.del(i); slotCards(); }); }
     return box;
   }));
 }
 /* 같은 칸을 다른 창에서도 열면 나중에 연 창만 저장한다 */
-addEventListener('storage', e => { if (ONLINE && playing && !demo && slot >= 0 && e.key === shelf.key(slot)) { slot = -1; say('다른 창에서 같은 게임을 열어서 이 창은 저장을 멈췄어요', 6); } });
-const pack = () => ({ game: 'ranch', v: 4, at: new Date().toISOString(), ch: fun ? fun.back : ch, money, cd, clock, day, trip, clerks: SHOPS.map(s => s.hired ? 1 : 0), dogs: dogs.n, buff: { ...buff }, rainbow: [rain.n, Math.round(rain.t * 10) / 10], vip: vip.st === 'come' || vip.st === 'wait' ? clock : vip.at, foes: [...foes.filter(e => e.mode !== 'flee').map(e => [e.k, clock]), ...plan], play, x: fun ? fun.w.gate[0] : sky2.ride ? sky2.ride.b.x : home ? house.door.x : room ? room.door.x : me.g.position.x, z: fun ? fun.w.gz ?? 25.4 : sky2.ride ? sky2.ride.b.z : home ? house.door.z + .35 : room ? room.door.z + 1.05 : me.g.position.z, bag: [...bag], stock: stock.map((n, i) => n + sum(TRK.list.map(T => T.load[i] || 0))), trucks: TRK.n, weather: { k: wx.k, t: wx.t, done: wx.done, fail: wx.fail }, learned, house: house.lv, part: house.part, quest: { ...quest }, boots: [boots.own, boots.on], drake: drake.own, angel: angel.own, statue: colossus.who === null ? null : { who: colossus.who, name: colossus.name }, next: { ...tomorrow }, inv: { ...inv }, zones: ZONES.map(z => ({ id: z.id, o: z.o ? 1 : 0, robot: z.r.lv, factory: z.f.lv, box: z.box, inq: z.f.inq + z.f.prog.filter(v => v > 0).length, out: [...z.f.out], acc: z.acc, t: z.cells.map(c => Math.round(c.t * 1000) / 1000), n: z.cells.map(c => c.n), guard: FK.filter(k => z.guard[k]) })) });
+addEventListener('storage', e => { if (ONLINE && playing && !demo && slot >= 0 && e.key === shelf.key(slot)) { slot = -1; say('같은 게임이 다른 창에서도 열려 있어요. 이 창에서는 더 이상 저장되지 않아요', 6); } });
+const pack = () => ({ game: 'ranch', v: 4, at: new Date().toISOString(), ch: fun ? fun.back : ch, money, cd, clock, day, trip, clerks: SHOPS.map(s => s.hired ? 1 : 0), dogs: dogs.n, buff: { ...buff }, rainbow: [rain.n, Math.round(rain.t * 10) / 10], vip: vip.st === 'come' || vip.st === 'wait' ? clock : vip.at, foes: [...foes.filter(e => e.mode !== 'flee').map(e => [e.k, clock]), ...plan], play, x: fun ? fun.w.gate[0] : sky2.ride ? sky2.ride.b.x : home ? house.door.x : room ? room.door.x : me.g.position.x, z: fun ? fun.w.gz ?? 25.4 : sky2.ride ? sky2.ride.b.z : home ? house.door.z + .35 : room ? room.door.z + 1.05 : me.g.position.z, bag: [...bag], stock: stock.map((n, i) => n + sum(TRK.list.map(T => T.load[i] || 0))), trucks: TRK.n, weather: { k: wx.k, t: wx.t, done: wx.done, fail: wx.fail }, learned, tut: tut.on && !tut.end ? [tut.step + 1, tut.z] : 0, house: house.lv, part: house.part, quest: { ...quest }, boots: [boots.own, boots.on], drake: drake.own, angel: angel.own, statue: colossus.who === null ? null : { who: colossus.who, name: colossus.name }, next: { ...tomorrow }, inv: { ...inv }, zones: ZONES.map(z => ({ id: z.id, o: z.o ? 1 : 0, robot: z.r.lv, factory: z.f.lv, box: z.box, inq: z.f.inq + z.f.prog.filter(v => v > 0).length, out: [...z.f.out], acc: z.acc, t: z.cells.map(c => Math.round(c.t * 1000) / 1000), n: z.cells.map(c => c.n), guard: FK.filter(k => z.guard[k]) })) });
 /* 파일은 사람이 고쳤거나 깨졌을 수 있으므로 값을 하나씩 확인해서 받아들인다 */
 function unpack(text) {
   const d = JSON.parse(text); if (d?.game !== 'ranch' || d.v !== 4 || !Array.isArray(d.zones)) throw new Error('format');
   const num = (v, a, b, or = a) => Number.isFinite(v) ? clamp(v, a, b) : or, int = (v, a, b, or) => floor(num(v, a, b, or)), arr = v => Array.isArray(v) ? v : [];
   /* 버전 7까지의 저장: 로봇 3단계는 컨테이너 로봇과 트럭 로봇 한 대로 바꾼다. 요일은 월요일부터 시작한다 */
   const old3 = d.zones.some(q => q?.o && int(q.robot, 0, 3) === 3), day = int(d.day, 0, 1e7);
-  return { day, trip: d.trip === day ? day : -1, clerks: [0, 1].map(i => int(arr(d.clerks)[i], 0, 1)), dogs: int(d.dogs, 0, 2), buff: { park: int(d.buff?.park, 0, day + WEEK), spa: int(d.buff?.spa, 0, day + WEEK) }, rainbow: [int(arr(d.rainbow)[0], 0, FRUITMAX), num(arr(d.rainbow)[1], 0, FRUITT)], vip: num(d.vip, -1, 150), foes: Array.isArray(d.foes) ? d.foes.filter(q => Array.isArray(q) && Object.hasOwn(FOES, q[0]) && Number.isFinite(q[1])).slice(0, 14).map(q => [q[0], clamp(q[1], 0, 150)]).sort((a, b) => a[1] - b[1]) : null, ch: int(d.ch, 0, 4), money: num(d.money, 0, 1e12), cd: num(d.cd, 0, 60), clock: num(d.clock, 0, 149.9), play: num(d.play, 0, 1e9), x: num(d.x, -LIM, LIM, 0), z: num(d.z, -NLIM, LIM, 5.6), part: int(d.house, 1, TOPLV) > 11 && int(d.house, 1, TOPLV) < TOPLV ? int(d.part, 0, 3) : 0, quest: { vip: int(d.quest?.vip, 0, 1e6), storm: int(d.quest?.storm, 0, 1e6) }, boots: [0, 1].map(i => int(arr(d.boots)[i], 0, 1)), drake: int(d.drake, 0, 1), angel: int(d.angel, 0, 1), statue: d.statue && typeof d.statue.name === 'string' && d.statue.name.trim() ? { who: int(d.statue.who, 0, 4), name: [...d.statue.name.trim()].slice(0, 8).join('') } : null, next: d.next && Object.hasOwn(WX, d.next.k) && d.next.day === day + 1 ? { day: day + 1, k: d.next.k } : null, bag: arr(d.bag).filter(t => Number.isInteger(t) && t >= 0 && t < ITEMS.length).slice(0, 300), stock: ITEMS.map((_, i) => int(arr(d.stock)[i], 0, 1e6)), trucks: max(int(d.trucks, 0, 4), old3 ? 1 : 0), weather: { k: Object.hasOwn(WX, d.weather?.k) ? d.weather.k : 'clear', t: num(d.weather?.t, 0, 1e4), done: !!d.weather?.done, fail: !!d.weather?.fail }, learned: int(d.learned, 0, 3), house: int(d.house, 1, TOPLV), inv: Object.fromEntries(FK.map(k => [k, int(d.inv?.[k], 0, 99)])), zones: ZONES.map(z => { const s = d.zones.find(q => q?.id === z.id) || {}; return { o: s.o ? 1 : 0, robot: s.o ? int(s.robot, 0, 2) : 0, factory: s.o ? int(s.factory, 0, 3) : 0, box: int(s.box, 0, 1e6), inq: int(s.inq, 0, 1e6), out: [0, 1, 2].map(i => int(arr(s.out)[i], 0, 1e6)), acc: num(s.acc, 0, 5), t: z.cells.map((_, i) => num(arr(s.t)[i], -1, 1)), n: z.cells.map((_, i) => int(arr(s.n)[i], 1, 4, 2)), guard: arr(s.guard).filter(k => FOES[k] && hunts(k, z)) }; }) };
+  return { tut: [int(arr(d.tut)[0], 0, 9), int(arr(d.tut)[1], 0, 7)], day, trip: d.trip === day ? day : -1, clerks: [0, 1].map(i => int(arr(d.clerks)[i], 0, 1)), dogs: int(d.dogs, 0, 2), buff: { park: int(d.buff?.park, 0, day + WEEK), spa: int(d.buff?.spa, 0, day + WEEK) }, rainbow: [int(arr(d.rainbow)[0], 0, FRUITMAX), num(arr(d.rainbow)[1], 0, FRUITT)], vip: num(d.vip, -1, 150), foes: Array.isArray(d.foes) ? d.foes.filter(q => Array.isArray(q) && Object.hasOwn(FOES, q[0]) && Number.isFinite(q[1])).slice(0, 14).map(q => [q[0], clamp(q[1], 0, 150)]).sort((a, b) => a[1] - b[1]) : null, ch: int(d.ch, 0, 4), money: num(d.money, 0, 1e12), cd: num(d.cd, 0, 60), clock: num(d.clock, 0, 149.9), play: num(d.play, 0, 1e9), x: num(d.x, -LIM, LIM, 0), z: num(d.z, -NLIM, LIM, 5.6), part: int(d.house, 1, TOPLV) > 11 && int(d.house, 1, TOPLV) < TOPLV ? int(d.part, 0, 3) : 0, quest: { vip: int(d.quest?.vip, 0, 1e6), storm: int(d.quest?.storm, 0, 1e6) }, boots: [0, 1].map(i => int(arr(d.boots)[i], 0, 1)), drake: int(d.drake, 0, 1), angel: int(d.angel, 0, 1), statue: d.statue && typeof d.statue.name === 'string' && d.statue.name.trim() ? { who: int(d.statue.who, 0, 4), name: [...d.statue.name.trim()].slice(0, 8).join('') } : null, next: d.next && Object.hasOwn(WX, d.next.k) && d.next.day === day + 1 ? { day: day + 1, k: d.next.k } : null, bag: arr(d.bag).filter(t => Number.isInteger(t) && t >= 0 && t < ITEMS.length).slice(0, 300), stock: ITEMS.map((_, i) => int(arr(d.stock)[i], 0, 1e6)), trucks: max(int(d.trucks, 0, 4), old3 ? 1 : 0), weather: { k: Object.hasOwn(WX, d.weather?.k) ? d.weather.k : 'clear', t: num(d.weather?.t, 0, 1e4), done: !!d.weather?.done, fail: !!d.weather?.fail }, learned: int(d.learned, 0, 3), house: int(d.house, 1, TOPLV), inv: Object.fromEntries(FK.map(k => [k, int(d.inv?.[k], 0, 99)])), zones: ZONES.map(z => { const s = d.zones.find(q => q?.id === z.id) || {}; return { o: s.o ? 1 : 0, robot: s.o ? int(s.robot, 0, 2) : 0, factory: s.o ? int(s.factory, 0, 3) : 0, box: int(s.box, 0, 1e6), inq: int(s.inq, 0, 1e6), out: [0, 1, 2].map(i => int(arr(s.out)[i], 0, 1e6)), acc: num(s.acc, 0, 5), t: z.cells.map((_, i) => num(arr(s.t)[i], -1, 1)), n: z.cells.map((_, i) => int(arr(s.n)[i], 1, 4, 2)), guard: arr(s.guard).filter(k => FOES[k] && hunts(k, z)) }; }) };
 }
 async function write() { writing = true; try { const w = await file.createWritable(); await w.write(JSON.stringify(pack())); await w.close(); dirty = false; autoT = 0; } finally { writing = false; } }
 const fname = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `목장게임_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.json`; };
 function download(text) { const a = el('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = fname(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 async function saveFile(fresh) {
   if (demo) return say('둘러보기에서는 저장할 수 없어요. 새 게임을 시작하면 저장할 수 있어요', 4); if (!playing || writing) return;
-  if (ONLINE && fresh) { download(JSON.stringify(pack())); return menuNote('저장 파일을 내려받았어요. 다운로드 폴더를 확인하세요'); }
-  if (ONLINE) { const put = i => { slot = i; say(keepSlot() ? `${i + 1}번 칸에 저장했어요` : '이 브라우저에는 저장할 수 없어요. 메뉴에서 파일로 내보내 주세요', 4); }; return slot < 0 ? pickSlot(put) : put(slot); }
+  if (ONLINE && fresh) { download(JSON.stringify(pack())); return menuNote('저장 파일을 내려받았어요. 다운로드 폴더에서 찾을 수 있어요'); }
+  if (ONLINE) { const put = i => { slot = i; say(keepSlot() ? `${i + 1}번 칸에 저장했어요` : '이 브라우저에는 게임을 저장할 수 없어요. 메뉴에서 파일로 내보내기를 눌러 주세요', 4); }; return slot < 0 ? pickSlot(put) : put(slot); }
   if (window.showSaveFilePicker) try {
     if (!file || fresh) { key.clear(); file = await showSaveFilePicker({ suggestedName: fname(), types: FT }); }
     await write(); say(`${file.name} 파일에 저장했어요`, 3); return menuNote();
   } catch (e) { if (e.name === 'AbortError') return; file = null; }
-  download(JSON.stringify(pack())); dirty = false; say('저장 파일을 내려받았어요. 다운로드 폴더를 확인하세요', 4); menuNote();
+  download(JSON.stringify(pack())); dirty = false; say('저장 파일을 내려받았어요. 다운로드 폴더에서 찾을 수 있어요', 4); menuNote();
 }
 /* 파일을 한 번 정하면 그 뒤로는 같은 파일에 저절로 저장한다 */
-async function autosave() { if (ONLINE) { if (slot >= 0 && !demo && playing) keepSlot(); return; } if (!file || demo || !playing || writing) return; try { await write(); } catch { file = null; say('파일에 자동 저장하지 못했어요. 저장 단추를 다시 눌러 주세요', 4); } }
+async function autosave() { if (ONLINE) { if (slot >= 0 && !demo && playing) keepSlot(); return; } if (!file || demo || !playing || writing) return; try { await write(); } catch { file = null; say('게임을 저장하지 못했어요. 메뉴에서 저장 버튼을 다시 눌러 주세요', 4); } }
 async function loadFile() {
   let f, h = null;
   if (window.showOpenFilePicker) try { [h] = await showOpenFilePicker({ types: FT }); f = await h.getFile(); } catch (e) { if (e.name === 'AbortError') return; h = null; }
   if (!f) f = await new Promise(ok => { const i = $('pick'); i.value = ''; i.onchange = () => ok(i.files[0]); i.oncancel = () => ok(null); i.click(); });
-  if (!f) return; let d; try { d = unpack(await f.text()); } catch { const m = '이 게임의 저장 파일이 아니거나 파일이 손상됐어요'; $('t-note').textContent = m; $('t-note').hidden = false; return say(m, 4), menuNote(m); }
-  if (ONLINE) { autosave(); return pickSlot(i => { beginSlot(i, d); say(`${f.name} 파일을 ${i + 1}번 칸으로 가져왔어요`, 4); }, '저장 칸이 모두 찼어요. 가져온 게임을 덮어쓸 칸을 골라 주세요'); }
+  if (!f) return; let d; try { d = unpack(await f.text()); } catch { const m = '이 파일은 열 수 없어요. 목장 게임에서 저장한 파일인지 확인해 주세요'; $('t-note').textContent = m; $('t-note').hidden = false; return say(m, 4), menuNote(m); }
+  if (ONLINE) { autosave(); return pickSlot(i => { beginSlot(i, d); say(`${f.name} 파일을 ${i + 1}번 칸으로 가져왔어요`, 4); }, '저장 칸이 모두 찼어요. 가져온 게임을 저장할 칸을 골라 주세요. 그 칸에 있던 게임은 지워져요'); }
   file = null; begin(d); say(`${f.name} 파일을 불러왔어요`, 3);
   if (h) try { if (await h.requestPermission({ mode: 'readwrite' }) === 'granted') file = h; } catch {}
 }
@@ -2700,8 +2768,8 @@ function reset(d, opt = {}) {
   PADS.forEach(q => { q.key = ''; }); SHOPS.forEach(s => { s.dirty = true; s.comeT = .5; s.guests.forEach(u => { u.state = 'away'; }); s.line = s.guests.slice(0, min(6, lineMax())); s.line.forEach((u, i) => { const [x, z] = s.slot(i); u.state = 'queue'; dress(u); u.g.position.set(x, 0, z); order(u); }); });
   me.g.position.set(d?.x ?? -4.6, 0, d?.z ?? 5); pushOut(me.g.position); me.g.rotation.y = .4; setHero(d?.ch ?? opt.ch ?? ch); lastClock = ''; $('cd').dataset.v = ''; hudBag();
 }
-function begin(d, opt) { reset(d, opt); playing = true; paused = false; document.body.classList.add('on'); close(); $('title').hidden = true; $('t-note').hidden = true; zoom = 1; view(0, true); mood(0, true); if (demo) say('모든 농장을 자유롭게 구경해 보세요. 둘러보기에서는 저장할 수 없어요', 5); c.focus({ preventScroll: true }); }
-function toTitle() { playing = false; paused = true; file = null; slot = -1; document.body.classList.remove('on'); backdrop(); close(); $('title').hidden = false; view(0, true); mood(0, true); }
+function begin(d, opt) { reset(d, opt); d?.tut[0] ? tutStart(...d.tut) : tutStart(opt?.tut ? 1 : 0); playing = true; paused = false; document.body.classList.add('on'); close(); $('title').hidden = true; $('t-note').hidden = true; zoom = 1; view(0, true); mood(0, true); if (demo) say('모든 농장을 자유롭게 구경해 보세요. 둘러보기에서는 저장할 수 없어요', 5); c.focus({ preventScroll: true }); }
+function toTitle() { tutStart(0); playing = false; paused = true; file = null; slot = -1; document.body.classList.remove('on'); backdrop(); close(); $('title').hidden = false; view(0, true); mood(0, true); }
 const DEMO = { open: 1, robots: [2, 2, 1, 2, 2, 2, 2, 0], farms: [3, 3, 2, 2, 2, 1, 3, 3], trucks: 2, clerks: 1, dogs: 2, ch: 0 };
 const backdrop = () => { reset(null, { ...DEMO, house: 6 }); me.g.position.set(3, 0, 5.4); demo = true; };
 
@@ -2712,27 +2780,27 @@ function close() { music.pick = ''; $('m-tune').value = ''; if (openId) $(openId
 const el = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 let cardsFor = '', leaving = 0;
 function heroCards(force) {
-  if (openId !== 'heroes') return; const fresh = !playing, wait = Math.ceil(cd), sig = fresh + '/' + ch + '/' + (wait > 0); $('h-note').textContent = fresh ? '게임 중에도 1분마다 바꿀 수 있어요' : !heroWait(house.lv) ? '기다리지 않고 언제든 바꿀 수 있어요' : wait > 0 ? `${wait}초 뒤에 바꿀 수 있어요` : '지금 바꿀 수 있어요. 바꾸면 1분 동안 기다려야 해요';
+  if (openId !== 'heroes') return; const fresh = !playing, wait = Math.ceil(cd), sig = fresh + '/' + ch + '/' + (wait > 0); $('h-note').textContent = fresh ? '함께할 캐릭터를 골라 주세요. 게임을 하다가 다른 캐릭터로 바꿀 수도 있어요' : !heroWait(house.lv) ? '언제든지 다른 캐릭터로 바꿀 수 있어요' : wait > 0 ? `${wait}초 뒤에 다른 캐릭터로 바꿀 수 있어요` : '다른 캐릭터로 바꿀 수 있어요. 한 번 바꾸면 1분 뒤에 또 바꿀 수 있어요';
   if (!force && sig === cardsFor) return; cardsFor = sig; $('h-title').textContent = fresh ? '누구와 농사를 지을까요?' : '캐릭터 바꾸기';
-  $('h-list').replaceChildren(...CH.map((o, i) => { const b = el('button', 'hero'), im = el('img'); im.src = o.face; im.alt = ''; b.id = 'h-' + o.id; b.append(im, el('strong', '', o.name), el('em', '', o.skill), el('span', '', o.note)); const now = !fresh && i === ch; if (now) b.append(el('small', '', '지금 함께하는 중')); b.disabled = !fresh && (now || cd > 0); b.onclick = () => { if (fresh) { file = null; if (ONLINE) return pickSlot(k => beginSlot(k, null, { ch: i }), '저장 칸이 모두 찼어요. 새 게임으로 덮어쓸 칸을 골라 주세요'); return begin(null, { ch: i }); } setHero(i); cd = heroWait(house.lv); burst(me.g.position.x, 1, me.g.position.z, ['#ffffff', '#ffd23e', '#ffc4d2'], 18, 2.6, 4); say(`${o.name}: ${o.skill}`, 3); lastClock = ''; close(); }; return b; }));
+  $('h-list').replaceChildren(...CH.map((o, i) => { const b = el('button', 'hero'), im = el('img'); im.src = o.face; im.alt = ''; b.id = 'h-' + o.id; b.append(im, el('strong', '', o.name), el('em', '', o.skill), el('span', '', o.note)); const now = !fresh && i === ch; if (now) b.append(el('small', '', '지금 함께하는 중')); b.disabled = !fresh && (now || cd > 0); b.onclick = () => { if (fresh) { file = null; if (ONLINE) return pickSlot(k => beginSlot(k, null, { ch: i, tut: 1 }), '저장 칸이 모두 찼어요. 새 게임을 저장할 칸을 골라 주세요. 그 칸에 있던 게임은 지워져요'); return begin(null, { ch: i, tut: 1 }); } setHero(i); cd = heroWait(house.lv); burst(me.g.position.x, 1, me.g.position.z, ['#ffffff', '#ffd23e', '#ffc4d2'], 18, 2.6, 4); say(`이제 ${josa(o.name, '과', '와')} 함께해요! ${o.note}`, 4); lastClock = ''; close(); }; return b; }));
 }
 /* 상점의 물건 한 칸: 그림, 이름, 설명, 단추 */
 function goodCard(id, src, name, note, sub, own, price, can, label, fn, extra) {
   const d = el('div', 'good'), pic = el('div', 'pic'), a = el('img'), box = el('div'), ok = can && money >= price; a.src = src; a.alt = ''; pic.append(a); box.append(el('strong', '', name), el('span', '', note), el('small', '', sub), el('small', 'own', own)); if (extra) box.append(extra);
   const q = el('button', 'plate' + (ok ? ' main' : ''), label); q.id = 'buy-' + id; q.disabled = !ok; q.onclick = () => { if (!can || money < price || fn() === false) return; money = Math.round((money - price) * 10) / 10; shown = money; $('money').querySelector('b').textContent = cash(money); dirty = true; putSig = '-'; storeCards(); $('buy-' + id).focus(); autosave(); }; d.append(pic, box, q); return d;
 }
-const bootCard = () => goodCard('boots', FACE.boots, '장화', `비가 올 때 신으면 걷는 속도가 ${WETK * 100}%에서 ${BOOTK * 100}%로 올라가요`, '비가 오면 나타나는 "장화 신기" 단추를 꼭 눌러야 신어요', boots.own ? '가지고 있어요' : '한 번 사면 계속 쓸 수 있어요', BOOTCOST, !boots.own, boots.own ? '있음' : `${won(BOOTCOST)}원`, () => { boots.own = 1; say(wx.k === 'rain' ? '장화를 샀어요! 장화 신기 버튼을 눌러 보세요' : '장화를 샀어요! 비가 오는 날 장화를 신을 수 있어요', 4); });
-const drakeCard = () => goodCard('drake', FACE.drake, '아기 용', '나를 따라다니며 농장을 노리는 동물을 쫓아내요', '멧돼지와 곰도 혼자서 쫓아요. 환상종을 노리는 용은 쫓지 못해요', drake.own ? '함께 살고 있어요' : '전설의 성에서만 만날 수 있어요', DRAKECOST, !drake.own, drake.own ? '있음' : `${won(DRAKECOST)}원`, () => { drake.own = 1; drake.x = me.g.position.x + 1; drake.z = me.g.position.z + 1; say('아기 용이 가족이 됐어요!', 4); });
-const angelCard = () => goodCard('angel', FACE.angel, '경호천사', '환상종을 노리는 용이 나타나면 바로 날아가요', '용은 경호천사와 내가 함께 가야 도망가요', angel.own ? '우리 목장을 지키고 있어요' : '한 번 고용하면 계속 지켜 줘요', ANGELCOST, !angel.own, angel.own ? '고용함' : `${won(ANGELCOST)}원`, () => { angel.own = 1; angel.x = me.g.position.x + 1; angel.z = me.g.position.z + 1; say('경호천사가 왔어요! 용이 나타나면 함께 쫓아낼 수 있어요', 4); });
+const bootCard = () => goodCard('boots', FACE.boots, '장화', '비가 오는 날에도 빨리 걸을 수 있어요', '비가 오면 화면 아래에 나오는 장화 신기 버튼을 눌러 주세요', boots.own ? '장화를 가지고 있어요' : '한 번 사면 계속 신을 수 있어요', BOOTCOST, !boots.own, boots.own ? '있음' : `${won(BOOTCOST)}원`, () => { boots.own = 1; say(wx.k === 'rain' ? '장화를 샀어요! 장화 신기 버튼을 눌러 보세요' : '장화를 샀어요! 비가 오는 날 장화를 신을 수 있어요', 4); });
+const drakeCard = () => goodCard('drake', FACE.drake, '아기 용', '나를 따라다니며 농장에 들어온 동물을 쫓아내요', '멧돼지와 곰도 혼자서 쫓아낼 수 있어요. 하지만 용은 쫓아내지 못해요', drake.own ? '아기 용과 함께 살고 있어요' : '한 번 데려오면 계속 함께 살아요', DRAKECOST, !drake.own, drake.own ? '있음' : `${won(DRAKECOST)}원`, () => { drake.own = 1; drake.x = me.g.position.x + 1; drake.z = me.g.position.z + 1; say('아기 용이 가족이 됐어요!', 4); });
+const angelCard = () => goodCard('angel', FACE.angel, '경호천사', '용이 나타나면 바로 날아가서 농장을 지켜 줘요', '용을 쫓아내려면 나도 경호천사와 함께 가야 해요', angel.own ? '경호천사가 목장을 지키고 있어요' : '한 번 고용하면 계속 지켜 줘요', ANGELCOST, !angel.own, angel.own ? '고용함' : `${won(ANGELCOST)}원`, () => { angel.own = 1; angel.x = me.g.position.x + 1; angel.z = me.g.position.z + 1; say('경호천사가 왔어요! 용이 나타나면 함께 쫓아낼 수 있어요', 4); });
 let carving = '';
-const statueCard = () => { const first = colossus.who === null, cost = first ? STATUECOST : 0, i = el('input', 'carve'); i.type = 'text'; i.maxLength = 8; i.placeholder = '새길 이름'; i.setAttribute('aria-label', '동상에 새길 이름'); i.value = carving || colossus.name; i.oninput = () => { carving = i.value; }; i.onkeydown = e => e.stopPropagation(); return goodCard('statue', CH[ch].face, '거대 동상', `지금 인물인 ${CH[ch].name}의 모습으로 황금 동상을 세워요`, '집 뒤 위쪽 광장에 서요. 왼쪽 위나 오른쪽 위 문으로 나가서 볼 수 있어요', first ? '이름은 8글자까지 새겨요' : `지금 새긴 이름: ${colossus.name}. 이름과 인물은 그냥 바꿀 수 있어요`, cost, true, first ? `${won(cost)}원` : '다시 새기기', () => { const n = [...i.value.trim()].slice(0, 8).join(''); if (!n) { $('st-note').textContent = '동상에 새길 이름을 먼저 적어 주세요'; $('buy-statue').closest('.good').querySelector('input').focus(); return false; } carving = ''; setStatue({ who: ch, name: n }); say(`${n}의 거대 동상이 위쪽 광장에 섰어요!`, 5); party(PLAZA.x, PLAZA.z + 3, '#ffc531'); }, i); };
+const statueCard = () => { const first = colossus.who === null, cost = first ? STATUECOST : 0, i = el('input', 'carve'); i.type = 'text'; i.maxLength = 8; i.placeholder = '새길 이름'; i.setAttribute('aria-label', '동상에 새길 이름'); i.value = carving || colossus.name; i.oninput = () => { carving = i.value; }; i.onkeydown = e => e.stopPropagation(); return goodCard('statue', CH[ch].face, '거대 동상', `${CH[ch].name}의 모습으로 커다란 황금 동상을 세워요`, '목장 위쪽 문으로 나가면 광장에서 동상을 볼 수 있어요', first ? '이름은 8글자까지 새길 수 있어요' : `지금은 ${josa(colossus.name, '이라고', '라고')} 새겨져 있어요. 돈을 내지 않고 다시 새길 수 있어요`, cost, true, first ? `${won(cost)}원` : '다시 새기기', () => { const n = [...i.value.trim()].slice(0, 8).join(''); if (!n) { $('st-note').textContent = '동상에 새길 이름을 먼저 적어 주세요'; $('buy-statue').closest('.good').querySelector('input').focus(); return false; } carving = ''; setStatue({ who: ch, name: n }); say(`${n}의 거대 동상이 위쪽 광장에 섰어요!`, 5); party(PLAZA.x, PLAZA.z + 3, '#ffc531'); }, i); };
 /* 상점: 막는 도구 */
 function storeCards() {
-  $('st-note').textContent = `가진 돈 ${won(money)}원. ${house.lv < 5 ? `장화는 비 오는 날에 신어요. 지금 집은 레벨 ${house.lv}이에요. 레벨 5부터 동물이 나타나요` : `도구는 산 뒤에 막고 싶은 농장으로 가서 설치 단추를 누르세요. 동물이 들어올 때 ${TOOLP}% 확률로 쫓아내요`}`;
-  const dogCard = (() => { const n = dogs.n, d = el('div', 'good'), pic = el('div', 'pic'), a = el('img'), box = el('div'), cost = DOGCOST[n]; a.src = FACE['pet' + min(n, 1)]; a.alt = ''; pic.append(a); box.append(el('strong', '', '농장 지킴이 개'), el('span', '', '동물이 나타나면 달려가요. 참새, 까마귀, 뱀은 한 마리만 가도 도망가요'), el('small', '', '사슴과 들개는 개 두 마리, 멧돼지와 곰은 개 두 마리와 내가 함께 가야 도망가요'), el('small', 'own', `함께 사는 개 ${n}/${DOGCOST.length}마리${n ? ': ' + DOGS.slice(0, n).map(q => q[0]).join(', ') : ''}`));
+  $('st-note').textContent = `지금 ${won(money)}원을 가지고 있어요. ${house.lv < 5 ? '집이 레벨 5가 되면 동물이 농장에 들어올 수 있어요. 그때 도구와 개가 농장을 지켜 줘요' : '도구를 산 뒤에 농장으로 가서 설치 버튼을 누르면, 도구가 농장을 지켜 줘요'}`;
+  const dogCard = (() => { const n = dogs.n, d = el('div', 'good'), pic = el('div', 'pic'), a = el('img'), box = el('div'), cost = DOGCOST[n]; a.src = FACE['pet' + min(n, 1)]; a.alt = ''; pic.append(a); box.append(el('strong', '', '농장 지킴이 개'), el('span', '', '농장에 동물이 들어오면 달려가서 쫓아내요'), el('small', '', '두 마리가 함께 있으면 사슴과 들개처럼 큰 동물도 쫓아낼 수 있어요'), el('small', 'own', n ? `${josa(DOGS.slice(0, n).map(q => q[0]).join(', '), '이랑', '랑')} 함께 살고 있어요` : `${DOGCOST.length}마리까지 데려올 수 있어요`));
     const q = el('button', 'plate' + (cost && money >= cost ? ' main' : ''), cost ? `${won(cost)}원` : '모두 있음'); q.id = 'buy-pet'; q.disabled = !cost || money < cost; q.onclick = () => { if (!cost || money < cost || dogs.n !== n) return; money = Math.round((money - cost) * 10) / 10; shown = money; $('money').querySelector('b').textContent = cash(money); dogs.n++; dirty = true; storeCards(); $('buy-pet').focus(); say(`${josa(DOGS[n][0], '이', '가')} 가족이 됐어요!`, 4); autosave(); }; d.append(pic, box, q); return d; })();
   $('st-list').replaceChildren(...(house.lv > 14 ? [drakeCard(), statueCard()] : []), ...(house.lv > 12 ? [angelCard()] : []), bootCard(), dogCard, ...FK.filter(k => FOES[k].lv < 13 || house.lv >= FOES[k].lv).map(k => { const F = FOES[k], d = el('div', 'good'), pic = el('div', 'pic'), a = el('img'), b = el('img', 'foe'), box = el('div'), n = ZONES.filter(z => z.guard[k]).length, most = ZONES.filter(z => hunts(k, z)).length; a.src = FACE['t' + k]; b.src = FACE[k]; a.alt = b.alt = ''; pic.append(a, b);
-    box.append(el('strong', '', F.tool), el('span', '', `${F.name} 막기. ${F.note}`), el('small', '', `${FKIND[F.kind]} 농장용, 집 레벨 ${F.lv}부터 나타남. ${needOf(F)}`), el('small', 'own', `가진 것 ${inv[k]}개, 설치한 농장 ${n}/${most}곳`));
+    box.append(el('strong', '', F.tool), el('span', '', F.note), el('small', '', `${FKIND[F.kind]} 농장에 설치할 수 있어요`), el('small', 'own', inv[k] || n ? `아직 설치하지 않은 것 ${inv[k]}개, 설치한 농장 ${n}곳` : '아직 가지고 있지 않아요'));
     const q = el('button', 'plate' + (money >= F.price ? ' main' : ''), `${won(F.price)}원`); q.id = 'buy-' + k; q.disabled = money < F.price || inv[k] + n >= most; if (inv[k] + n >= most) q.textContent = '모두 있음'; q.onclick = () => { if (money < F.price) return; money = Math.round((money - F.price) * 10) / 10; shown = money; $('money').querySelector('b').textContent = cash(money); inv[k]++; dirty = true; putSig = '-'; storeCards(); $('buy-' + k).focus(); autosave(); }; d.append(pic, box, q); return d; }));
 }
 /* ---------- 게임 설명 ---------- */
@@ -2744,7 +2812,7 @@ const guide = (() => {
   const table = (cap, head, rows) => { const t = h('table', '', h('caption', '', cap), h('thead', '', h('tr', '', head.map(x => { const e = h('th', '', x); e.scope = 'col'; return e; }))), h('tbody', '', rows.map(R => h('tr', '', R.map((x, i) => { const e = h(i ? 'td' : 'th', '', x); if (!i) e.scope = 'row'; return e; }))))); return h('div', 'gt', t); };
   const fold = (head, body, onOpen) => { const d = h('details', '', h('summary', '', head)); let made = false; d.ontoggle = () => { if (d.open && !made) { made = true; d.append(h('div', 'gin', body())); } }; return d; };
   const title = (name, ...sub) => h('span', 'gh', h('b', '', name), sub.map(s => s ? h('small', '', s) : null));
-  /* 펼치는 칸이 여러 개면 한꺼번에 펴고 접는 단추를 붙인다 */
+  /* 펼치는 칸이 여러 개면 한꺼번에 펴고 접는 버튼을 붙인다 */
   const folds = L => { const b = el('button', 'plate gall', '모두 펴기'); b.onclick = () => { const on = L.some(d => !d.open); L.forEach(d => { d.open = on; }); b.textContent = on ? '모두 접기' : '모두 펴기'; }; L.forEach(d => d.addEventListener('toggle', () => { b.textContent = L.some(q => !q.open) ? '모두 펴기' : '모두 접기'; })); return [b, ...L]; };
 
   /* ----- 사진: 게임 속 모습을 한 프레임에 한 장씩 찍는다 ----- */
@@ -2774,70 +2842,70 @@ const guide = (() => {
   const GUIDELV = 10; let topLv = GUIDELV; const shows = () => ZONES.filter(z => !z.myth || topLv >= z.myth), more = () => topLv < TOPLV;
   const PAGES = {
     start: ['시작하기', () => [
-      p('작은 밭 하나로 시작해서 농장을 하나씩 열고, 낡은 오두막을 멋진 성으로 키우는 게임이에요.'),
-      h('ol', 'gs', [['심기', '밭이나 우리를 걸으면 저절로 심거나 먹이를 줘요'], ['거두기', '다 자란 것 가까이 가면 가방에 담겨요'], ['가공하기', '공장에 넣으면 더 비싼 제품이 돼요'], ['팔기', '판매 칸에 서 있으면 손님이 한 명씩 사 가요'], ['키우기', '번 돈으로 농장과 집을 키우고 로봇과 알바생을 두세요']].map(([a, b]) => h('li', '', h('b', '', a), h('span', '', b)))),
+      p('농장에서 거둔 것을 팔아 돈을 벌고, 낡은 오두막을 멋진 성으로 키우는 게임이에요.'),
+      h('ol', 'gs', [['심기', '캐릭터가 밭 위를 걸으면 씨앗을 심고, 우리 안을 걸으면 동물에게 먹이를 줘요'], ['거두기', '다 자란 열매나 알 옆을 지나가면 가방에 담을 수 있어요'], ['팔기', '판매대 앞에 서 있으면 손님이 물건을 사 가요'], ['만들기', '공장에 재료를 넣으면 더 비싼 제품을 만들 수 있어요'], ['키우기', '번 돈으로 농장과 집을 키우고, 로봇과 알바생의 도움을 받아요']].map(([a, b]) => h('li', '', h('b', '', a), h('span', '', b)))),
       ...folds([
-        fold(title('조작 방법', '움직이기, 물건 사기, 카메라'), () => list('가고 싶은 곳을 누르거나 방향키, WASD로 움직여요', `바닥의 값이 적힌 칸 위에 ${HOLD}초 서 있으면 사져요`, '집이나 공장 건물을 누르면 문 앞으로 걸어가 안으로 들어가요', '문이나 계단 쪽으로 걸어가면 바로 드나들어요', '오른쪽 위 지도를 누르면 작은 단추로 접히고, 다시 누르면 펼쳐져요', 'Shift를 누른 채 휠을 굴리면 카메라 거리가 바뀌어요. 메뉴에서도 고를 수 있어요', '날씨에 대처하는 단추는 스페이스로, 화면 아래 단추는 E로도 누를 수 있어요', '게임 중에도 메뉴의 "게임 설명"에서 이 설명을 볼 수 있어요')),
-        fold(title('하루와 요일', `하루는 ${sum(DAY.map(d => d[2]))}초, 한 주는 7일`), () => [table('하루는 세 때로 나뉘어요', ['때', '길이', '한쪽에 줄 서는 손님', '한 명이 사는 시간'], DAY.map(d => [d[1], `${d[2]}초`, lineAt(d[0], topLv) ? `최고 ${lineAt(d[0], topLv)}명` : '없음', lineAt(d[0], topLv) ? `${buyTime(d[0], topLv)}초` : '-'])), p('월요일부터 토요일까지는 일하는 날이고 일요일은 쉬는 날이에요. 날씨와 특별 손님, 농장을 노리는 동물은 하루가 새로 시작될 때 정해져요.')]),
-        fold(title('판매처와 손님', '왼쪽은 식물, 오른쪽은 축산물'), () => [list('왼쪽 끝 식물 판매처에서는 토마토, 옥수수, 호박, 딸기와 그 제품을 팔아요', '오른쪽 끝 축산물 판매처에서는 달걀, 우유, 양털, 타조알과 그 제품을 팔아요', '물건을 놓은 뒤 판매 칸에 서 있거나 알바생이 있어야 팔려요', '손님 머리 위 그림이 사고 싶은 물건이고, 숫자가 개수예요. 많이 쌓인 물건을 더 자주 찾아요'), p('집 레벨이 오를수록 손님 한 명이 더 많이 사요. 찾던 물건이 모자라면 다른 물건으로 채워 가요.'), table('손님 한 명이 사는 개수', ['집 레벨', '개수'], Array.from({ length: topLv }, (_, i) => [`레벨 ${i + 1}`, `${buyMin(i + 1)}~${buyMax(i + 1)}개`]))]),
-        fold(title('알바생', `판매처마다 한 명, 모두 ${SHOPS.length}명`), () => list('판매처 앞의 "알바생 고용" 칸에 서면 고용할 수 있어요. 고용할 때 내는 돈은 없어요', '알바생이 있으면 내가 다른 일을 해도 물건이 팔려요', `알바생이 판 돈의 ${CUT * 100}%를 가져가요. 내가 판매 칸에 직접 서서 팔면 떼지 않아요`, '일요일에는 놀이공원에 함께 가요')),
-        fold(title('특별 손님 VIP', `판매대의 물건을 모두 ${VIPK}배 값에 사요`), () => [table('하루에 올 확률', ['집 레벨', '확률'], [['1~5', 5], ['6부터', 6]].map(([t, l]) => [`레벨 ${t}`, `${vipOdds(l)}%`])), list('턱시도를 입은 VIP가 황금 트럭을 타고 농장 안으로 들어와 집 옆에 서요', `도착하면 ${VIPWAIT}초를 기다려요. 그동안 판매대를 가득 채우세요`, `${VIPWAIT}초가 지나면 두 판매대의 모든 물건을 한꺼번에 사 가요. 알바생 몫도 떼지 않아요`, 'VIP가 기다리는 동안 다른 손님은 잠깐 멈춰요')]),
-        fold(title('저장하기', ONLINE ? `브라우저 저장 칸 ${SLOTS}개` : '저장 파일로 보관'), () => ONLINE ? list(`이 기기의 브라우저에 저장 칸 ${SLOTS}개가 있어요`, '약 30초마다, 물건을 살 때, 화면을 떠날 때 저절로 저장돼요', '메뉴의 "파일로 내보내기"로 따로 보관하거나 다른 기기로 옮길 수 있어요') : list('메뉴에서 저장 단추를 누르고 저장할 파일을 정해요', '파일을 정하면 약 30초마다, 물건을 살 때 같은 파일에 저절로 저장돼요', '첫 화면의 "저장 파일 불러오기"로 이어서 해요'))
+        fold(title('움직이는 방법', '걷기, 물건 사기, 화면 바꾸기'), () => list('화면에서 가고 싶은 곳을 누르면 캐릭터가 걸어가요. 키보드의 방향키나 WASD로도 움직일 수 있어요', `바닥에 값이 적힌 버튼 위에 캐릭터가 ${HOLD}초 동안 서 있으면 살 수 있어요`, '집이나 공장을 누르면 캐릭터가 안으로 들어가요', '문이나 계단 쪽으로 걸어가면 지나갈 수 있어요', '오른쪽 위 지도를 누르면 지도가 작아지고, 다시 누르면 커져요', '메뉴에서 화면을 가까이 하거나 멀리 할 수 있어요. 키보드의 Shift를 누른 채 마우스 휠을 굴려도 돼요', '빨간 버튼은 스페이스 키로, 화면 아래 초록 버튼은 E 키로도 누를 수 있어요')),
+        fold(title('하루와 요일', `하루는 ${sum(DAY.map(d => d[2]))}초, 한 주는 7일`), () => [table('낮, 노을, 밤이 차례로 지나가요', ['때', '길이', '판매처마다 줄 서는 손님', '손님 한 명이 사는 데 걸리는 시간'], DAY.map(d => [d[1], `${d[2]}초`, lineAt(d[0], topLv) ? `최고 ${lineAt(d[0], topLv)}명` : '없음', lineAt(d[0], topLv) ? `${buyTime(d[0], topLv)}초` : '-'])), p('월요일부터 토요일까지는 일하고, 일요일에는 쉬어요. 새로운 하루가 시작될 때마다 날씨가 바뀔 수 있어요.')]),
+        fold(title('판매처와 손님', '목장 왼쪽 끝과 오른쪽 끝에 있어요'), () => [list('왼쪽 끝 식물 판매처에서는 밭에서 거둔 것과 그것으로 만든 제품을 팔아요', '오른쪽 끝 축산물 판매처에서는 동물 농장에서 거둔 것과 그것으로 만든 제품을 팔아요', '판매대 앞에 캐릭터가 서 있거나 알바생이 있으면 손님이 물건을 사 가요', '손님 머리 위에 사고 싶은 물건과 개수가 나와요'), p('집 레벨이 오를수록 손님이 한 번에 물건을 더 많이 사 가요. 찾는 물건이 모자라면 다른 물건을 대신 사 가요.'), table('손님 한 명이 사는 개수', ['집 레벨', '개수'], Array.from({ length: topLv }, (_, i) => [`레벨 ${i + 1}`, `${buyMin(i + 1)}~${buyMax(i + 1)}개`]))]),
+        fold(title('알바생', '물건을 대신 팔아 줘요'), () => list('판매처 앞에 있는 알바생 부르기 버튼 위에 서면 알바생이 와요. 판매처마다 한 명씩 부를 수 있어요', '알바생이 있으면 내가 다른 일을 하는 동안에도 물건이 팔려요', `알바생은 판 돈의 ${CUT * 100}%를 받아요. 내가 판매대 앞에 서서 직접 팔 때는 돈을 받지 않아요`, '같은 버튼 위에 다시 서면 알바생을 쉬게 할 수 있어요. 언제든지 다시 부를 수 있어요', '일요일에는 일하는 알바생도 놀이공원에 함께 가요')),
+        fold(title('특별 손님 VIP', `판매대의 물건을 모두 ${VIPK}배 값에 사 가요`), () => [table('하루에 VIP 손님이 올 확률', ['집 레벨', '확률'], [['1~5', 5], ['6부터', 6]].map(([t, l]) => [`레벨 ${t}`, `${vipOdds(l)}%`])), list('턱시도를 입은 VIP 손님이 황금 트럭을 타고 집 옆으로 와요', `VIP 손님은 ${VIPWAIT}초 동안 기다려요. 그동안 판매대에 물건을 가득 채워 주세요`, `${VIPWAIT}초가 지나면 판매대 두 곳의 물건을 모두 사 가요`, 'VIP 손님이 기다리는 동안 다른 손님은 물건을 사지 않아요')]),
+        fold(title('저장하기', '게임은 저절로 저장돼요'), () => ONLINE ? list(`게임을 ${SLOTS}개까지 따로 저장할 수 있어요`, '30초쯤마다, 그리고 물건을 사거나 화면을 떠날 때 저절로 저장돼요', '메뉴에서 파일로 내보내기를 누르면 게임을 다른 기기로 옮길 수 있어요') : list('메뉴에서 저장 버튼을 누르고 저장할 파일을 정해 주세요', '파일을 정하면 30초쯤마다 같은 파일에 저절로 저장돼요', '첫 화면에서 저장 파일 불러오기를 누르면 이어서 할 수 있어요'))
       ])]],
-    hero: ['인물', () => [
-      p(`${CH.length}명 가운데 한 명을 골라 시작하고, 게임 중에는 왼쪽 위 얼굴을 눌러 1분마다 바꿀 수 있어요. 저마다 잘하는 일이 하나씩 있어요.`),
+    hero: ['캐릭터', () => [
+      p(`캐릭터 ${CH.length}명은 저마다 잘하는 일이 달라요. 게임을 하다가 왼쪽 위 얼굴을 누르면 다른 캐릭터로 바꿀 수 있어요.`),
       h('div', 'gc', CH.map(o => h('div', 'gk', pic(o.face, 'gf'), h('b', '', o.name), h('em', '', o.skill), h('span', '', o.note)))),
-      table('능력 비교 (집 레벨 1, 초록색이 뛰어난 점)', ['인물', '걷는 속도', '식물 한 판', '동물 한 판', '판매 값', '가방'], CH.map(o => [o.name, ...[[o.speed, `${Math.round((o.speed || 1) * 100)}%`], [o.plant, `${Math.round(ROUND * (o.plant || 1))}개`], [o.animal, `${Math.round(ROUND * (o.animal || 1))}개`], [o.sell, `${Math.round((o.sell || 1) * 100)}%`], [o.cap, `${o.cap || 30}칸`]].map(([on, t]) => on ? h('strong', '', t) : t)])),
-      p(`한 판은 농장 한 곳의 ${CELLS}칸을 모두 거둔 양이에요. 일요일에 온천에서 쉬면 할아버지, 할머니, 청년의 능력이 일주일 동안 더 커져요.`)]],
+      table('캐릭터의 능력 (초록색이 잘하는 일이에요)', ['캐릭터', '걷는 속도', '밭에서 거두는 양', '동물 농장에서 거두는 양', '파는 값', '가방'], CH.map(o => [o.name, ...[[o.speed, `${Math.round((o.speed || 1) * 100)}%`], [o.plant, `${Math.round(ROUND * (o.plant || 1))}개`], [o.animal, `${Math.round(ROUND * (o.animal || 1))}개`], [o.sell, `${Math.round((o.sell || 1) * 100)}%`], [o.cap, `${o.cap || 30}칸`]].map(([on, t]) => on ? h('strong', '', t) : t)])),
+      p(`거두는 양은 농장 한 곳을 모두 거뒀을 때의 개수예요. 일요일에 놀이공원이나 온천에 다녀오면 일주일 동안 능력이 더 좋아져요.`)]],
     farm: ['농장', () => [
-      p(`식물 농장과 동물 농장이 있어요. 지금 볼 수 있는 농장은 모두 ${shows().length}곳이에요. 농장마다 ${CELLS}칸이고, 한 칸에서 2개씩 나와 한 판에 ${ROUND}개를 거둬요.`),
-      table('농장 한눈에 보기', ['농장', '여는 값', '자라는 시간', '원물', '가공 1', '가공 2', '가공 3'], shows().map(z => [h('span', 'gn', icon(z.i * 4), z.name), W(z.price), `${z.grow}초`, ...[0, 1, 2, 3].map(t => W(ITEMS[z.i * 4 + t].val))])),
-      p('농장 레벨 2부터 공장이 생겨요. 레벨을 올릴 때마다 새 제품이 하나씩 늘고, 원물보다 2배, 3배, 4배 비싸게 팔려요. 올리는 값은 바로 앞 레벨의 3배예요. 농장을 누르면 레벨별 차이가 나와요.'),
-      ...folds(shows().map(z => fold([icon(z.i * 4), title(`${z.name} 농장`, `${z.myth ? `환상종 ${kindOf(z)}, 집 레벨 ${z.myth}` : kindOf(z)}, 여는 값 ${W(z.price)}, ${z.grow}초마다 ${z.item}`)], () => [
-        table('농장 레벨업', ['레벨', '올리는 값', '새로 나오는 것', '1개 값', '보관 한도'], [0, 1, 2, 3].map(t => [`레벨 ${t + 1}`, W(t ? farmCost(z, t - 1) : z.price), good(z.i * 4 + t), W(ITEMS[z.i * 4 + t].val), t ? `제품마다 ${SHELF[t]}개` : '공장 없음'])),
-        ...(z.myth ? [list(`목장 ${z.cx < 0 ? '왼쪽' : '오른쪽'} 위 문으로 나가면 있어요`, '신비한 힘이 지켜 줘서 폭풍에도 사라지지 않아요', '다른 동물은 오지 않지만 용이 훔치러 와요. 황금의 종과 경호천사로 지키세요')] : []), table('이 농장의 로봇', ['로봇', '값', '하는 일'], [0, 1].map(l => [BOTS[l], W(robotCost(z, l)), [`${z.kind === 'p' ? '심고' : '먹이를 주고'} 거두기`, '공장에서 저절로 가공하기'][l]]))])))]],
+      p(`채소와 과일을 키우는 식물 농장과 동물을 돌보는 동물 농장이 있어요. 농장 한 곳에서 한 번에 ${ROUND}개를 거둘 수 있어요.`),
+      table('농장 한눈에 보기', ['농장', '농장 값', '자라는 시간', '거둔 것 1개 값', '첫째 제품 값', '둘째 제품 값', '셋째 제품 값'], shows().map(z => [h('span', 'gn', icon(z.i * 4), z.name), W(z.price), `${z.grow}초`, ...[0, 1, 2, 3].map(t => W(ITEMS[z.i * 4 + t].val))])),
+      p('농장이 레벨 2가 되면 공장이 생겨요. 레벨을 올릴 때마다 공장에서 더 비싼 제품을 만들 수 있어요. 아래에서 농장을 누르면 자세히 볼 수 있어요.'),
+      ...folds(shows().map(z => fold([icon(z.i * 4), title(`${z.name} 농장`, `${z.myth ? `환상종 ${kindOf(z)}, 집 레벨 ${z.myth}` : kindOf(z)}, 농장 값 ${W(z.price)}`, `${josa(z.item, '이', '가')} ${z.kind === 'p' ? '자라는' : '나오는'} 데 ${z.grow}초가 걸려요`)], () => [
+        table('농장 레벨업', ['레벨', '올리는 값', '새로 나오는 것', '1개 값', '공장에 둘 수 있는 개수'], [0, 1, 2, 3].map(t => [`레벨 ${t + 1}`, W(t ? farmCost(z, t - 1) : z.price), good(z.i * 4 + t), W(ITEMS[z.i * 4 + t].val), t ? `제품마다 ${SHELF[t]}개` : '-'])),
+        ...(z.myth ? [list(`목장 ${z.cx < 0 ? '왼쪽' : '오른쪽'} 위 문으로 나가면 있어요`, '신비한 힘이 지켜 줘서 폭풍이 와도 사라지지 않아요', '용이 훔치러 올 수 있어요. 황금의 종과 경호천사가 농장을 지켜 줘요')] : []), table('이 농장의 로봇', ['로봇', '값', '하는 일'], [0, 1].map(l => [BOTS[l], W(robotCost(z, l)), [`${z.kind === 'p' ? '심고' : '먹이를 주고'} 거두기`, '공장에서 제품 만들기'][l]]))])))]],
     robot: ['로봇', () => [
-      p('농장마다 수확 로봇과 컨테이너 로봇을 두고, 트럭 로봇이 물건을 판매처로 날라요. 알바생까지 있으면 심기부터 판매까지 저절로 돌아가요.'),
-      h('div', 'gc', [['수확 로봇', '심고 거두기', '밭에 심거나 먹이를 주고, 거둔 원물을 공장 앞에 쌓아 둬요. 가공은 직접 해요'], ['컨테이너 로봇', '저절로 가공', '공장에 벨트와 로봇 팔이 생겨요. 원물을 스스로 가공해 종류별로 쌓아요. 공장(농장 레벨 2)과 수확 로봇이 먼저 있어야 해요'], ['트럭 로봇', '판매처로 운반', '모든 농장을 돌며 원물과 제품을 판매처까지 날라요']].map(([a, b, t], i) => h('div', 'gk', bot(i + 1), h('b', '', a), h('em', '', b), h('span', '', t)))),
-      table(`농장별 로봇 값 (수확 로봇은 원물 ${ROBOT[0]}판 수입, 컨테이너 로봇은 그 ${ROBOT[1] / ROBOT[0]}배)`, ['농장', ...BOTS], shows().map(z => [h('span', 'gn', icon(z.i * 4), z.name), ...[0, 1].map(l => W(robotCost(z, l)))])),
+      p('로봇은 농장 일을 대신 해 줘요. 로봇과 알바생이 모두 있으면 심기부터 팔기까지 저절로 돼요.'),
+      h('div', 'gc', [['수확 로봇', '심고 거두기', '씨앗을 심거나 먹이를 주고, 거둔 것을 공장 앞에 쌓아 줘요'], ['컨테이너 로봇', '제품 만들기', '거둔 것을 공장에 넣어 제품을 만들어 줘요. 공장과 수확 로봇이 먼저 있어야 해요'], ['트럭 로봇', '실어 나르기', '모든 농장을 돌면서 물건을 판매처까지 실어다 줘요']].map(([a, b, t], i) => h('div', 'gk', bot(i + 1), h('b', '', a), h('em', '', b), h('span', '', t)))),
+      table('농장마다 다른 로봇 값', ['농장', ...BOTS], shows().map(z => [h('span', 'gn', icon(z.i * 4), z.name), ...[0, 1].map(l => W(robotCost(z, l)))])),
       table('트럭 로봇', ['트럭', '값'], TRUCKCOST.map((v, i) => [`${i + 1}대째`, W(v)])),
-      list(`트럭 한 대가 한 번에 100개에 집 레벨마다 10개씩 더 실어요. 레벨 5면 ${truckCap(5)}개예요`, `집 오른쪽 트럭 차고 앞 칸에서 사요`, '트럭은 최고 4대이고, 모든 농장이 함께 써요', '비가 오면 로봇과 트럭도 절반 속도로 움직여요', '일요일에는 트럭이 쉬어요')]],
+      list('집 오른쪽 트럭 차고 앞에서 4대까지 살 수 있어요', `집 레벨이 오를 때마다 트럭에 물건을 10개씩 더 실을 수 있어요. 집이 레벨 5면 ${truckCap(5)}개를 실어요`, '비가 오면 로봇과 트럭도 느려져요', '일요일에는 트럭이 쉬어요')]],
     home: ['집', () => [
-      p('레벨마다 겉모습과 집 안이 모두 달라요. 집을 누르면 집 안과 방을 볼 수 있어요.' + (more() ? ' 더 높은 레벨의 집은 직접 키워서 확인해 보세요!' : '')),
-      table('집 레벨마다의 능력', ['집 레벨', '걷는 속도', '가방', '트럭 용량', '싣고 내리기', ...(topLv > 10 ? ['생산 속도', '트럭 속도'] : []), '손님 한 명이 사는 개수'], Array.from({ length: topLv }, (_, i) => { const l = i + 1; return [`레벨 ${l}`, `+${Math.round(homeWalk(l) * 100)}%`, `+${homeBag(l)}칸`, `${truckCap(l)}칸`, homeHand(l) > 1 ? `${homeHand(l)}배` : '보통', ...(topLv > 10 ? [upPct(homeMake(l)), upPct(homeTruck(l))] : []), `${buyMin(l)}~${buyMax(l)}개`]; })),
-      ...(topLv > 10 ? [list(...[[11, '생산 속도는 작물과 동물이 자라는 속도, 수확 로봇, 공장이 모두 빨라지는 거예요'], [11, '레벨 11부터 인물을 기다리지 않고 바꿔요'], [12, `레벨 12부터 손님 한 명이 ${FASTT}초 만에 사요`], [13, '레벨 13부터 구름 기차가 다니고 손님이 천사로 변해요'], [14, '레벨 14부터 밤손님이 오고 내일 날씨를 미리 알려 줘요. 손님은 천사, 요정, 도깨비예요'], [15, '레벨 15부터 아기 용을 키우고, 이름을 새긴 거대 동상을 세울 수 있어요']].filter(q => q[0] <= topLv).map(q => q[1]))] : []),
-      ...(topLv > 11 ? [p(`레벨 13부터는 값을 네 번에 나누어 내고, 낼 때마다 성이 한 부분씩 지어져요.${QUEST[topLv + 1] ? ` 다음 성의 과제는 "${QUEST[topLv + 1][0]} ${QUEST[topLv + 1][1]}번"이에요.`.replace('키우기 10번', '키우기 10곳') : ''}`)] : []),
-      ...folds(HOMES.slice(1, topLv + 1).map((H, i) => { const lv = i + 1, n = sum(H.fl.map(f => f.back.length + (f.front || []).length)); return fold([outside(lv), title(`레벨 ${lv}. ${H.n}`, lv > 1 ? `올리는 값 ${W(homeCost(lv - 1))}` : '처음부터 있는 집', lv > 1 ? HUP[lv] : '여기서 모든 게 시작돼요', `${H.fl.length}층, 공간 ${n}개`)], () => [
-        h('p', 'gb', `이 레벨의 능력: 가방 +${homeBag(lv)}칸, 트럭 용량 ${truckCap(lv)}칸, 걷는 속도 +${Math.round(homeWalk(lv) * 100)}%${homeHand(lv) > 1 ? `, 싣고 내리는 속도 ${homeHand(lv)}배` : ''}${heroWait(lv) ? '' : ', 인물 바로 바꾸기'}${homeMake(lv) ? `, 생산 속도 ${upPct(homeMake(lv))}` : ''}${homeTruck(lv) ? `, 트럭 속도 ${upPct(homeTruck(lv))}` : ''}${lv > 11 ? `, 손님이 ${FASTT}초 만에 사기` : ''}`),
+      p('집 레벨을 올리면 집이 더 크고 멋있어지고, 새로운 능력도 생겨요. 아래에서 집을 누르면 집 안을 구경할 수 있어요.' + (more() ? ' 더 높은 레벨의 집은 직접 키워서 확인해 보세요!' : '')),
+      table('집 레벨마다의 능력', ['집 레벨', '걷는 속도', '가방', '트럭에 싣는 개수', '물건 옮기는 속도', ...(topLv > 10 ? ['농장과 공장 속도', '트럭 속도'] : []), '손님 한 명이 사는 개수'], Array.from({ length: topLv }, (_, i) => { const l = i + 1; return [`레벨 ${l}`, `+${Math.round(homeWalk(l) * 100)}%`, `+${homeBag(l)}칸`, `${truckCap(l)}개`, homeHand(l) > 1 ? `${homeHand(l)}배` : '보통', ...(topLv > 10 ? [upPct(homeMake(l)), upPct(homeTruck(l))] : []), `${buyMin(l)}~${buyMax(l)}개`]; })),
+      ...(topLv > 10 ? [list(...[[11, '레벨 11부터 기다리지 않고 캐릭터를 바꿀 수 있어요'], [12, '레벨 12부터 손님이 물건을 훨씬 빨리 사 가요'], [13, '레벨 13부터 구름 기차가 다니고, 천사 손님이 와요'], [14, '레벨 14부터 밤에도 손님이 오고, 내일 날씨를 미리 알 수 있어요. 요정과 도깨비 손님도 와요'], [15, '레벨 15부터 아기 용을 키우고, 이름을 새긴 거대 동상을 세울 수 있어요']].filter(q => q[0] <= topLv).map(q => q[1]))] : []),
+      ...(topLv > 11 ? [p(`레벨 13부터는 성을 네 번에 나누어 지어요. 돈을 낼 때마다 성이 한 부분씩 지어져요.${QUEST[topLv + 1] ? ` 다음 성의 과제는 "${QUEST[topLv + 1][0]} ${QUEST[topLv + 1][1]}번"이에요.`.replace('키우기 10번', '키우기 10곳') : ''}`)] : []),
+      ...folds(HOMES.slice(1, topLv + 1).map((H, i) => { const lv = i + 1, n = sum(H.fl.map(f => f.back.length + (f.front || []).length)); return fold([outside(lv), title(`레벨 ${lv}. ${H.n}`, lv > 1 ? `짓는 값 ${W(homeCost(lv - 1))}` : '처음부터 있는 집', lv > 1 ? HUP[lv] : '여기서 모든 게 시작돼요', `${H.fl.length}층, 공간 ${n}개`)], () => [
+        h('p', 'gb', `이 집의 능력: 가방 +${homeBag(lv)}칸, 트럭에 싣는 개수 ${truckCap(lv)}개, 걷는 속도 +${Math.round(homeWalk(lv) * 100)}%${homeHand(lv) > 1 ? `, 물건 옮기는 속도 ${homeHand(lv)}배` : ''}${heroWait(lv) ? '' : ', 캐릭터 바로 바꾸기'}${homeMake(lv) ? `, 농장과 공장 속도 ${upPct(homeMake(lv))}` : ''}${homeTruck(lv) ? `, 트럭 속도 ${upPct(homeTruck(lv))}` : ''}${lv > 11 ? `, 손님이 ${FASTT}초 만에 사 가기` : ''}`),
         ...H.fl.flatMap((f, k) => [h('h4', '', H.fl.length > 1 ? `${k + 1}층` : '집 안'), inside(lv, k), h('ul', 'gr', [...f.back, ...(f.front || [])].map(r => h('li', '', h('b', '', ROOMS[r[1]][0]), h('span', '', ROOMS[r[1]][1]))))])]); }))]],
     animal: ['동물', () => [
-      h('h3', '', '함께 사는 동물'), p('먹이를 주면 농장에서 좋은 것을 내어 줘요.'),
-      h('div', 'gc four', shows().filter(z => z.kind === 'a').map(z => h('div', 'gk', beast(z), h('b', '', z.name), h('em', '', `${z.item} 1개 ${W(z.val)}`), h('span', '', `${z.grow}초마다 나와요. 가공하면 ${z.made.join(', ')}`)))),
-      h('h3', '', '농장을 지키는 개'), h('div', 'gc four', DOGS.map((q, i) => h('div', 'gk', pic(FACE['pet' + i], 'gf'), h('b', '', q[0]), h('em', '', W(DOGCOST[i])), h('span', '', i ? '둘이 함께면 사슴과 들개도 쫓아요' : '동물이 나타나면 바로 달려가요')))),
-      h('h3', '', '농장을 노리는 동물'), p(`집 레벨 5부터 나타나 다 자란 것을 먹어요. 종류마다 따로 정해지고, 낮과 밤을 가리지 않고 나타나요. 일요일에는 오지 않아요.`),
-      table('동물이 하루에 올 확률', ['집 레벨', '동물 종류', '종류마다', '한 마리라도 올 확률'], Array.from({ length: topLv - 4 }, (_, i) => { const l = i + 5, n = FK.filter(k => l >= FOES[k].lv).length; return [`레벨 ${l}`, `${n}가지`, `${foeOdds(l)}%`, `${Math.round(100 - 100 * (1 - foeOdds(l) / 100) ** n)}%`]; })),
+      h('h3', '', '함께 사는 동물'), p('동물에게 먹이를 주면 달걀이나 우유 같은 물건을 얻을 수 있어요.'),
+      h('div', 'gc four', shows().filter(z => z.kind === 'a').map(z => h('div', 'gk', beast(z), h('b', '', z.name), h('em', '', `${z.item} 1개 ${W(z.val)}`), h('span', '', `공장에서 ${josa(z.made.join(', '), '을', '를')} 만들 수 있어요`)))),
+      h('h3', '', '농장을 지키는 개'), h('div', 'gc four', DOGS.map((q, i) => h('div', 'gk', pic(FACE['pet' + i], 'gf'), h('b', '', q[0]), h('em', '', W(DOGCOST[i])), h('span', '', i ? '누렁이와 함께 큰 동물도 쫓아내요' : '동물이 농장에 들어오면 달려가요')))),
+      h('h3', '', '농장을 노리는 동물'), p('집이 레벨 5가 되면 농장에 동물이 들어와서 다 자란 것을 먹을 수 있어요. 일요일에는 오지 않아요.'),
+      table('동물이 하루에 올 확률', ['집 레벨', '올 수 있는 동물', '동물마다 올 확률', '한 마리라도 올 확률'], Array.from({ length: topLv - 4 }, (_, i) => { const l = i + 5, n = FK.filter(k => l >= FOES[k].lv).length; return [`레벨 ${l}`, `${n}가지`, `${foeOdds(l)}%`, `${Math.round(100 - 100 * (1 - foeOdds(l) / 100) ** n)}%`]; })),
       table('집 레벨마다 새로 나타나는 동물', ['집 레벨', '새로 오는 동물', '모두'], [5, 6, 7, 8, ...(topLv > 12 ? [13] : [])].map(l => [`레벨 ${l}`, FK.filter(k => FOES[k].lv === l).map(k => FOES[k].name).join(', '), `${FK.filter(k => FOES[k].lv <= l).length}종류`])),
-      table('동물을 쫓는 방법', ['동물', '누가 가야 하나요'], [['참새, 까마귀, 뱀', '나 또는 개 한 마리'], ['사슴, 들개', '개 두 마리'], ['멧돼지, 곰', '개 두 마리와 나'], ...(topLv > 12 ? [['용', '경호천사와 나']] : [])]),
-      list('발밑의 하얀 원이 내가 동물을 쫓을 수 있는 거리예요', `상점의 도구를 농장에 설치하면 동물이 들어올 때 ${TOOLP}% 확률로 쫓아내요`, `개는 최고 ${DOGCOST.length}마리까지 살 수 있어요. 동물이 나타나면 스스로 달려가요`, ...(topLv > 12 ? [`경호천사는 상점에서 ${W(ANGELCOST)}에 고용해요. 한 번 고용하면 용이 올 때마다 날아가요`] : [])),
+      table('동물을 쫓아내는 방법', ['동물', '누가 가야 하나요'], [['참새, 까마귀, 뱀', '나 또는 개 한 마리'], ['사슴, 들개', '개 두 마리'], ['멧돼지, 곰', '개 두 마리와 나'], ...(topLv > 12 ? [['용', '경호천사와 나']] : [])]),
+      list('캐릭터 둘레의 하얀 원 안에 동물이 들어오면 쫓아낼 수 있어요', `상점에서 산 도구를 농장에 설치하면 ${TOOLP}% 확률로 동물을 쫓아내요`, `상점에서 개를 ${DOGCOST.length}마리까지 데려올 수 있어요. 동물이 들어오면 개가 스스로 달려가요`, ...(topLv > 12 ? [`상점에서 경호천사를 고용할 수 있어요. 용이 올 때마다 날아가서 지켜 줘요`] : [])),
       ...(topLv > 12 ? [h('div', 'gc four', h('div', 'gk', pic(FACE.angel, 'gf'), h('b', '', '경호천사'), h('em', '', W(ANGELCOST)), h('span', '', '나와 함께 용을 쫓아요')))] : []),
-      ...folds(FK.filter(k => FOES[k].lv <= max(8, topLv)).map(k => { const F = FOES[k]; return fold([pic(FACE[k], 'gf2'), title(F.name, `${FKIND[F.kind]} 농장을 노려요`, `집 레벨 ${F.lv}부터 나타나요`)], () => [h('div', 'gu', pic(FACE['t' + k], 'gf2'), h('span', 'gh', h('b', '', F.tool), h('small', '', `${W(F.price)}, ${F.note}`))), list(`한 번 오면 최고 ${F.eat}칸까지 먹어요`, `${F.tool}이 있으면 ${TOOLP}% 확률로 도망가요`.replace(F.tool + '이', josa(F.tool, '이', '가')), needOf(F))]); }))]],
+      ...folds(FK.filter(k => FOES[k].lv <= max(8, topLv)).map(k => { const F = FOES[k]; return fold([pic(FACE[k], 'gf2'), title(F.name, `${FKIND[F.kind]} 농장을 노려요`, `집 레벨 ${F.lv}부터 나타나요`)], () => [h('div', 'gu', pic(FACE['t' + k], 'gf2'), h('span', 'gh', h('b', '', F.tool), h('small', '', `${W(F.price)}, ${F.note}`))), list(`한 번 들어오면 ${F.eat}칸까지 먹어 치워요`, `${josa(F.tool, '을', '를')} 설치하면 ${TOOLP}% 확률로 쫓아낼 수 있어요`, needOf(F))]); }))]],
     sunday: ['일요일', () => [
-      p('월요일부터 토요일까지 일하고 일요일은 쉬어요. 일요일에만 놀이공원과 온천의 문이 열리고, 집 레벨 10부터는 무지개 다리도 나타나요.'),
-      list('판매처와 트럭이 쉬고 손님도 오지 않아요', '공장은 계속 만들지만 물건을 밖에 내놓지 않고 공장 안에만 쌓아요. 가득 차면 멈춰요', '날씨는 늘 맑고, 농장을 노리는 동물도 오지 않아요', '놀이공원, 온천, 무지개 모험 중에서 한 곳만 갈 수 있어요. 다녀오면 일요일이 끝나고 월요일 아침이 돼요', '아무것도 하지 않고 바로 나오면 일요일이 그대로 이어져요'),
+      p(`일요일에는 가게가 쉬어요. 놀이공원이나 온천에 놀러 갈 수 있고, 집이 레벨 ${ADVLV}이 되면 무지개 모험도 떠날 수 있어요.`),
+      list('손님이 오지 않고 트럭도 쉬어요', '공장은 계속 움직이지만, 만든 제품은 월요일에 가져갈 수 있어요', '날씨가 늘 맑고, 농장에 동물이 들어오지 않아요', '놀이공원, 온천, 무지개 모험 중 한 곳만 갈 수 있어요. 다녀오면 월요일 아침이 돼요'),
       ...folds([
-        fold([h('span', 'ge', '🎡'), title('놀이공원', '아래쪽 왼쪽 문', `일주일 동안 소년과 소녀의 판매 값 +${PARKUP * 100}%`)], () => [p('소년, 소녀와 고용한 알바생이 함께 가요. 세 가지를 모두 타면 효과를 받아요.'), table('놀이기구', ['이름', '노는 방법', '별 3개'], [['회전목마', '내 말이 별 앞을 지날 때 눌러요', '별 4개 이상 잡기'], ['바이킹', '배가 맨 아래를 지날 때 밀어요', '끝까지 높이 올리기'], ['미끄럼틀', '빠르게 눌러 계단을 올라가요', '3.5초 안에 오르기']]), p('소년이나 소녀로 있을 때 물건을 팔면 효과를 받아요. 할아버지, 할머니, 청년은 온천에서 힘을 얻어요.')]),
-        fold([h('span', 'ge', '♨️'), title('온천', '아래쪽 오른쪽 문', '할아버지, 할머니, 청년의 능력이 커져요')], () => [p('할아버지, 할머니, 청년이 함께 가고, 이 세 사람만 효과를 받아요. 물이 식지 않게 따뜻한 물을 부으며 푹 쉬면 일주일 동안 효과를 받아요.'), table('온천 효과 (원래 능력에 더해져요)', ['능력', '효과'], [['이동 속도', SPAUP.speed], ['근력(가방)', SPAUP.cap], ['동물 교감', SPAUP.animal], ['농사 노하우', SPAUP.plant]].map(([a, b]) => [a, `+${Math.round(b * 100)}%`]))]),
-        fold([h('span', 'ge', '🌈'), title('무지개 모험', '집 왼쪽 무지개 다리', `집 레벨 ${ADVLV}부터. 이기면 무지개 열매를 얻어요`)], () => [p('청년이 몽둥이를 들고 하늘 섬에 올라가 세 동물과 차례로 겨뤄요. 다리 앞에서 위쪽으로 걸으면 올라가요.'), table('겨룰 동물', ['순서', '동물', '맞혀야 하는 횟수'], [['1', '뱀', '3번'], ['2', '늑대', '4번. 덤비는 척하기도 해요'], ['3', '호랑이', '5번. 잇달아 덤비기도 해요']]), list('동물이 웅크렸다가 빨간 느낌표와 함께 덤벼들 때 단추를 누르세요', '너무 일찍 누르거나 마구 누르면 헛손질을 해서 잠깐 쉬어야 해요', '하트 4개를 모두 잃으면 져요. 져도 같은 동물에게 바로 다시 도전할 수 있어요', '셋을 모두 이겨야 열매를 얻어요. 한 마리라도 이기고 내려오면 일요일이 끝나요')]),
-        fold([pic(FACE.fruit, 'gf2'), title('무지개 열매', '모험에서 이기면 하나', `쓰면 하루(${FRUITT}초) 동안 모든 게 빨라져요`)], () => [table('무지개가 떠 있는 동안', ['능력', '효과'], [['모든 농장, 로봇, 공장의 생산 속도', '+100%'], ['트럭 이동 속도', '+100%'], ['판매 속도(손님이 걷고 사는 속도)', '+100%']]), list(`안 쓰고 ${FRUITMAX}개까지 모아 둘 수 있어요`, '열매는 집 앞 무지개 나무에 열려요. 나무를 누르면 몇 개인지 보고 쓸 수 있어요', '집 레벨의 능력에 더해져요. 레벨 14라면 생산 속도가 +200%가 돼요', '일요일에는 남은 시간이 줄지 않고, 월요일에 이어져요')])
+        fold([h('span', 'ge', '🎡'), title('놀이공원', '목장 왼쪽 아래 문으로 나가요', `일주일 동안 소년과 소녀가 물건을 ${PARKUP * 100}% 더 비싸게 팔아요`)], () => [p('소년과 소녀, 일하는 알바생이 함께 놀러 가요. 놀이기구 세 가지를 모두 타면 물건을 더 비싸게 팔 수 있어요.'), table('놀이기구', ['이름', '노는 방법', '별 3개'], [['회전목마', '내 말이 별 앞을 지날 때 버튼을 눌러요', '별 4개 이상 잡기'], ['바이킹', '배가 맨 아래를 지날 때 버튼을 눌러요', '끝까지 높이 올리기'], ['미끄럼틀', '버튼을 빠르게 눌러서 계단을 올라가요', '3.5초 안에 오르기']])]),
+        fold([h('span', 'ge', '♨️'), title('온천', '목장 오른쪽 아래 문으로 나가요', '일주일 동안 할아버지, 할머니, 청년이 더 빠르고 힘이 세져요')], () => [p('할아버지, 할머니, 청년이 함께 놀러 가요. 물이 식지 않게 따뜻한 물을 부으면서 푹 쉬면 힘이 솟아요.'), table('일주일 동안 좋아지는 능력', ['능력', '효과'], [['걷는 속도', SPAUP.speed], ['가방 크기', SPAUP.cap], ['동물 농장에서 거두는 양', SPAUP.animal], ['밭에서 거두는 양', SPAUP.plant]].map(([a, b]) => [a, `+${Math.round(b * 100)}%`]))]),
+        fold([h('span', 'ge', '🌈'), title('무지개 모험', '집 왼쪽 무지개 다리로 올라가요', `집이 레벨 ${ADVLV}이 되면 갈 수 있어요`)], () => [p('청년이 하늘 섬에 올라가 동물 세 마리와 차례로 겨뤄요. 셋을 모두 이기면 무지개 열매를 얻어요.'), table('겨룰 동물', ['순서', '동물', '이기는 방법'], [['1', '뱀', '3번 맞히기'], ['2', '늑대', '4번 맞히기. 덤비는 척할 때는 기다리기'], ['3', '호랑이', '5번 맞히기. 잇달아 덤빌 때 조심하기']]), list('빨간 느낌표가 뜰 때 버튼을 누르면 동물을 맞힐 수 있어요', '버튼을 너무 일찍 누르거나 마구 누르면 빗나가요', '하트 4개를 모두 잃으면 져요. 하지만 바로 다시 도전할 수 있어요', '한 마리라도 이기고 내려오면 월요일 아침이 돼요')]),
+        fold([pic(FACE.fruit, 'gf2'), title('무지개 열매', '무지개 모험에서 얻을 수 있어요', '열매를 쓰면 하루 동안 모든 일이 빨라져요')], () => [table('무지개가 떠 있는 동안', ['능력', '효과'], [['농장과 공장 속도', '+100%'], ['트럭 속도', '+100%'], ['손님이 물건을 사 가는 속도', '+100%']]), list(`열매를 ${FRUITMAX}개까지 모아 둘 수 있어요`, '열매는 집 앞 무지개 나무에 열려요. 나무를 누르면 몇 개인지 보고 쓸 수 있어요', '일요일에는 효과가 잠시 멈췄다가 월요일에 이어져요')])
       ])]],
     weather: ['날씨', () => [
-      p('집 레벨 5부터 하루에 한 번 날씨가 정해져요. 눈, 무더위, 폭풍은 정해진 시간 안에 단추를 눌러야 농장을 지킬 수 있어요.'),
+      p('집이 레벨 5가 되면 날씨가 날마다 바뀔 수 있어요. 눈, 무더위, 폭풍이 오면 빨간 버튼을 빨리 눌러서 농장을 지켜 주세요.'),
       table('하루에 올 확률', ['날씨', '집 레벨 1~4', '집 레벨 5~8', '집 레벨 9부터'], Object.keys(WX).map(k => [WX[k].join(' '), ...[1, 5, 9].map(l => `${oddsAt(k, l)}%`)])),
-      ...folds([['clear', '평소처럼 농사를 지어요', ['아무 걱정 없는 날이에요']],
-        ['rain', '모두 절반 속도로 움직여요', ['사람, 로봇, 트럭의 이동 속도가 절반이 돼요', `상점에서 장화를 사고 "장화 신기"를 누르면 내 속도가 ${WETK * 100}%에서 ${BOOTK * 100}%로 올라가요`, '비가 다시 오면 장화를 다시 신어야 해요', '농장은 평소처럼 자라요']],
-        ['snow', `${LIMIT.snow}초 안에 제설 작업하기`, ['제때 누르면 농장이 무사해요', '늦으면 자라던 것이 모두 죽고, 눈을 치울 때까지 자라지 않아요', '늦게라도 누르면 다시 심을 수 있어요']],
-        ['heat', `${LIMIT.heat}초 안에 스프링클러 켜기`, ['제때 누르면 농장이 시원해져요', '늦으면 자라던 것이 모두 죽고, 물을 뿌릴 때까지 자라지 않아요', '늦게라도 누르면 다시 심을 수 있어요']],
-        ['storm', `${LIMIT.storm}초 안에 비상태세 누르기`, [`회오리바람이 ${SWEEP}초 동안 농장을 돌아요`, '제때 누르면 물건은 공장으로, 동물은 집으로 피해요. 밭의 열매와 동물 농장의 알, 우유, 털은 바람에 날아가서 다시 키워야 해요', '늦으면 밭과 판매처, 가방, 트럭의 물건을 모두 잃어요', '늦으면 동물 농장도 문을 닫아 처음부터 다시 열어야 해요. 식물 농장의 공장과 로봇은 남아요']]
+      ...folds([['clear', '농사짓기 좋은 날이에요', ['평소처럼 즐겁게 농사를 지어 보세요']],
+        ['rain', '모두 느리게 움직여요', ['캐릭터와 로봇, 트럭이 절반 속도로 움직여요', '상점에서 장화를 사서 신으면 더 빨리 걸을 수 있어요', '장화는 비가 올 때마다 다시 신어야 해요']],
+        ['snow', `${LIMIT.snow}초 안에 눈을 치워야 해요`, ['빨간 버튼을 누르면 농장의 눈을 치울 수 있어요', '늦으면 농장에서 자라던 것이 모두 시들어요. 눈을 치우면 다시 심을 수 있어요']],
+        ['heat', `${LIMIT.heat}초 안에 물을 뿌려야 해요`, ['빨간 버튼을 누르면 농장에 물을 뿌릴 수 있어요', '늦으면 농장에서 자라던 것이 모두 시들어요. 물을 뿌리면 다시 심을 수 있어요']],
+        ['storm', `${LIMIT.storm}초 안에 농장을 지켜야 해요`, ['빨간 비상태세 버튼을 누르면 동물과 물건이 안전한 곳으로 들어가요', '버튼을 눌러도 농장에서 자라던 것은 바람에 날아가요. 폭풍이 지나가면 다시 심어 주세요', '늦으면 가지고 있던 물건이 모두 사라지고, 동물 농장도 다시 사야 해요', '식물 농장과 그 공장, 로봇은 사라지지 않아요']]
       ].map(([k, t, L]) => fold([h('span', 'ge', WX[k][0]), title(WX[k][1], t, k === 'clear' ? '' : `집 레벨 ${ODDS[k][1]}부터, 하루 ${ODDS[k][0]}%`)], () => list(...L))))]]
   };
   let made = {}; const keys = Object.keys(PAGES), body = $('g-body'), tabs = keys.map(k => { const b = el('button', '', PAGES[k][0]); b.id = 'g-' + k; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'g-body'); b.onclick = () => go(k); return b; });
@@ -2847,18 +2915,18 @@ const guide = (() => {
   return { go, open() { const n = playing ? max(GUIDELV, house.lv) : GUIDELV; if (n !== topLv) { topLv = n; made = {}; jobs.length = 0; } open('guide'); go('start'); } };
 })();
 $('t-guide').onclick = $('m-guide').onclick = () => guide.open();
-function menuNote(m) { $('m-note').textContent = m || (demo ? '둘러보기는 저장되지 않아요' : ONLINE ? slot >= 0 && !dirty ? `${slot + 1}번 칸에 저절로 저장하고 있어요` : '아직 저장되지 않았어요. 저장 단추를 눌러 주세요' : file ? `${file.name}에 저절로 저장하고 있어요` : '저장 단추를 누르면 파일로 저장돼요'); }
+function menuNote(m) { $('m-note').textContent = m || (demo ? '둘러보기에서는 게임을 저장할 수 없어요' : ONLINE ? slot >= 0 && !dirty ? `게임이 ${slot + 1}번 칸에 저절로 저장되고 있어요` : '게임이 아직 저장되지 않았어요. 저장 버튼을 눌러 주세요' : file ? `게임이 ${file.name} 파일에 저절로 저장되고 있어요` : '저장 버튼을 누르면 게임을 파일로 저장할 수 있어요'); }
 $('t-new').onclick = () => open('heroes'); $('t-load').onclick = () => { if (!ONLINE) return loadFile(); slotCards(); open('slots'); }; $('sl-file').onclick = loadFile;
 if (ONLINE) { $('t-load').textContent = '이어하기'; $('m-save').textContent = '파일로 내보내기'; $('m-load').textContent = '저장 파일 가져오기'; }
-/* 앱으로 설치: 인터넷 주소로 열었을 때만 된다. 아이폰과 아이패드는 공유 단추로 직접 추가해야 한다 */
+/* 앱으로 설치: 인터넷 주소로 열었을 때만 된다. 아이폰과 아이패드는 공유 버튼으로 직접 추가해야 한다 */
 if (ONLINE) {
   const app = $('t-app'), alone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1; let ask = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; app.hidden = false; }); addEventListener('appinstalled', () => { ask = null; app.hidden = true; }); if (ios && !alone) app.hidden = false;
-  app.onclick = async () => { if (ask) { const e = ask; ask = null; app.hidden = true; e.prompt(); return; } $('t-note').textContent = '화면의 공유 단추를 누른 뒤 "홈 화면에 추가"를 고르면 설치돼요'; $('t-note').hidden = false; };
+  app.onclick = async () => { if (ask) { const e = ask; ask = null; app.hidden = true; e.prompt(); return; } $('t-note').textContent = '화면의 공유 버튼을 누른 뒤 "홈 화면에 추가"를 고르면 게임을 설치할 수 있어요'; $('t-note').hidden = false; };
   navigator.serviceWorker?.register('sw.js').then(() => navigator.serviceWorker.ready).then(w => new Promise(ok => setTimeout(ok, 6000, w))).then(w => w.active.postMessage({ keep: performance.getEntriesByType('resource').map(r => r.name).filter(n => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(n)) })).catch(() => {});
 }
 $('t-demo').onclick = () => { slot = -1; begin(null, { ...DEMO, demo: 1, money: 3000000, house: 8, inv: 1, guards: [['sparrow'], ['snake'], ['deer'], ['dog']] }); };
-$('who').onclick = () => fun ? say(`${fun.w.name}에서는 다 함께 있어요. 나간 뒤에 바꿀 수 있어요`, 3) : open('heroes'); $('b-save').onclick = () => { close(); saveFile(); }; $('b-store').onclick = () => open('store'); $('b-menu').onclick = () => open('menu');
+$('who').onclick = () => fun ? say('지금은 다 함께 있어요. 목장으로 돌아가면 캐릭터를 바꿀 수 있어요', 3) : open('heroes'); $('b-save').onclick = () => { close(); saveFile(); }; $('b-store').onclick = () => open('store'); $('b-menu').onclick = () => open('menu');
 /* 치트키: 돈많이, 요일_월, 시간_낮, vip, 동물_곰, 날씨_비 */
 const goDay = i => () => { if (fun) return '먼저 목장으로 돌아가 주세요'; const d = (i - day % WEEK + WEEK) % WEEK; if (!d) return `지금이 ${WDAY[i]}요일이에요`; day += d - 1; clock = 0; newDay(); return `치트키 성공! ${WDAY[i]}요일이 됐어요`; };
 const goTime = (t, n) => () => { if (fun) return '먼저 목장으로 돌아가 주세요'; clock = t; lastClock = ''; return `치트키 성공! ${n}이 됐어요`; };
@@ -2867,7 +2935,7 @@ const dayCheat = () => { if (fun) return '먼저 목장으로 돌아가 주세�
 const wxCheat = k => () => { setWx(k); return `치트키 성공! 날씨가 ${josa(WX[k][1], '으로', '로')} 바뀌었어요`; };
 const CHEATS = { '일요일': dayCheat, '특별손님': () => { if (sunday()) return '일요일에는 손님이 오지 않아요'; if (vip.st) return 'VIP가 이미 와 있어요'; callVip(); return '치트키 성공! VIP가 오고 있어요'; }, '동물': () => { const ks = FK.filter(k => ZONES.some(z => z.o && hunts(k, z))); if (!ks.length || sunday()) return '지금은 동물이 나타날 수 없어요'; plan.unshift([ks[floor(Math.random() * ks.length)], 0]); return '치트키 성공! 동물이 나타나요'; }, '맑음': wxCheat('clear'), '비': wxCheat('rain'), '눈': wxCheat('snow'), '무더위': wxCheat('heat'), '폭풍': wxCheat('storm'), ...Object.fromEntries([...WDAY].map((d, i) => ['요일_' + d, goDay(i)])), '시간_낮': goTime(0, '낮'), '시간_노을': goTime(DAY[0][2], '노을'), '시간_밤': goTime(DAY[0][2] + DAY[1][2], '밤'), ...Object.fromEntries(FK.map(k => ['동물_' + FOES[k].name, callFoe(k)])), ...Object.fromEntries(Object.keys(WX).map(k => ['날씨_' + WX[k][1], wxCheat(k)])), '집레벨업': () => { if (house.lv >= TOPLV) return '이미 가장 높은 레벨이에요'; if (home || room || fun) return '밖으로 나가서 다시 해 주세요'; house.part = 3; upHouse(); PADS.forEach(q => { q.key = ''; }); return `치트키 성공! 집이 레벨 ${house.lv}이 됐어요`; }, '무지개열매': () => { if (rain.n >= FRUITMAX) return `무지개 열매는 ${FRUITMAX}개까지만 모을 수 있어요`; rain.n++; putSig = '-'; return `치트키 성공! 무지개 열매가 ${rain.n}개가 됐어요`; }, '돈많이': () => { money = min(1e12, money + 1e6); return '치트키 성공! 100만 원을 받았어요'; } };
 $('cheat').onsubmit = e => { e.preventDefault(); const i = $('cheat-in'), w = i.value.normalize('NFC').trim(), f = CHEATS[w.toLowerCase() === 'vip' ? '특별손님' : w]; if (!f) return menuNote(i.value.trim() ? '없는 치트키예요. 띄어쓰기 없이 정확히 입력해 주세요' : '치트키를 먼저 입력해 주세요'); const m = f(); i.value = ''; menuNote(m); if (m.includes('100만')) say(m, 3); dirty = true; autosave(); };
-$('m-go').onclick = close; $('m-save').onclick = () => saveFile(true); $('m-load').onclick = loadFile; $('m-title').onclick = () => { autosave(); if (dirty && !demo && !leaving) { leaving = 1; $('m-title').textContent = '저장하지 않고 나가기'; return menuNote('저장하지 않은 진행이 있어요. 나가면 사라져요'); } toTitle(); };
+$('m-go').onclick = close; $('m-save').onclick = () => saveFile(true); $('m-load').onclick = loadFile; $('m-title').onclick = () => { autosave(); if (dirty && !demo && !leaving) { leaving = 1; $('m-title').textContent = '저장하지 않고 나가기'; return menuNote('저장하지 않고 나가면 지금까지 한 것이 사라져요'); } toTitle(); };
 for (const b of document.querySelectorAll('.x')) b.onclick = close; $('shade').onclick = close;
 const zooms = { near: .72, mid: 1, far: 1.55 }; for (const k in zooms) $('z-' + k).onclick = () => { zoomTo = zooms[k]; for (const j in zooms) $('z-' + j).setAttribute('aria-pressed', j === k); };
 
@@ -2891,12 +2959,12 @@ const tap = (() => {
 /* ---------- 시작 ---------- */
 {
   backdrop(); size(); mood(0, true); view(0, true); step(.001); renderer.render(scene, camera);
-  const fonts = () => { drawTexts(); GUESTS.forEach(bubble); PADS.forEach(q => { q.key = ''; }); for (const z of ZONES) { z.inC.n = null; z.piles.forEach(q => { q.c.n = null; }); } SHOPS.forEach(s => { for (const t of s.items) s.tags[t].n = null; s.dirty = true; }); TRK.list.forEach(T => { T.key = ''; }); inn.redraw(); house.mat.draw(); park.redraw(); spa.redraw(); LAND.forEach(q => q.sign?.()); sky2.sign(); tree.sign(); carve(); }; fonts(); document.fonts?.load('40px Jua', '무지개나무비밀의문구름차전설목주인황금복숭아유니콘판매처식물축산로봇단계농장집레벨원넣기꺼내제품들어가나열려요보관!/트럭차고대부터가공알바생고용돈의수확컨테이너놀이공온천일요에타기몸담그초0123456789%').then(fonts, () => {});
+  const fonts = () => { drawTexts(); GUESTS.forEach(bubble); PADS.forEach(q => { q.key = ''; }); for (const z of ZONES) { z.inC.n = null; z.piles.forEach(q => { q.c.n = null; }); } SHOPS.forEach(s => { for (const t of s.items) s.tags[t].n = null; s.dirty = true; }); TRK.list.forEach(T => { T.key = ''; }); inn.redraw(); house.mat.draw(); park.redraw(); spa.redraw(); LAND.forEach(q => q.sign?.()); sky2.sign(); tree.sign(); carve(); }; fonts(); document.fonts?.load('40px Jua', '쉬게하부르지금는중짓무지개나무비밀의문구름차전설목주인황금복숭아유니콘판매처식물축산로봇단계농장집레벨원넣기꺼내제품들어가나열려요보관!/트럭차고대부터가공알바생고용돈의수확컨테이너놀이공온천일요에타기몸담그초0123456789%').then(fonts, () => {});
   { const L = $('load'); setTimeout(() => { L.style.opacity = 0; L.style.pointerEvents = 'none'; setTimeout(() => L.remove(), 720); }, clamp(1400 - performance.now(), 0, 1400)); }
   let last = performance.now();
   renderer.setAnimationLoop(now => { const raw = (now - last) / 1000, dt = clamp(raw, 0, .05); last = now; watchSpeed(raw); step(dt); if (playing && !paused && !demo) { dirty = true; if ((autoT += dt) > 30) { autoT = 0; autosave(); } } renderer.render(scene, camera); });
 }
-window.farm = { angel, tap, adv, rain, bow, tree, treeHit, openTree, byTree, bridge, FOOT, useFruit, funAct, pack, unpack, get trip() { return trip; }, endRide, LAND, STOPS, sky2, skyRide, boots, wearBoots, drake, colossus, setStatue, quest, QUEST, tomorrow, dress, buyMin, homeBag, homeWalk, homeHand, heroWait, putList, look, stepSales, upHouse: () => upHouse(), refreshHouse, questLeft, music, SONGS, makeBand, CHEATS, vip, callVip, rollVip, dogs, buff, newDay, perk, capOf, speedOf, live, lineMax, buyMax, farmCost, robotCost, homeCost, park, spa, enterFun, leaveFun, funAct, drive: () => fun, get fun() { return fun; }, get day() { return day; }, set day(v) { day = v; }, get clock() { return clock; }, get plan() { return plan; }, rollFoes, DOGCOST, TRUCKCOST, get ch() { return ch; }, oddsAt, guide, ONLINE, get slot() { return slot; }, wx, setWx, rollWx, wxAct, TRK, strike, torPos, drawTexts, get hold() { return hold; }, get room() { return room; }, goIn, goOut, enterHome, goFloor, leaveHome, get home() { return home; }, mansion, HOMES, setQuality, get quality() { return quality; }, step, key, ZONES, CH, ITEMS, FOES, SHOPS, foes, house, renderer, camera, begin, pack, unpack, open, close, moveTo, findPath, spawnFoe, install, inv, stock, saveFile, loadFile, buyPad: i => buy(PADS[i]), PADS, zoomTo: v => { zoomTo = v; }, get me() { return me; }, get bag() { return bag; }, set clock(v) { clock = v; }, set plan(v) { plan = v; }, set money(v) { money = v; }, get money() { return money; }, get tip() { return $('tip').textContent; }, tipNow: tip, get trail() { return trail; }, draw: () => renderer.render(scene, camera), stop: () => renderer.setAnimationLoop(null) };
+window.farm = { tut, TUT, tutStart, tutArrow, angel, tap, adv, rain, bow, tree, treeHit, openTree, byTree, bridge, FOOT, useFruit, funAct, pack, unpack, get trip() { return trip; }, endRide, LAND, STOPS, sky2, skyRide, boots, wearBoots, drake, colossus, setStatue, quest, QUEST, tomorrow, dress, buyMin, homeBag, homeWalk, homeHand, heroWait, putList, look, stepSales, upHouse: () => upHouse(), refreshHouse, questLeft, music, SONGS, makeBand, CHEATS, vip, callVip, rollVip, dogs, buff, newDay, perk, capOf, speedOf, live, lineMax, buyMax, farmCost, robotCost, homeCost, park, spa, enterFun, leaveFun, funAct, drive: () => fun, get fun() { return fun; }, get day() { return day; }, set day(v) { day = v; }, get clock() { return clock; }, get plan() { return plan; }, rollFoes, DOGCOST, TRUCKCOST, get ch() { return ch; }, oddsAt, guide, ONLINE, get slot() { return slot; }, wx, setWx, rollWx, wxAct, TRK, strike, torPos, drawTexts, get hold() { return hold; }, get room() { return room; }, goIn, goOut, enterHome, goFloor, leaveHome, get home() { return home; }, mansion, HOMES, setQuality, get quality() { return quality; }, step, key, ZONES, CH, ITEMS, FOES, SHOPS, foes, house, renderer, camera, begin, pack, unpack, open, close, moveTo, findPath, spawnFoe, install, inv, stock, saveFile, loadFile, buyPad: i => buy(PADS[i]), PADS, zoomTo: v => { zoomTo = v; }, get me() { return me; }, get bag() { return bag; }, set clock(v) { clock = v; }, set plan(v) { plan = v; }, set money(v) { money = v; }, get money() { return money; }, get tip() { return $('tip').textContent; }, tipNow: tip, get trail() { return trail; }, draw: () => renderer.render(scene, camera), stop: () => renderer.setAnimationLoop(null) };
 
 </script>
 </body>
