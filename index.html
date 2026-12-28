@@ -276,7 +276,8 @@ const LINE = { day: 10, dusk: 5, night: 0 }, NIGHTLINE = 5, BUYT = { day: 1, dus
 const buyTime = (k, lv) => lv > 11 ? FASTT : BUYT[k], lineAt = (k, lv) => k === 'night' && lv > 13 ? NIGHTLINE : LINE[k];
 const CUT = .1;                                                         // 알바생이 판 돈에서 가져가는 몫
 const VIPWAIT = 30, VIPK = 2, vipOdds = lv => lv < 6 ? 10 : 5;            // 특별 손님이 기다리는 시간(초), 값 배수, 하루에 올 확률(%)
-const FOEP = 10, TOOLP = 50, DOGCOST = [5000, 15000];                    // 동물마다 하루에 나타날 확률(%), 도구가 쫓아낼 확률(%), 개 값
+const foeOdds = lv => 10 + 2 * max(0, lv - 8);                           // 동물마다 하루에 나타날 확률(%). 집 레벨 9부터 2씩 오른다
+const TOOLP = 50, DOGCOST = [5000, 15000];                    // 도구가 쫓아낼 확률(%), 개 값
 const BOOTCOST = 1000, WETK = .5, BOOTK = .8, DRAKECOST = 5000000, STATUECOST = 5000000;
 const PARKUP = .1, SPAUP = { speed: .2, cap: .5, plant: .2, animal: .2 };  // 놀이공원과 온천의 일주일 효과
 const HOUSE = { x: 0, z: -1.1 }, RING = 7.4;
@@ -1316,7 +1317,7 @@ function stepDogs(dt) {
 function drawDogs(dt) { dogs.list.forEach((o, i) => { o.g.visible = i < dogs.n && seen(o.x, o.z); if (!o.g.visible) return; const t = time.value, near = o.e && !o.v; o.g.position.set(o.x, o.v ? abs(sin(t * (o.v > 3 ? 15 : 8) + i)) * (o.v > 3 ? .2 : .06) : near ? abs(sin(t * 11)) * .12 : 0, o.z); if (o.v) turn(o.g, o.a, dt); o.g.scale.set(1.9, 1.9 * (1 + sin(t * 3 + i) * .02), 1.9); }); }
 /* ---------- 농장을 노리는 동물 ---------- */
 const SIGHT = 7.5, DOGSEE = 5, foes = []; let plan = [];                    // plan: 오늘 나타날 동물과 때 [종류, 초]
-function rollFoes() { plan = sunday() ? [] : FK.filter(k => house.lv >= FOES[k].lv && Math.random() * 100 < FOEP).map(k => [k, 4 + Math.random() * 125]).sort((a, b) => a[1] - b[1]); }
+function rollFoes() { plan = sunday() ? [] : FK.filter(k => house.lv >= FOES[k].lv && Math.random() * 100 < foeOdds(house.lv)).map(k => [k, 4 + Math.random() * 125]).sort((a, b) => a[1] - b[1]); }
 const josa = (w, a, b) => w + ((w.charCodeAt(w.length - 1) - 44032) % 28 ? a : b);
 const sightM = new THREE.Mesh(new THREE.RingGeometry(SIGHT - .09, SIGHT, 72), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .4, depthWrite: false })); sightM.rotation.x = -PI / 2; sightM.visible = false; scene.add(sightM);
 
@@ -2569,10 +2570,11 @@ const guide = (() => {
       h('h3', '', '함께 사는 동물'), p('먹이를 주면 농장에서 좋은 것을 내어 줘요.'),
       h('div', 'gc four', shows().filter(z => z.kind === 'a').map(z => h('div', 'gk', beast(z), h('b', '', z.name), h('em', '', `${z.item} 1개 ${W(z.val)}`), h('span', '', `${z.grow}초마다 나와요. 가공하면 ${z.made.join(', ')}`)))),
       h('h3', '', '농장을 지키는 개'), h('div', 'gc four', DOGS.map((q, i) => h('div', 'gk', pic(FACE['pet' + i], 'gf'), h('b', '', q[0]), h('em', '', W(DOGCOST[i])), h('span', '', i ? '둘이 함께면 멧돼지와 곰도 쫓아요' : '동물이 나타나면 바로 달려가요')))),
-      h('h3', '', '농장을 노리는 동물'), p(`집 레벨 5부터 나타나 다 자란 것을 먹어요. 종류마다 하루에 ${FOEP}%의 확률로, 낮과 밤을 가리지 않고 나타나요. 일요일에는 오지 않아요.`),
+      h('h3', '', '농장을 노리는 동물'), p(`집 레벨 5부터 나타나 다 자란 것을 먹어요. 종류마다 따로 정해지고, 낮과 밤을 가리지 않고 나타나요. 일요일에는 오지 않아요.`),
+      table('동물이 하루에 올 확률', ['집 레벨', '동물 종류', '종류마다', '한 마리라도 올 확률'], Array.from({ length: topLv - 4 }, (_, i) => { const l = i + 5, n = FK.filter(k => l >= FOES[k].lv).length; return [`레벨 ${l}`, `${n}가지`, `${foeOdds(l)}%`, `${Math.round(100 - 100 * (1 - foeOdds(l) / 100) ** n)}%`]; })),
       table('집 레벨마다 새로 나타나는 동물', ['집 레벨', '새로 오는 동물', '모두'], [5, 6, 7, 8].map(l => [`레벨 ${l}`, FK.filter(k => FOES[k].lv === l).map(k => FOES[k].name).join(', '), `${FK.filter(k => FOES[k].lv <= l).length}종류`])),
       list('대부분은 가까이 다가가면 놀라서 도망가요. 발밑의 하얀 원이 쫓아낼 수 있는 거리예요', `상점의 도구를 농장에 설치하면 동물이 들어올 때 ${TOOLP}% 확률로 쫓아내요`, `개는 최고 ${DOGCOST.length}마리까지 살 수 있어요. 개 눈에 띄면 바로 도망가요`, '멧돼지와 곰은 사람을 겁내지 않아요. 도구가 통하지 않으면 개 두 마리가 함께 쫓아야 해요'),
-      ...folds(FK.map(k => { const F = FOES[k]; return fold([pic(FACE[k], 'gf2'), title(F.name, `${F.kind === 'p' ? '식물' : '동물'} 농장을 노려요`, `집 레벨 ${F.lv}부터, 하루 ${FOEP}%`)], () => [h('div', 'gu', pic(FACE['t' + k], 'gf2'), h('span', 'gh', h('b', '', F.tool), h('small', '', `${W(F.price)}, ${F.note}`))), list(`한 번 오면 최고 ${F.eat}칸까지 먹어요`, `${F.tool}이 있으면 ${TOOLP}% 확률로 도망가요`.replace(F.tool + '이', josa(F.tool, '이', '가')), F.brave ? '다가가도 도망가지 않아요. 개 두 마리가 함께 가야 쫓을 수 있어요' : '가까이 다가가거나 개가 한 마리만 가도 도망가요')]); }))]],
+      ...folds(FK.map(k => { const F = FOES[k]; return fold([pic(FACE[k], 'gf2'), title(F.name, `${F.kind === 'p' ? '식물' : '동물'} 농장을 노려요`, `집 레벨 ${F.lv}부터 나타나요`)], () => [h('div', 'gu', pic(FACE['t' + k], 'gf2'), h('span', 'gh', h('b', '', F.tool), h('small', '', `${W(F.price)}, ${F.note}`))), list(`한 번 오면 최고 ${F.eat}칸까지 먹어요`, `${F.tool}이 있으면 ${TOOLP}% 확률로 도망가요`.replace(F.tool + '이', josa(F.tool, '이', '가')), F.brave ? '다가가도 도망가지 않아요. 개 두 마리가 함께 가야 쫓을 수 있어요' : '가까이 다가가거나 개가 한 마리만 가도 도망가요')]); }))]],
     sunday: ['일요일', () => [
       p('월요일부터 토요일까지 일하고 일요일은 쉬어요. 일요일에만 아래쪽 문 두 곳이 열려요.'),
       list('판매처와 트럭이 쉬고 손님도 오지 않아요', '공장은 계속 만들지만 물건을 밖에 내놓지 않고 공장 안에만 쌓아요. 가득 차면 멈춰요', '날씨는 늘 맑고, 농장을 노리는 동물도 오지 않아요', '놀이공원과 온천 중에서 한 곳만 갈 수 있어요. 다녀오면 일요일이 끝나고 월요일 아침이 돼요', '아무것도 하지 않고 바로 나오면 일요일이 그대로 이어져요'),
