@@ -264,10 +264,12 @@ const ROBOT = [3, 9], BOTS = ['수확 로봇', '컨테이너 로봇'];          
 const TRUCKCOST = [5000, 15000, 75000, 375000];                         // 트럭 로봇 1·2·3·4대째 값
 const RATE = [1, 2, 3, 4];                                              // 원물, 가공 1·2·3단계의 값 배율
 /* 지금 단계에서 다음 단계로 올리는 값. 게임 설명 화면도 이 값을 그대로 쓴다 */
-const robotCost = (z, lv) => 30 * z.val * ROBOT[lv], farmCost = (z, lv) => z.price * 3 ** (lv + 1), homeCost = lv => lv > 11 ? CASTLE[lv - 12] : 1000 * 2 ** (lv - 1), CASTLE = [3000000, 10000000, 30000000];
+const robotCost = (z, lv) => 30 * z.val * ROBOT[lv], farmCost = (z, lv) => z.price * 3 ** (lv + 1), homeCost = lv => 1000 * 2 ** (lv - 1);   // 집은 레벨마다 2배. 13~15의 성도 같다
 /* 집 레벨마다의 능력. 12부터는 그대로 이어지고 13~15는 특별한 능력이 더해진다 */
 const HBAG = [0, 0, 0, 10, 20, 20, 20, 50, 50, 50, 80, 80, 100], HWALK = [0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5], TOPLV = 15;
 const homeBag = lv => HBAG[min(lv, 12)], homeWalk = lv => HWALK[min(lv, 12)] / 10, heroWait = lv => lv > 10 ? 0 : 60;
+/* 생산 속도: 작물과 동물, 수확 로봇, 공장이 함께 빨라진다. 트럭 속도는 레벨 13부터 */
+const homeMake = lv => lv > 11 ? .3 : lv > 10 ? .15 : 0, homeTruck = lv => lv > 13 ? 1 : lv > 12 ? .5 : 0, upPct = v => v ? `+${Math.round(v * 100)}%` : '보통';
 /* 요일: 월~토는 일하는 날, 일요일은 쉬는 날. 하루 150초, 한 주 7일 */
 const WDAY = ['월', '화', '수', '목', '금', '토', '일'], WEEK = 7; let day = 0;
 const sunday = () => day % WEEK === 6;
@@ -698,7 +700,7 @@ ZONES.forEach(z => {
 });
 /* 주인집 */
 const house = { lv: 1, part: 0, g: new THREE.Group(), rect: wall(HOUSE.x, HOUSE.z, 2, 1.5), smoke: [], show: 1 }; house.g.position.set(HOUSE.x, 0, HOUSE.z); scene.add(house.g); house.door = { x: HOUSE.x, z: 1.4 }; house.mat = doorMat('집 안으로'); house.mat.m.position.set(HOUSE.x, .17, 1.4); scene.add(house.mat.m);
-const HUP = ['', '', '걷는 속도 +10%', '가방 +10칸', '가방 +20칸', '싣고 내리는 속도 2배. 날씨가 바뀌고 참새가 나타나요', '걷는 속도 +20%. 까마귀와 뱀도 나타나요', '가방 +50칸. 사슴과 들개도 나타나요', '걷는 속도 +30%. 멧돼지와 곰도 나타나요', '싣고 내리는 속도 3배. 드물게 폭풍이 와요', '걷는 속도 +40%, 가방 +80칸', '인물을 기다리지 않고 바꿔요', '걷는 속도 +50%, 가방 +100칸, 손님이 0.5초 만에 사요', '구름 기차가 다니고, 손님이 천사로 변하고, 왼쪽 위 문이 열려요', '밤손님이 오고, 내일 날씨를 미리 알고, 오른쪽 위 문이 열려요', '아기 용을 키우고, 이름을 새긴 거대 동상을 세울 수 있어요'];
+const HUP = ['', '', '걷는 속도 +10%', '가방 +10칸', '가방 +20칸', '싣고 내리는 속도 2배. 날씨가 바뀌고 참새가 나타나요', '걷는 속도 +20%. 까마귀와 뱀도 나타나요', '가방 +50칸. 사슴과 들개도 나타나요', '걷는 속도 +30%. 멧돼지와 곰도 나타나요', '싣고 내리는 속도 3배. 드물게 폭풍이 와요', '걷는 속도 +40%, 가방 +80칸', '생산 속도 +15%, 인물을 기다리지 않고 바꿔요', '생산 속도 +30%, 걷는 속도 +50%, 가방 +100칸, 손님이 0.5초 만에 사요', '트럭 속도 +50%, 구름 기차가 다니고, 손님이 천사로 변하고, 왼쪽 위 문이 열려요', '트럭 속도 +100%, 밤손님이 오고, 내일 날씨를 미리 알고, 오른쪽 위 문이 열려요', '아기 용을 키우고, 이름을 새긴 거대 동상을 세울 수 있어요'];
 /* 13~15레벨은 값을 네 번에 나누어 내고, 낼 때마다 성이 한 부분씩 지어진다 */
 const PARTS = { 13: ['구름 받침', '무지개 다리', '구름 탑', '하늘 성 완성'], 14: ['달빛 등불', '천문대', '초승달 탑', '달빛 성 완성'], 15: ['황금 성벽', '보물 더미', '용의 탑', '전설의 성 완성'] }, quest = { vip: 0, storm: 0 };
 const QUEST = { 13: ['VIP에게 물건 팔기', 3, () => quest.vip], 14: ['폭풍 막아 내기', 3, () => quest.storm], 15: ['농장을 레벨 4로 키우기', 10, () => ZONES.filter(z => z.o && z.f.lv === 3).length] };
@@ -1459,7 +1461,7 @@ function doors(dt) {
 /* ---------- 일요일 나들이: 왼쪽 아래 문은 놀이공원, 오른쪽 아래 문은 온천. 목장에서 멀리 떨어진 자리에 두고 처음 들어갈 때 만든다 ---------- */
 let trip = -1;                                                          // 나들이를 한 날. 놀이기구나 온천을 한 번이라도 즐기면 돌아올 때 그 일요일이 끝난다
 function passDay() {
-  const left = 150 - clock; for (const z of ZONES) if (z.o) for (const c of z.cells) if (c.t >= 0 && c.t < 1) { c.t += left / z.grow; if (c.t >= 1) ripen(z, c); }
+  const left = 150 - clock; for (const z of ZONES) if (z.o) for (const c of z.cells) if (c.t >= 0 && c.t < 1) { c.t += left * (1 + homeMake(house.lv)) / z.grow; if (c.t >= 1) ripen(z, c); }
   trip = -1; play += left; clock = 0; newDay(); if (wx.k === 'clear') say(`즐거운 일요일이 다 지나고 월요일 아침이 됐어요${parkOn() ? '. 이번 주는 소년과 소녀의 판매 값이 올라요' : ''}`, 6); autosave();
 }
 let fun = null;                                                         // { w 장소, back 원래 인물, crew 함께 노는 사람들, ride 타는 중인 것 }
@@ -2014,7 +2016,7 @@ function stepTrucks(dt) {
   for (let i = 0; i < TRK.n; i++) {
     const T = TRK.list[i]; T.cool -= dt; T.v = 0;
     if (T.path.length) {
-      const n = T.path[0], [x, z] = n < 0 ? spotOf(T) : [TN[n].x, TN[n].z], dx = x - T.x, dz = z - T.z, d = hypot(dx, dz), s = TSP * wetK() * dt; T.v = TSP * wetK();
+      const n = T.path[0], [x, z] = n < 0 ? spotOf(T) : [TN[n].x, TN[n].z], dx = x - T.x, dz = z - T.z, d = hypot(dx, dz), sp = TSP * wetK() * (1 + homeTruck(house.lv)), s = sp * dt; T.v = sp;
       if (d <= s) { T.x = x; T.z = z; if (n >= 0) T.at = n; T.path.shift(); } else { T.x += dx / d * s; T.z += dz / d * s; T.a = Math.atan2(dx, dz); }
     }
     const there = !T.path.length;
@@ -2129,13 +2131,13 @@ function logic(dt) {
   play += dt; clock += dt; if (clock >= 150) { clock -= 150; newDay(); } cd = max(0, cd - dt); stepWx(dt); const stop = blocked(), shut = sheltered();
   const p = sky2.ride ? V(999, 0, 999) : me.g.position, cap = capOf(), hand = handOf(); takeT = max(-dt, takeT - dt); sellT = max(-dt, sellT - dt); mark = '';   // 화면이 느려도 시간만큼 옮기도록 남은 시간을 이어 간다
   for (const z of ZONES) {
-    if (!z.o) continue; const g = stop ? 0 : dt / z.grow, mine = abs(p.x - z.x) < 6.2 && abs(p.z - z.z) < 4.6;
+    if (!z.o) continue; const made = dt * (1 + homeMake(house.lv)), g = stop ? 0 : made / z.grow, mine = abs(p.x - z.x) < 6.2 && abs(p.z - z.z) < 4.6;
     for (const c of z.cells) {
       c.wait -= dt; c.pop = min(1, c.pop + dt * 3);
       if (c.t >= 0 && c.t < 1) { c.t += g; if (c.t >= 1) ripen(z, c); }
       if (mine) { const d = hypot(p.x - c.x, p.z - c.z); c.d = d; if (c.t < 0) { if (d < 1.12 && c.wait <= 0 && !stop) { sow(z, c); learned = max(learned, 1); } } else if (c.t === 1 && !stop && d < 1.2 && bag.length + c.n <= cap) { late += c.n; const n = reap(z, c, backTop, 1.3, () => { late = max(0, late - 1); basket.scale.setScalar(1.12); }); for (let k = 0; k < n; k++) bag.push(z.i * 4); hudBag(); learned = max(learned, 2); } } else c.d = 9;
     }
-    if (!stormOn()) { robot(z, dt); belt(z, dt); process(z, dt); }
+    if (!stormOn()) { robot(z, made); belt(z, made); process(z, made); }
     if (shut || abs(p.z - z.cz + 2.6) > 1.3) continue;
     /* 공장 앞에 쌓인 원물과 가공물: 앞에 서면 그 물건을 집는다 */
     const k = z.piles.findIndex((q, t) => q.on && !(t && sunday()) && abs(p.x - q.x) < .64);
@@ -2560,11 +2562,11 @@ const guide = (() => {
       list(`트럭 한 대가 한 번에 ${TCAP}개를 실어요. 집 오른쪽 트럭 차고 앞 칸에서 사요`, '트럭은 최고 4대이고, 모든 농장이 함께 써요', '비가 오면 로봇과 트럭도 절반 속도로 움직여요', '일요일에는 트럭이 쉬어요')]],
     home: ['집', () => [
       p('레벨마다 겉모습과 집 안이 모두 달라요. 집을 누르면 집 안과 방을 볼 수 있어요.' + (more() ? ' 더 높은 레벨의 집은 직접 키워서 확인해 보세요!' : '')),
-      table('집 레벨마다의 능력', ['집 레벨', '걷는 속도', '가방', '싣고 내리기', '손님 한 명이 사는 개수'], Array.from({ length: topLv }, (_, i) => { const l = i + 1; return [`레벨 ${l}`, `+${Math.round(homeWalk(l) * 100)}%`, `+${homeBag(l)}칸`, homeHand(l) > 1 ? `${homeHand(l)}배` : '보통', `${buyMin(l)}~${buyMax(l)}개`]; })),
-      ...(topLv > 10 ? [list(...[[11, '레벨 11부터 인물을 기다리지 않고 바꿔요'], [12, `레벨 12부터 손님 한 명이 ${FASTT}초 만에 사요`], [13, '레벨 13부터 구름 기차가 다니고 손님이 천사로 변해요'], [14, '레벨 14부터 밤손님이 오고 내일 날씨를 미리 알려 줘요. 손님은 천사, 요정, 도깨비예요'], [15, '레벨 15부터 아기 용을 키우고, 이름을 새긴 거대 동상을 세울 수 있어요']].filter(q => q[0] <= topLv).map(q => q[1]))] : []),
+      table('집 레벨마다의 능력', ['집 레벨', '걷는 속도', '가방', '싣고 내리기', ...(topLv > 10 ? ['생산 속도', '트럭 속도'] : []), '손님 한 명이 사는 개수'], Array.from({ length: topLv }, (_, i) => { const l = i + 1; return [`레벨 ${l}`, `+${Math.round(homeWalk(l) * 100)}%`, `+${homeBag(l)}칸`, homeHand(l) > 1 ? `${homeHand(l)}배` : '보통', ...(topLv > 10 ? [upPct(homeMake(l)), upPct(homeTruck(l))] : []), `${buyMin(l)}~${buyMax(l)}개`]; })),
+      ...(topLv > 10 ? [list(...[[11, '생산 속도는 작물과 동물이 자라는 속도, 수확 로봇, 공장이 모두 빨라지는 거예요'], [11, '레벨 11부터 인물을 기다리지 않고 바꿔요'], [12, `레벨 12부터 손님 한 명이 ${FASTT}초 만에 사요`], [13, '레벨 13부터 구름 기차가 다니고 손님이 천사로 변해요'], [14, '레벨 14부터 밤손님이 오고 내일 날씨를 미리 알려 줘요. 손님은 천사, 요정, 도깨비예요'], [15, '레벨 15부터 아기 용을 키우고, 이름을 새긴 거대 동상을 세울 수 있어요']].filter(q => q[0] <= topLv).map(q => q[1]))] : []),
       ...(topLv > 11 ? [p(`레벨 13부터는 값을 네 번에 나누어 내고, 낼 때마다 성이 한 부분씩 지어져요.${QUEST[topLv + 1] ? ` 다음 성의 과제는 "${QUEST[topLv + 1][0]} ${QUEST[topLv + 1][1]}번"이에요.`.replace('키우기 10번', '키우기 10곳') : ''}`)] : []),
       ...folds(HOMES.slice(1, topLv + 1).map((H, i) => { const lv = i + 1, n = sum(H.fl.map(f => f.back.length + (f.front || []).length)); return fold([outside(lv), title(`레벨 ${lv}. ${H.n}`, lv > 1 ? `올리는 값 ${W(homeCost(lv - 1))}` : '처음부터 있는 집', lv > 1 ? HUP[lv] : '여기서 모든 게 시작돼요', `${H.fl.length}층, 공간 ${n}개`)], () => [
-        h('p', 'gb', `이 레벨의 능력: 가방 +${homeBag(lv)}칸, 걷는 속도 +${Math.round(homeWalk(lv) * 100)}%${homeHand(lv) > 1 ? `, 싣고 내리는 속도 ${homeHand(lv)}배` : ''}${heroWait(lv) ? '' : ', 인물 바로 바꾸기'}${lv > 11 ? `, 손님이 ${FASTT}초 만에 사기` : ''}`),
+        h('p', 'gb', `이 레벨의 능력: 가방 +${homeBag(lv)}칸, 걷는 속도 +${Math.round(homeWalk(lv) * 100)}%${homeHand(lv) > 1 ? `, 싣고 내리는 속도 ${homeHand(lv)}배` : ''}${heroWait(lv) ? '' : ', 인물 바로 바꾸기'}${homeMake(lv) ? `, 생산 속도 ${upPct(homeMake(lv))}` : ''}${homeTruck(lv) ? `, 트럭 속도 ${upPct(homeTruck(lv))}` : ''}${lv > 11 ? `, 손님이 ${FASTT}초 만에 사기` : ''}`),
         ...H.fl.flatMap((f, k) => [h('h4', '', H.fl.length > 1 ? `${k + 1}층` : '집 안'), inside(lv, k), h('ul', 'gr', [...f.back, ...(f.front || [])].map(r => h('li', '', h('b', '', ROOMS[r[1]][0]), h('span', '', ROOMS[r[1]][1]))))])]); }))]],
     animal: ['동물', () => [
       h('h3', '', '함께 사는 동물'), p('먹이를 주면 농장에서 좋은 것을 내어 줘요.'),
