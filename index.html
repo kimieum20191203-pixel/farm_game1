@@ -70,6 +70,16 @@ button:disabled{cursor:default;color:#a48d72;background:#efe2bf}button.plate:act
 #by{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));margin:0;max-width:calc(100% - 32px);text-align:right;font-size:18px;color:#fff;-webkit-text-stroke:5px #5e3817;paint-order:stroke fill}
 #slots{width:min(560px,calc(100vw - 24px))}#sl-list{display:grid;gap:10px;margin-bottom:14px}#sl-file{width:100%}.slot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;background:#fff;border:3px solid var(--edge);border-radius:16px}.slot img{width:52px;height:52px;border-radius:50%}.slot>div:not(.acts){flex:1;min-width:150px}.slot span,.slot small{display:block}.slot small{font-size:15px;color:#7a5636}.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{height:44px;padding:0 12px}
 @media(max-height:560px){#title{gap:10px;padding:10px}#title h1{font-size:44px}#title>div{grid-template-columns:repeat(2,minmax(0,1fr));width:min(560px,100%)}#title .big{height:46px;font-size:19px}#by{font-size:15px}}
+.on #b-map{display:none!important}.on.nomap #b-map{display:grid!important}.on.nomap #map{display:none!important}#b-map{right:14px;top:128px;width:50px;height:50px;padding:0;place-items:center;pointer-events:auto;touch-action:manipulation}
+#tip{line-height:1.25}
+/* 메뉴: 글씨를 한 단계 작게 */
+#menu{font-size:16px;padding:16px}#menu h2{font-size:23px}#menu>div{gap:10px;margin-top:10px}#menu .big{height:46px;font-size:18px}#menu .seg button{height:38px;font-size:16px;padding:0 2px}#menu .x,#cheat input,#cheat button{height:38px;font-size:16px}#menu .v2{font-size:14px}.mrow{display:grid;gap:5px}#m-tune{height:38px;padding:0 10px;font:inherit;color:inherit;background:#fff;border:3px solid var(--edge);border-radius:14px;min-width:0;width:100%}#m-tune:focus-visible{outline:4px solid #1f6fb5}
+/* 작은 화면: 얼굴과 돈을 줄여 가운데 위에 안내창 자리를 만든다 */
+@media(max-width:760px){#tip{left:50%;top:14px;transform:translateX(-50%)}}
+@media(max-width:620px),(max-height:460px){#who{left:10px;top:10px}#who img,#cd{width:52px;height:52px}#who span{display:none}#money{right:10px;top:10px;min-width:0;padding:4px 10px 4px 6px;gap:5px;font-size:18px}#money i{width:20px;height:20px;border-width:3px}#tip{top:10px;padding:6px 10px;border-radius:14px}#tools{right:10px;top:54px;gap:6px}#tools button{height:40px;min-width:54px;padding:0 8px;font-size:16px}#map,#b-map{right:10px;top:104px}#map{width:104px;height:104px}#b-map{width:46px;height:46px}#bag,#clock{bottom:10px;padding:6px 11px;font-size:16px}#bag{left:10px;width:122px}#clock{right:10px;width:118px!important}#wx{font-size:15px;margin-top:4px}#buff{font-size:13px;margin-top:3px}u{height:9px}}
+@media(max-width:620px){#tools{flex-direction:column}#map,#b-map{top:146px}}
+@media(max-height:560px){#menu{width:min(680px,calc(100vw - 24px))}#menu>div{grid-template-columns:repeat(2,minmax(0,1fr))}#menu>div>.v2{align-self:center}#fun{bottom:12px!important;gap:6px}#fun button{min-height:50px;font-size:20px}#act{bottom:64px}#put{bottom:12px}}
+@media(max-height:460px){#menu{padding:10px 14px}#menu>div{gap:7px 12px;margin-top:4px}#menu .big,#menu .seg button,#m-tune,#menu .x,#cheat input,#cheat button{height:34px}.mrow{gap:2px}#cheat{gap:2px}}
 /*guide*/
 #guide{width:min(980px,calc(100vw - 24px));height:calc(100vh - 24px);height:calc(100dvh - 24px);max-height:900px;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:18px 18px 0}
 #g-tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#g-tabs button{height:44px;padding:0 4px;border:3px solid var(--edge);border-radius:14px;background:#fff}#g-tabs button[aria-selected=true]{background:var(--leaf);border-color:#2c7429;color:#fff}
@@ -96,8 +106,9 @@ button:disabled{cursor:default;color:#a48d72;background:#efe2bf}button.plate:act
 <button class="hud game" id="who" aria-label="캐릭터 바꾸기"><b id="cd" hidden></b><img alt="" id="face"><span class="plate">소년</span></button>
 <div class="hud plate game" id="tip" role="status"></div>
 <div class="hud plate game" id="money"><i></i><b>150</b></div>
-<div class="hud game" id="tools"><button class="plate" id="b-store">상점</button><button class="plate" id="b-save">저장</button><button class="plate" id="b-menu">메뉴</button></div>
-<canvas class="hud plate game" id="map" width="280" height="280" aria-label="목장 지도. 누른 곳으로 이동합니다."></canvas>
+<div class="hud game" id="tools"><button class="plate" id="b-store">상점</button><button class="plate" id="b-menu">메뉴</button></div>
+<canvas class="hud plate game" id="map" width="280" height="280" role="button" tabindex="0" aria-label="목장 지도. 누르면 작은 단추로 접습니다."></canvas>
+<button class="hud plate game" id="b-map" aria-label="지도 펼치기"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M3 8l8-4 10 4 8-4v20l-8 4-10-4-8 4z" fill="#a9d86c" stroke="#4a2c17" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 4v20M21 8v20" stroke="#4a2c17" stroke-width="2"/><circle cx="16" cy="14" r="3.4" fill="#e5402e" stroke="#fff" stroke-width="1.6"/></svg></button>
 <div class="hud plate game" id="bag"><div><span>가방</span><b>0/30</b></div><u><i></i></u></div>
 <div class="hud plate game" id="clock"><b>낮</b><u><i></i></u><span id="wx">☀️ 맑음</span><span id="buff" hidden></span></div>
 <div class="hud game" id="put"></div>
@@ -106,16 +117,17 @@ button:disabled{cursor:default;color:#a48d72;background:#efe2bf}button.plate:act
 <input type="file" id="pick" accept=".json,application/json" hidden>
 <div id="fade"></div>
 <div id="title"><h1>목장 게임</h1><div>
-<button class="plate big main" id="t-new">새 게임</button><button class="plate big" id="t-load">저장 파일 불러오기</button><button class="plate big" id="t-demo">모든 농장 둘러보기</button><button class="plate big" id="t-guide">게임 설명</button><button class="plate big" id="t-app" hidden>앱으로 설치하기</button></div><p class="plate" id="t-note" role="alert" hidden></p><p class="ver plate">버전 8 (놀이공원과 온천)</p><p id="by">제작: 대전 흥도초등학교 김이음, 김이안 (2026)</p></div>
+<button class="plate big main" id="t-new">새 게임</button><button class="plate big" id="t-load">저장 파일 불러오기</button><button class="plate big" id="t-demo">모든 농장 둘러보기</button><button class="plate big" id="t-guide">게임 설명</button><button class="plate big" id="t-app" hidden>앱으로 설치하기</button></div><p class="plate" id="t-note" role="alert" hidden></p><p class="ver plate">버전 9 (배경 음악과 VIP)</p><p id="by">제작: 대전 흥도초등학교 김이음, 김이안 (2026)</p></div>
 <div id="shade" hidden></div>
 <section class="win plate" id="heroes" role="dialog" aria-labelledby="h-title" hidden><h2 id="h-title">캐릭터 바꾸기</h2><button class="x">닫기</button><p id="h-note"></p><div id="h-list"></div></section>
 <section class="win plate" id="store" role="dialog" aria-labelledby="st-title" hidden><h2 id="st-title">농장 지킴이 상점</h2><button class="x">닫기</button><p id="st-note" role="status"></p><div id="st-list"></div></section>
 <section class="win plate" id="slots" role="dialog" aria-labelledby="sl-title" hidden><h2 id="sl-title">이어하기</h2><button class="x">닫기</button><p id="sl-note" role="status"></p><div id="sl-list"></div><button class="plate big" id="sl-file">저장 파일 가져오기</button></section>
 <section class="win plate" id="guide" role="dialog" aria-labelledby="g-title" hidden><h2 id="g-title">게임 설명</h2><button class="x">닫기</button><div id="g-tabs" role="tablist" aria-label="설명 종류"></div><div id="g-body" role="tabpanel" tabindex="-1"></div></section>
 <section class="win plate" id="menu" role="dialog" aria-label="메뉴" hidden><h2>메뉴</h2><button class="x">닫기</button><div>
-<p>화면 거리</p><div class="plate seg"><button id="z-near" aria-pressed="false">가까이</button><button id="z-mid" aria-pressed="true">보통</button><button id="z-far" aria-pressed="false">멀리</button></div>
+<div class="mrow"><p>화면 거리</p><div class="plate seg"><button id="z-near" aria-pressed="false">가까이</button><button id="z-mid" aria-pressed="true">보통</button><button id="z-far" aria-pressed="false">멀리</button></div></div>
 <form id="cheat" autocomplete="off"><label for="cheat-in">치트키</label><div><input id="cheat-in" type="text" maxlength="20" placeholder="치트키를 입력하세요"><button class="plate">입력</button></div></form>
-<button class="plate big main" id="m-go">계속하기</button><button class="plate big" id="m-save">새 파일로 저장</button><button class="plate big" id="m-load">저장 파일 불러오기</button><button class="plate big" id="m-title">첫 화면으로</button><p class="v2" id="m-note" role="status"></p><p class="v2">버전 8 (놀이공원과 온천)</p></div></section>
+<div class="mrow"><p>배경 음악</p><div class="plate seg"><button id="v-0">끄기</button><button id="v-1">작게</button><button id="v-2">보통</button><button id="v-3">크게</button></div><select id="m-tune" aria-label="배경 음악 미리 듣기"></select></div>
+<button class="plate big main" id="m-go">계속하기</button><button class="plate big" id="b-save">저장</button><button class="plate big" id="m-save">새 파일로 저장</button><button class="plate big" id="m-load">저장 파일 불러오기</button><button class="plate big" id="m-title">첫 화면으로</button><p class="v2" id="m-note" role="status"></p><p class="v2">버전 9 (배경 음악과 VIP)</p></div></section>
 
 <script type="module">
 import * as THREE from 'three';
@@ -734,6 +746,8 @@ function person(o) {
   const torso = [P(cap(.235, .2), o.top, [0, .72, 0], [0, 0, 0], [1.05, 1, .86]), P(cap(.25, .06), o.pants, [0, .56, 0], [0, 0, 0], [1.03, .86, .9])];
   if (o.bib) torso.push(P(box(.3, .26, .1, .04), o.pants, [0, .76, .19]), P(box(.13, .1, .04, .02), o.pocket, [0, .76, .25]), ...[-1, 1].flatMap(s => [P(box(.06, .36, .05, .02), o.pants, [s * .13, .92, .12], [-.5, 0, s * .12]), P(ball(.026, 8, 6), '#ffd23e', [s * .12, .86, .235])]));
   if (o.skirt) torso.push(P(cyl(.24, .4, .34, 18), o.pants, [0, .5, 0]));
+  /* 턱시도: 하얀 셔츠, 검은 깃, 나비넥타이, 금 단추, 가슴 주머니 손수건, 꼬리 */
+  if (o.tux) torso.push(P(ball(.2, 14, 10), '#ffffff', [0, .8, .1], [0, 0, 0], [.62, 1.1, .74]), ...[-1, 1].flatMap(s => [P(box(.09, .34, .05, .02), '#15131a', [s * .115, .83, .2], [-.12, 0, s * .32]), P(new THREE.ConeGeometry(.055, .12, 10), '#d92d3a', [s * .06, .985, .225], [0, 0, s * PI / 2]), P(box(.16, .4, .06, .03), o.top, [s * .11, .42, -.2], [.18, 0, s * .06])]), P(ball(.032, 8, 6), '#b01f2c', [0, .985, .235]), ...[.88, .79, .7].map(y => P(ball(.018, 8, 6), '#ffd23e', [0, y, .25])), P(box(.08, .05, .03, .01), '#ff5a68', [.17, .87, .2], [0, .5, .1]));
   body.add(mesh(bake(torso, .2)));
   const H = [P(ball(.37, 22, 16), skin, [0, .33, 0], [0, 0, 0], [1.05, .97, .98]), P(ball(.075, 10, 8), skin, [.385, .3, 0]), P(ball(.075, 10, 8), skin, [-.385, .3, 0]), P(ball(.045, 10, 8), '#ffb98c', [0, .28, .37])];
   for (const s of [-1, 1]) H.push(P(ball(.052, 12, 10), '#3a2317', [s * .135, .345, .328], [0, 0, 0], [.85, 1.25, .5]), P(ball(.018, 8, 6), '#ffffff', [s * .135 + .016, .378, .357]), P(ball(.06, 10, 8), '#ff9c86', [s * .225, .24, .285], [0, s * .6, 0], [1, .65, .35]), P(cap(.013, .06), o.hair, [s * .14, .455, .325], [0, 0, PI / 2 - s * .15]));
@@ -748,6 +762,7 @@ function person(o) {
     if (o.style !== 'bald') H.push(P(hair, o.hair, [0, .37, -.04], [-.36, 0, 0], [1.03, 1, 1.03]));
     if (o.style === 'bald') for (const s of [-1, 1]) for (let i = 0; i < 4; i++) H.push(P(ball(.115, 10, 8), o.hair, [s * (.34 - i * .085), .36 + (i ? .03 : 0), -.02 - i * .12], [0, 0, 0], [.8, 1.1, 1]));
     if (o.style === 'spiky') { for (let i = 0; i < 11; i++) { const a = i * 2.4, r = .1 + (i % 4) * .075; H.push(P(new THREE.ConeGeometry(.1, .27, 7), o.hair, [cos(a) * r, .77 - r * .5, sin(a) * r - .06], [sin(a) * r * 3.2, 0, -cos(a) * r * 3.2])); } for (const x of [-.2, -.06, .1, .23]) H.push(P(new THREE.ConeGeometry(.075, .2, 7), o.hair, [x, .6, .29], [2.5, 0, x])); }
+    if (o.tophat) H.push(P(cyl(.46, .46, .04, 28), '#1d1a22', [0, .67, -.12], [-.3, 0, 0]), P(cyl(.33, .3, .44, 28), '#1d1a22', [0, .88, -.185], [-.3, 0, 0]), P(cyl(.318, .312, .09, 28), '#ffc531', [0, .73, -.14], [-.3, 0, 0]));
     if (o.headband) H.push(P(new THREE.TorusGeometry(.375, .035, 8, 28), o.headband, [0, .5, -.03], [PI / 2 - .12, 0, 0], [1.02, 1.02, 1.3]));
     if (o.band) H.push(P(new THREE.TorusGeometry(.4, .035, 8, 26, PI), o.band, [0, .4, -.02], [-.25, 0, 0], [1.02, .98, 1]), ...[-1, 1].map(s => P(ball(.09, 10, 8), o.band, [.2 + s * .085, .73, .04], [0, 0, s * .5 - .3], [1.2, .75, .5])));
     if (o.beard) H.push(P(ball(.17, 12, 10), o.hair, [0, .1, .25], [0, 0, 0], [1.25, .9, .75]), ...[-1, 1].map(s => P(ball(.08, 10, 8), o.hair, [s * .075, .22, .35], [0, 0, -s * .4], [1.35, .6, .6])), ...[-1, 1].map(s => P(ball(.05, 8, 6), o.hair, [s * .14, .47, .325], [0, 0, -s * .2], [1.4, .5, .5])));
@@ -757,7 +772,7 @@ function person(o) {
   }
   const head = mesh(bake(H, .1)); head.position.y = .98; head.rotation.x = -.1; body.add(head);
   const limb = (list, x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); p.add(mesh(bake(list, .15))); return p; };
-  const arm = s => limb([P(cap(.075, .14), o.top, [0, -.08, 0]), P(cap(.06, .1), skin, [0, -.22, .01]), P(ball(.08, 10, 8), skin, [0, -.33, .02])], s * .29, .9);
+  const arm = s => limb([P(cap(.075, .14), o.top, [0, -.08, 0]), P(cap(.06, .1), o.tux ? o.top : skin, [0, -.22, .01]), P(ball(.08, 10, 8), o.tux ? '#ffffff' : skin, [0, -.33, .02])], s * .29, .9);
   const leg = s => limb([P(cap(.095, .14), o.skirt ? skin : o.pants, [0, -.12, 0]), P(cyl(.11, .115, .18, 12), o.shoe, [0, -.27, 0]), P(ball(.13, 12, 10), o.shoe, [0, -.35, .05], [0, 0, 0], [.95, .6, 1.3])], s * .125, .43);
   const aL = arm(-1), aR = arm(1), lL = leg(-1), lR = leg(1); aL.rotation.z = -.22; aR.rotation.z = .22;
   body.add(aL, aR); g.add(lL, lR); scene.add(g);
@@ -845,11 +860,15 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 /* 집 레벨 효과 */
 /* 일요일 행사의 효과: 놀이공원은 모두의 판매 값을, 온천은 할아버지·할머니·청년의 능력을 올린다. 숫자는 효과가 끝나는 날 */
 const buff = { park: 0, spa: 0 }, parkOn = () => day < buff.park, spaOn = (i = ch) => i > 1 && day < buff.spa;
-const perk = k => (k === 'cap' ? (CH[ch].cap || 30) / 30 : CH[ch][k] || 1) + (spaOn() ? SPAUP[k] || 0 : 0) + (k === 'sell' && parkOn() ? PARKUP : 0);
+const perk = k => (k === 'cap' ? (CH[ch].cap || 30) / 30 : CH[ch][k] || 1) + (spaOn() ? SPAUP[k] || 0 : 0) + (k === 'sell' && ch < 2 && parkOn() ? PARKUP : 0);
 const capOf = () => Math.round(30 * perk('cap')) + homeBag(house.lv);
 const speedOf = () => 5 * perk('speed') * (1 + homeWalk(house.lv)) * wetK();
 const LIFT = 1 / 15, homeHand = lv => lv >= 11 ? 3 : lv >= 4 ? 2 : 1, handOf = () => homeHand(house.lv);
-const tip = t => { const e = $('tip'); if (e.textContent !== t) { e.textContent = t; e.hidden = !t; } };
+/* 안내창은 늘 위쪽 가운데. 양옆의 얼굴과 돈 사이에 들어가도록 글씨를 줄인다 */
+const fitTip = () => { const e = $('tip'); if (e.hidden || !playing) return; const W = innerWidth, side = max($('who').getBoundingClientRect().right, W - $('money').getBoundingClientRect().left) + 8; if (side >= W / 2) return; const small = W <= 620 || innerHeight <= 460; e.style.maxWidth = max(120, W - side * 2) + 'px'; let s = small ? 15 : 18; do e.style.fontSize = s + 'px'; while (e.offsetHeight > (small ? 62 : 66) && --s >= 12); };
+const tip = t => { const e = $('tip'); if (e.textContent !== t) { e.textContent = t; e.hidden = !t; fitTip(); } };
+/* 좁은 화면에서는 큰돈을 만과 억으로 줄여 쓴다 */
+const cash = n => innerWidth > 620 || n < 1e6 ? won(n) : n < 1e8 ? `${(floor(n / 1e3) / 10).toLocaleString('ko-KR')}만` : `${(floor(n / 1e6) / 100).toLocaleString('ko-KR')}억`;
 const say = (t, s = 2.6) => { note = t; noteT = s; };
 function hudBag() { const n = bag.length, m = capOf(); $('bag').querySelector('b').textContent = `${n}/${m}`; $('bag').querySelector('u i').style.width = min(100, n / m * 100) + '%'; }
 function earn(n) { money = Math.round((money + n) * 10) / 10; }
@@ -910,7 +929,7 @@ function upFarm(z) { z.f.lv++; z.b.show = 0; refreshZone(z); say(z.f.lv === 1 ? 
 const homeRects = f => { ACT = mansion.f.rects; GS = .5; try { return f(); } finally { ACT = RECTS; GS = .8; } };
 function pushIn(p) { if (fun) { const q = funLocal(p); funRects(() => pushOut(q, .28)); p.x = q.x + fun.w.x; p.z = q.z + fun.w.z; return; } if (!home) return pushOut(p); const q = homeLocal(p); homeRects(() => pushOut(q, .28)); p.x = q.x + HO.x; p.z = q.z + HO.z; }
 function upHouse() { house.lv++; house.show = 0; refreshHouse(); hudBag(); say({ 5: '집이 레벨 5가 됐어요. 내일부터 날씨가 바뀌고 참새가 나타날 수 있어요. 훨씬 넓어진 집 안도 구경해 보세요', 6: '집이 레벨 6이 됐어요. 까마귀와 뱀도 나타날 수 있어요. 상점에서 도구와 개를 준비하세요', 7: '집이 레벨 7이 됐어요. 사슴과 들개도 나타날 수 있어요. 더 커진 집 안도 구경해 보세요', 8: '이제 멧돼지와 곰도 나타날 수 있어요. 이 둘은 개 두 마리가 함께 쫓아야 도망가요', 9: '집이 레벨 9가 됐어요. 드물게 폭풍이 오면 10초 안에 비상태세를 눌러 주세요. 대저택 안도 구경해 보세요' }[house.lv] || `집이 레벨 ${house.lv}이(가) 됐어요. ${homeTip(house.lv)}. 문 앞 칸에 서서 들어가 보세요`, 6); party(0, 1, '#ff9fb8'); }
-function buy(q) { money = Math.round((money - q.price()) * 10) / 10; shown = min(shown, money); armed = false; hold = 0; $('money').querySelector('b').textContent = won(money); q.buy(); q.key = ''; dirty = true; autosave(); }
+function buy(q) { money = Math.round((money - q.price()) * 10) / 10; shown = min(shown, money); armed = false; hold = 0; $('money').querySelector('b').textContent = cash(money); q.buy(); q.key = ''; dirty = true; autosave(); }
 
 /* 가공: 단계마다 기계가 하나씩 있어 넣은 원물을 나눠 만든다 */
 const WORK = [.6, .8, 1];
@@ -973,35 +992,168 @@ function moveGuests(dt) {
   for (const s of SHOPS) { const c = s.clerk, g = c.g; if (fun) continue; g.visible = !!s.hired && !sunday() && !flee && seen(...s.post); if (!g.visible) continue; g.position.set(s.post[0], 0, s.post[1]); g.rotation.set(0, s.side * (s.line.length ? 2.1 : .5), 0); walk(c, 0, dt); if (s.line[0]?.t > 0 && onPad !== s) c.aL.rotation.x = c.aR.rotation.x = -1 - sin(time.value * 12) * .35; }
 }
 
-/* ---------- 특별 손님(VIP): 하루에 한 번 정한다. 큰 트럭으로 와서 30초 뒤 판매대의 물건을 모두 2배 값에 사 간다 ---------- */
-const vip = { at: -1, st: '', t: 0, cars: [] };
-function vipCars() {                                                      // 처음 올 때 모형을 만든다
-  if (vip.cars.length) return; const geo = truckGeo('#e8b21f'), man = person({ style: 'short', top: '#2f2a35', pants: '#2f2a35', hair: '#4a2c17', glasses: 1, shoe: '#1d1a22' });
-  vip.cars = SHOPS.map((s, i) => { const g = new THREE.Group(), t = tag(320, 104, 2.5); g.add(mesh(geo, SHINY)); g.scale.setScalar(1.7); scene.add(g, t.s); const p = i ? twin(man) : man; const c = { s, g, t, p, z: -45, a: 0, key: '', on: false }; g.visible = t.s.visible = p.g.visible = false; return c; });
+/* ---------- 특별 손님(VIP): 하루에 한 번 정한다. 황금 트럭으로 집 옆까지 와서, 30초 뒤 판매대의 물건을 모두 2배 값에 사 간다 ---------- */
+const VIPIN = [[-12.95, -38], [-12.95, -1.6], [-11.6, 0], [-8.8, .1], [-7.1, .9], [-6.6, 2.6]], VIPGO = [[-6.2, 4.2], [-4.9, 5.9], [-2.2, 7.4], [-.6, 8.9], [-3, 9.45], [-11.4, 9.45], [-12.95, 8], [-12.95, -38]], VIPV = 8;
+const vip = { at: -1, st: '', t: 0, x: -12.95, z: -38, a: 0, path: [], key: '', pop: 0, car: null, rect: wall(99, 99, 1, 1) };
+const vipShops = () => SHOPS.filter(s => ZONES.some(z => z.o && z.kind === s.kind));
+function vipCar() {                                                       // 처음 올 때 모형을 만든다
+  if (vip.car) return; const g = new THREE.Group(), t = tag(320, 104, 2.7), p = person({ style: 'short', top: '#1f1c26', pants: '#1f1c26', hair: '#4a2c17', shoe: '#0f0d13', tux: 1, tophat: 1 });
+  g.add(mesh(truckGeo('#ffe27a', '#ffc21c'), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3, metalness: .12, emissive: '#c47a00', emissiveIntensity: .42 }))); g.scale.setScalar(1.6); p.g.scale.setScalar(1.5); scene.add(g, t.s); g.visible = t.s.visible = p.g.visible = false; vip.car = { g, t, p };
 }
 function rollVip() { vip.at = !sunday() && Math.random() * 100 < vipOdds(house.lv) && ZONES.some(z => z.o) ? 8 + Math.random() * 45 : -1; }
-function callVip() { vipCars(); vip.at = -1; vip.st = 'come'; vip.t = 0; vip.cars.forEach(c => { c.on = ZONES.some(z => z.o && z.kind === c.s.kind); c.z = -45; c.key = ''; }); say(`특별 손님 VIP가 오고 있어요! 도착하면 ${VIPWAIT}초 동안 기다려요. 판매대를 가득 채우세요`, 7); }
+function callVip() { vipCar(); Object.assign(vip, { at: -1, st: 'come', t: 0, x: VIPIN[0][0], z: VIPIN[0][1], a: 0, path: VIPIN.slice(1), key: '', pop: 0 }); say(`특별 손님 VIP가 황금 트럭을 타고 오고 있어요! 집 옆에 도착하면 ${VIPWAIT}초 동안 기다려요. 판매대를 가득 채우세요`, 7); }
+function vipDrive(dt) { let left = VIPV * dt; while (left > 0 && vip.path.length) { const [x, z] = vip.path[0], dx = x - vip.x, dz = z - vip.z, d = hypot(dx, dz), m = min(d, left); if (d > .01) { vip.a = Math.atan2(dx, dz); vip.x += dx / d * m; vip.z += dz / d * m; } left -= m; if (m >= d - .001) vip.path.shift(); } return !vip.path.length; }
+function vipPark(on) { Object.assign(vip.rect, on ? { x: vip.x + .7, z: vip.z, hx: 1.9, hz: 1.7 } : { x: 99, z: 99, hx: 1, hz: 1 }); }
 function stepVip(dt) {
   if (vip.at >= 0 && clock >= vip.at && !vip.st) callVip(); if (!vip.st) return;
-  if (vip.st === 'come') { let all = true; for (const c of vip.cars) if (c.on) { c.z = min(5, c.z + 9 * dt); all = all && c.z >= 5; } if (all) { vip.st = 'wait'; vip.t = VIPWAIT; } }
-  else if (vip.st === 'wait') { if ((vip.t -= dt) <= 0) { let n = 0, got = 0; for (const c of vip.cars) if (c.on) for (const t of c.s.items) { const k = stock[t]; if (!k) continue; n += k; got += k * ITEMS[t].val * VIPK * perk('sell'); stock[t] = 0; c.s.dirty = true; for (let i = 0; i < min(4, k); i++) fly(ITEMS[t].geo, binPos(c.s, t), () => c.g.position.clone().add(V(0, 1.4, 0)), .5 + i * .1, 2.4); }
-    if (n) { earn(got); party(me.g.position.x, me.g.position.z, '#ffc531'); } say(n ? `VIP가 물건 ${won(n)}개를 ${VIPK}배 값에 모두 샀어요! ${won(got)}원을 벌었어요` : '판매대가 비어 있어서 VIP가 그냥 돌아가요. 다음에는 물건을 채워 두세요', 7); vip.st = 'go'; dirty = true; autosave(); } }
-  else { let far = true; for (const c of vip.cars) if (c.on) { c.z -= 9 * dt; far = far && c.z < -46; } if (far) vip.st = ''; }
+  if (vip.st === 'come') { if (vipDrive(dt)) { vip.st = 'wait'; vip.t = VIPWAIT; vipPark(true); } }
+  else if (vip.st === 'wait') { if ((vip.t -= dt) <= 0) { let n = 0, got = 0; for (const s of vipShops()) for (const t of s.items) { const k = stock[t]; if (!k) continue; n += k; got += k * ITEMS[t].val * VIPK * perk('sell'); stock[t] = 0; s.dirty = true; for (let i = 0; i < min(4, k); i++) fly(ITEMS[t].geo, binPos(s, t), () => V(vip.x, 1.4, vip.z), 1 + i * .12, 6); }
+    if (n) { earn(got); party(me.g.position.x, me.g.position.z, '#ffc531'); } say(n ? `VIP가 물건 ${won(n)}개를 ${VIPK}배 값에 모두 샀어요! ${won(got)}원을 벌었어요` : '판매대가 비어 있어서 VIP가 그냥 돌아가요. 다음에는 물건을 채워 두세요', 7); vip.st = 'go'; vip.path = VIPGO.slice(); vipPark(false); dirty = true; autosave(); } }
+  else if (vipDrive(dt)) vip.st = '';
 }
 function drawVip(dt) {
-  for (const c of vip.cars) {
-    const x = c.s.side * OUTX, on = !!vip.st && c.on && seen(x, c.z), go = vip.st !== 'wait'; c.g.visible = on; c.t.s.visible = on && vip.st !== 'go'; c.p.g.visible = on && !go; if (!on) continue;
-    c.g.position.set(x, go ? abs(sin(time.value * 13)) * .03 : 0, c.z); turn(c.g, vip.st === 'go' ? PI : 0, dt * .5); c.t.s.position.set(x, 4, c.z);
-    c.p.g.position.set(x - c.s.side * 1.75, 0, c.z + 1.6); turn(c.p.g, -c.s.side * .9, dt); walk(c.p, 0, dt);
-    const T = vip.st === 'wait' ? `VIP ${Math.ceil(vip.t)}초` : 'VIP'; if (T === c.key) continue; c.key = T; const g = c.t.c.getContext('2d'); g.clearRect(0, 0, 320, 104); g.fillStyle = '#2f2a35'; g.strokeStyle = '#ffc531'; g.lineWidth = 9; g.beginPath(); g.roundRect(8, 8, 304, 88, 34); g.fill(); g.stroke(); g.fillStyle = '#ffe27a'; g.font = '58px Jua,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T, 160, 56); c.t.t.needsUpdate = true;
+  { const c = vip.car; if (!c) return;
+    const { x, z } = vip, on = !!vip.st && seen(x, z), wait = vip.st === 'wait'; vip.pop = wait ? min(1, vip.pop + dt * 3) : 0; c.g.visible = on; c.t.s.visible = on && vip.st !== 'go'; c.p.g.visible = on && wait; if (!on) return;
+    c.g.position.set(x, wait ? 0 : abs(sin(time.value * 13)) * .03, z); turn(c.g, vip.a, dt * .6); const px = x + 1.95, pz = z + .7;
+    if (wait) { c.p.g.position.set(px, 0, pz); c.p.g.scale.setScalar(1.5 * (vip.pop < 1 ? vip.pop * (1.25 - .25 * vip.pop) : 1)); const q = me.g.position, near = hypot(q.x - px, q.z - pz) < 5; turn(c.p.g, near ? clamp(Math.atan2(q.x - px, q.z - pz), -1.1, 1.1) : .25, dt * .4); walk(c.p, 0, dt); const w = near || time.value % 5 < 2; c.p.aR.rotation.x = w ? -2.7 : 0; c.p.aR.rotation.z = w ? .35 + sin(time.value * 9) * .3 : .22; } c.t.s.position.set(wait ? px : x, wait ? 4.3 : 3.7, wait ? pz : z);
+    const T = vip.st === 'wait' ? `VIP ${Math.ceil(vip.t)}초` : 'VIP'; if (T === vip.key) return; vip.key = T; const g = c.t.c.getContext('2d'); g.clearRect(0, 0, 320, 104); g.fillStyle = '#2f2a35'; g.strokeStyle = '#ffc531'; g.lineWidth = 9; g.beginPath(); g.roundRect(8, 8, 304, 88, 34); g.fill(); g.stroke(); g.fillStyle = '#ffe27a'; g.font = '58px Jua,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T, 160, 56); c.t.t.needsUpdate = true;
   }
 }
+
+/* ---------- 배경 음악: 소리 파일 없이 브라우저가 악보를 보고 바로 연주한다 ----------
+   가락(A, B)은 한 칸이 8분음표. '-'는 앞 음을 이어 가기, '.'은 쉼, '|'는 마디 */
+const SONGS = {
+  day1: { name: '맑은 날 1 (햇살 목장)', bpm: 104, lead: 'flute', comp: 'strum', cInst: 'uke', bass: 'root5', drum: 'soft',
+    ca: 'C Am F G C Am F,G C', cb: 'F G Em Am F G C G',
+    a: 'e5 - g5 - e5 - c5 d5 | e5 - a5 - g5 - e5 - | f5 - a5 - g5 f5 e5 - | d5 - e5 d5 b4 - g4 - | e5 - g5 - e5 - c5 d5 | e5 - a5 - c6 - a5 - | a5 - f5 - g5 - b4 d5 | c5 - - - . . g4 -',
+    b: 'a5 - - g5 f5 - a5 - | g5 - - f5 d5 - g5 - | g5 - e5 - b4 - e5 - | a5 - - - e5 - - - | f5 - a5 - c6 - a5 - | b5 - a5 - g5 - d5 - | e5 - g5 - c6 - g5 - | d5 - e5 - d5 - b4 -' },
+  day2: { name: '맑은 날 2 (바쁜 농장)', bpm: 120, lead: 'piano', comp: 'strum', cInst: 'uke', bass: 'root5', drum: 'march',
+    ca: 'G C G D G C D G', cb: 'Em C G D Em C D D',
+    a: 'g5 a5 b5 - d6 - b5 - | c6 - b5 a5 g5 - e5 - | d5 - g5 - b5 a5 g5 - | a5 - f#5 - d5 - - - | g5 a5 b5 - d6 - b5 - | c6 - b5 a5 g5 - e5 g5 | f#5 - a5 - c6 - a5 - | g5 - - - . . d5 -',
+    b: 'e5 - g5 - b5 - g5 - | c6 - g5 - e5 - g5 - | b5 - - a5 g5 - d5 - | a5 - f#5 - a5 - - - | b5 - g5 - e5 - g5 b5 | c6 - e6 - c6 - g5 - | a5 - d6 - c6 - a5 - | f#5 - a5 - d5 - - -' },
+  day3: { name: '맑은 날 3 (궁전의 오후)', bpm: 116, beat: 6, lead: 'strings', comp: 'arp', cInst: 'harp', bass: 'slow', drum: 'triangle', pad: .5,
+    ca: 'D A Bm F#m G D G A', cb: 'Bm G D A Bm G A D',
+    a: 'f#5 - - - a5 - | e5 - - - c#5 - | d5 - - - f#5 - | c#5 - - - a4 - | b4 - d5 - g5 - | f#5 - - - d5 - | e5 - g5 - b5 - | a5 - - - - -',
+    b: 'b5 - - - a5 f#5 | g5 - - - b5 - | a5 - f#5 - d5 - | e5 - - - - - | f#5 - b5 - d6 - | b5 - g5 - e5 - | c#5 - e5 - g5 - | f#5 - - - d5 -' },
+  foe: { name: '동물이 나타났다', bpm: 138, lead: 'pizz', comp: 'chug', cInst: 'pizz', bass: 'drive', drum: 'tense', pad: .55,
+    ca: 'Dm Dm Bb A Dm Gm A Dm', cb: 'Dm A Dm A Bb Gm A A',
+    a: 'd5 . f5 . a5 . g#5 . | a5 . f5 . d5 . . . | d5 . f5 . bb5 . a5 . | a5 . g5 . e5 . c#5 . | d5 . f5 . a5 . d6 . | bb5 . g5 . d5 . g5 . | e5 . g5 . c#5 . e5 . | d5 . . d5 . . d5 .',
+    b: 'f5 f5 . f5 . e5 d5 . | e5 e5 . e5 . c#5 a4 . | a5 a5 . a5 . f5 d5 . | c#5 . e5 . a5 . . . | bb5 bb5 . a5 . f5 d5 . | g5 g5 . bb5 . g5 d5 . | a5 . g5 . e5 . c#5 . | a4 . c#5 . e5 . a5 .' },
+  rain: { name: '비 오는 날', bpm: 76, lead: 'piano', comp: 'arp', cInst: 'bell', bass: 'slow', drum: '', pad: .7, air: 'rain',
+    ca: 'Fmaj7 Em7 Dm7 Cmaj7 Fmaj7 Em7 Dm7 G', cb: 'Am Em F C Am Em F G',
+    a: 'a5 - - - g5 - e5 - | g5 - - - d5 - - - | f5 - - - e5 - c5 - | e5 - - - - - . . | a5 - - - c6 - a5 - | b5 - - - g5 - - - | f5 - a5 - g5 - f5 - | d5 - - - - - . .',
+    b: 'c6 - - - a5 - e5 - | b5 - - - g5 - - - | a5 - f5 - c5 - f5 - | g5 - - - e5 - - - | c6 - - - a5 - e5 - | b5 - - - g5 - e5 - | a5 - g5 - f5 - c5 - | d5 - - - g5 - - -' },
+  snow: { name: '눈 오는 날', bpm: 88, lead: 'bell', comp: 'arp', cInst: 'harp', bass: 'slow', drum: 'sleigh', pad: .6,
+    ca: 'G Em C D G Em C,D G', cb: 'C D Bm Em C D G G',
+    a: 'd6 - b5 - g5 - b5 - | e6 - b5 - g5 - - - | c6 - e6 - g6 - e6 - | d6 - - - a5 - - - | d6 - b5 - g5 - b5 - | e6 - g6 - b5 - - - | c6 - e6 - d6 - f#5 - | g5 - - - - - . .',
+    b: 'e6 - - - c6 - g5 - | f#6 - - - d6 - a5 - | d6 - b5 - f#5 - b5 - | g5 - - - b5 - - - | c6 - e6 - g6 - e6 - | f#6 - d6 - a5 - d6 - | b5 - d6 - g6 - - - | d6 - - - b5 - - -' },
+  heat: { name: '무더운 날', bpm: 92, lead: 'steel', comp: 'bossa', cInst: 'uke', bass: 'bossa', drum: 'shaker',
+    ca: 'Am Am Dm E Am Am Dm,E Am', cb: 'F G C Am F G E E',
+    a: 'a4 - c5 - e5 - - d#5 | e5 - - - c5 - a4 - | d5 - f5 - a5 - - f5 | g#5 - - - e5 - - - | a5 - - g5 e5 - c5 - | e5 - - - - - d5 c5 | d5 - f5 - e5 - g#4 - | a4 - - - - - . .',
+    b: 'c5 - f5 - a5 - f5 - | b4 - d5 - g5 - d5 - | e5 - g5 - c6 - g5 - | a5 - - - e5 - - - | f5 - a5 - c6 - a5 - | g5 - b5 - d6 - b5 - | b5 - g#5 - e5 - g#5 - | b5 - - - - - . .' },
+  storm: { name: '폭풍우', bpm: 148, lead: 'brass', comp: 'chug', cInst: 'pizz', bass: 'drive', drum: 'storm', pad: .9, air: 'wind',
+    ca: 'Cm Ab Bb Cm Cm Ab Fm G', cb: 'Ab Bb Cm Cm Ab Bb G G',
+    a: 'c5 - eb5 - g5 - - eb5 | ab5 - - g5 eb5 - c5 - | bb5 - - ab5 f5 - d5 - | g5 - - - eb5 - - - | c6 - - bb5 g5 - eb5 - | ab5 - - - c6 - ab5 - | f5 - ab5 - c6 - ab5 - | g5 - - - b5 - - -',
+    b: 'c6 - - - eb6 - c6 - | d6 - - - bb5 - f5 - | eb6 - d6 - c6 - g5 - | g5 - - - - - . . | c6 - ab5 - eb5 - ab5 - | d6 - bb5 - f5 - bb5 - | b5 - d6 - g5 - b5 - | d6 - - - - - . .' },
+  park: { name: '놀이공원', bpm: 176, beat: 6, lead: 'organ', comp: 'waltz', cInst: 'organ2', bass: 'waltz', drum: 'waltz',
+    ca: 'C Am Dm G C Am G C', cb: 'F C G C F C D G',
+    a: 'e5 - g5 - c6 - | b5 - a5 - e5 - | f5 - a5 - d6 - | c6 - b5 - g5 - | e5 - g5 - c6 - | e6 - d6 - c6 - | b5 - d6 - g5 - | c6 - - - . .',
+    b: 'a5 - c6 - f6 - | e6 - - - c6 - | d6 - b5 - g5 - | c6 - - - g5 - | a5 - c6 - f6 - | e6 - c6 - g5 - | f#5 - a5 - d6 - | b5 - - - g5 -' },
+  spa: { name: '온천', bpm: 66, lead: 'bamboo', comp: 'arp', cInst: 'koto', bass: 'slow', drum: '', pad: .45, air: 'water',
+    ca: 'G D Em D G D Am G', cb: 'Em G Am D Em G D G',
+    a: 'd5 - e5 - g5 - - - | a5 - - - g5 e5 d5 - | b4 - d5 - e5 - - - | d5 - - - - - . . | g5 - a5 - b5 - - - | d6 - b5 - a5 - g5 - | e5 - g5 - a5 - - - | g5 - - - - - . .',
+    b: 'b5 - - - a5 - g5 - | d5 - g5 - b5 - - - | a5 - - - e5 - g5 - | a5 - - - d5 - - - | b5 - a5 - g5 - e5 - | d5 - g5 - d5 - b4 - | a4 - d5 - e5 - a5 - | g5 - - - - - . .' },
+  home: { name: '포근한 우리 집', bpm: 74, lead: 'piano', comp: 'arp', cInst: 'soft', bass: 'slow', drum: '', pad: .7,
+    ca: 'F C Dm Bb F C Bb F', cb: 'Bb C Am Dm Bb C F F',
+    a: 'a5 - - - c6 - a5 - | g5 - - - e5 - - - | f5 - - - a5 - f5 - | d5 - - - - - . . | a5 - - - c6 - a5 - | g5 - e5 - c5 - e5 - | d5 - f5 - bb5 - d5 - | c5 - - - f5 - - -',
+    b: 'd6 - - - bb5 - f5 - | c6 - - - g5 - - - | c6 - a5 - e5 - a5 - | f5 - - - d5 - - - | d5 - f5 - bb5 - d6 - | c6 - g5 - e5 - g5 - | a5 - - - c6 - - - | a5 - - - - - . .' }
+};
+const NOTE = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }, noteNo = s => { const m = /^([a-g])([#b]?)(\d)$/.exec(s); return NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (+m[3] + 1) * 12; };
+const chordOf = s => { const m = /^([A-G])([#b]?)(maj7|m7|m|7)?$/.exec(s), r = NOTE[m[1].toLowerCase()] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0), q = m[3] || ''; return { r, n: [0, q[0] === 'm' && q !== 'maj7' ? 3 : 4, 7, ...(q === 'maj7' ? [11] : q === 'm7' || q === '7' ? [10] : [])] }; };
+/* 악기: 배음[몇 배, 크기], 켜지는 시간, 사라지는 시간, 이어지는 크기 */
+const TONES = {
+  flute: { w: 'triangle', p: [[1, .9], [2, .12]], a: .05, d: .25, s: .7, r: .14, v: .3, vib: 5 }, bamboo: { w: 'sine', p: [[1, 1], [2, .16], [3, .05]], a: .09, d: .5, s: .75, r: .4, v: .32, vib: 9 },
+  piano: { w: 'sine', p: [[1, 1], [2, .42], [3, .16], [4, .07]], a: .004, d: 1.5, s: 0, r: .3, v: .34 }, soft: { w: 'sine', p: [[1, 1], [2, .2]], a: .008, d: 1.3, s: 0, r: .3, v: .2 },
+  bell: { w: 'sine', p: [[1, 1], [3, .3], [5.4, .1]], a: .002, d: 1.7, s: 0, r: .5, v: .22 }, harp: { w: 'triangle', p: [[1, 1], [2, .25]], a: .003, d: 1, s: 0, r: .3, v: .2 },
+  koto: { w: 'triangle', p: [[1, 1], [2, .4], [3, .2]], a: .002, d: .8, s: 0, r: .2, v: .2 }, uke: { w: 'triangle', p: [[1, 1], [2, .35], [3, .12]], a: .003, d: .32, s: 0, r: .1, v: .15 },
+  pizz: { w: 'triangle', p: [[1, 1], [2, .3]], a: .003, d: .2, s: 0, r: .06, v: .3 }, steel: { w: 'sine', p: [[1, 1], [2, .5], [4, .14]], a: .004, d: .75, s: .08, r: .2, v: .3 },
+  strings: { w: 'sawtooth', p: [[1, .5], [1.004, .5]], a: .1, d: .3, s: .85, r: .3, v: .15, lp: 2200, vib: 5 }, brass: { w: 'sawtooth', p: [[1, .6], [.997, .4]], a: .035, d: .25, s: .7, r: .12, v: .16, lp: 1700 },
+  organ: { w: 'square', p: [[1, .5], [2, .3], [1.005, .3]], a: .012, d: .1, s: .8, r: .06, v: .12, lp: 2600, vib: 4 }, organ2: { w: 'square', p: [[1, .5], [2, .2]], a: .008, d: .1, s: .6, r: .05, v: .06, lp: 1500 },
+  bass: { w: 'triangle', p: [[1, 1], [2, .18]], a: .008, d: .5, s: .35, r: .08, v: .36 }, pad: { w: 'sawtooth', p: [[1, .5], [1.006, .5]], a: .5, d: .5, s: .9, r: .7, v: .045, lp: 900 }
+};
+/* 북: 8분음표마다 k 큰북, s 작은북, h 하이햇, t 톰, b 방울, i 트라이앵글 */
+const DRUMS = { soft: ['k', 'h', 'h', 'h', 's', 'h', 'h', 'h'], march: ['k', 'h', 's', 'h', 'k', 'h', 's', 'sh'], triangle: ['i', '', '', '', '', ''], tense: ['k', 'h', 'h', 'kh', 'h', 'h', 's', 'h'], sleigh: ['b', '', 'b', '', 'b', '', 'b', 'b'], shaker: ['kh', 'h', 'h', 'sh', 'h', 'h', 'sh', 'h'], storm: ['kt', 't', 's', 't', 'kt', 'kt', 's', 'tt'], waltz: ['k', '', 'h', '', 'h', ''], '': [''] };
+function makeBand(ac, out) {
+  const len = ac.sampleRate, noise = ac.createBuffer(1, len * 2, len), nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const ir = ac.createBuffer(1, floor(len * 1.1), len); for (let k = 0; k < 1; k++) { const d = ir.getChannelData(k); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; } const hall = ac.createConvolver(), wet = ac.createGain(); hall.buffer = ir; wet.gain.value = .3; hall.connect(wet).connect(out);
+  const hz = n => 440 * 2 ** ((n - 69) / 12);
+  /* 음은 처음 쓸 때 한 번만 만들어 두고 다시 쓴다(반음 셋에 하나, 나머지는 빠르기로 맞춘다). 약한 휴대폰에서도 가볍다 */
+  const kept = {}, SR = 22050, TB = 1024;
+  function voice(inst, n) {
+    const key = inst + n; if (kept[key]) return kept[key]; const T = TONES[inst], L = floor(SR * (T.s ? 4.6 : T.a + T.d * 2)), b = ac.createBuffer(1, L, SR), d = b.getChannelData(0), f0 = hz(n);
+    for (const [m, a] of T.p) {
+      const f = f0 * m, tb = new Float32Array(TB + 1); for (let h = 1; h < 14 && f * h < SR * .45; h++) { const odd = h % 2, amp = T.w === 'sine' ? +(h === 1) : T.w === 'triangle' ? odd ? .81 / h / h * (h % 4 === 1 ? 1 : -1) : 0 : T.w === 'square' ? odd ? 1.27 / h : 0 : .64 / h; if (!amp) continue; const q = amp * a / (T.lp ? Math.sqrt(1 + (f * h / T.lp) ** 4) : 1); for (let i = 0; i <= TB; i++) tb[i] += q * sin(i / TB * 2 * PI * h); }
+      let ph = 0; const st = f / SR * TB; for (let i = 0; i < L; i++) { const k = ph | 0, x = ph - k; d[i] += tb[k] * (1 - x) + tb[k + 1] * x; ph += T.vib && i > SR * .25 ? st * (1 + T.vib / 1731 * min(1, i / SR - .25) * sin(i / SR * 32.7)) : st; while (ph >= TB) ph -= TB; }
+    }
+    for (let i = 0; i < L; i++) { const t = i / SR; d[i] *= t < T.a ? t / T.a : T.s + (1 - T.s) * Math.exp(-(t - T.a) * 3 / T.d); } return kept[key] = b;
+  }
+  function play(to, inst, n, t, dur, vol = 1) {
+    const T = TONES[inst], r = Math.round(n / 3) * 3, g = ac.createGain(), s = ac.createBufferSource(), v = T.v * vol, end = t + max(dur, T.a + .02); s.buffer = voice(inst, r); s.playbackRate.value = 2 ** ((n - r) / 12); g.gain.setValueAtTime(v, t); g.gain.setTargetAtTime(0, end, T.r / 4); s.connect(g).connect(to); s.start(t); s.stop(end + T.r);
+  }
+  function hit(to, k, t) {
+    const g = ac.createGain(); g.connect(to);
+    if (k === 'k' || k === 't') { const o = ac.createOscillator(), f = k === 'k' ? 120 : 170; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .4, t + .13); g.gain.setValueAtTime(k === 'k' ? .34 : .2, t); g.gain.exponentialRampToValueAtTime(.001, t + .2); o.connect(g); o.start(t); o.stop(t + .21); return; }
+    if (k === 'i' || k === 'b') { for (const f of k === 'i' ? [4200, 6300] : [5200, 6900, 8300]) { const o = ac.createOscillator(); o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + .5); } const d = k === 'i' ? .45 : .09; g.gain.setValueAtTime(k === 'i' ? .018 : .016, t); g.gain.exponentialRampToValueAtTime(.0004, t + d); return; }
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), d = k === 's' ? .12 : .045; s.buffer = noise; f.type = k === 's' ? 'bandpass' : 'highpass'; f.frequency.value = k === 's' ? 1900 : 7000; g.gain.setValueAtTime(k === 's' ? .13 : .035, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(f).connect(g); s.start(t, Math.random()); s.stop(t + d + .02);
+  }
+  /* 한 곡: at(칸, 시각)을 부르면 그 8분음표에 울릴 소리를 모두 예약한다 */
+  function song(id) {
+    const S = SONGS[id], bus = ac.createGain(), fx = ac.createGain(), B = S.beat || 8, e8 = 30 / S.bpm, air = []; bus.connect(out); fx.connect(bus); const send = ac.createGain(); send.gain.value = 1; bus.connect(send).connect(hall);
+    const part = (m, c) => ({ m: m.split('|').flatMap(b => b.trim().split(/\s+/)), c: c.split(' ').map(q => q.split(',').map(chordOf)) }), A = part(S.a, S.ca), Bp = part(S.b, S.cb), form = [A, A, Bp, A, Bp, Bp], N = A.m.length;
+    if (S.air) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), [type, fr, vol, wob, sp] = { rain: ['highpass', 2600, .02, .004, .13], wind: ['bandpass', 420, .13, .07, .21], water: ['bandpass', 900, .018, .009, .5] }[S.air]; s.buffer = noise; s.loop = true; f.type = type; f.frequency.value = fr; g.gain.value = vol; l.frequency.value = sp; lg.gain.value = wob; l.connect(lg).connect(g.gain); s.connect(f).connect(g).connect(bus); s.start(); l.start(); air.push(s, l); }
+    const at = (i, t) => {
+      const turn = floor(i / N), P = form[turn % form.length], j = i % N, bar = floor(j / B), k = j % B, cs = P.c[bar], C = cs[cs.length > 1 && k >= B / 2 ? 1 : 0], tok = P.m[j], root = 36 + (C.r + 8) % 12 - 0, base = 48 + (C.r + 5) % 12 + 0, rt = root + ((C.r - root) % 12 + 12) % 12, bs = base + ((C.r - base) % 12 + 12) % 12, tone = q => bs + C.n[q % C.n.length] + 12 * floor(q / C.n.length), odd = turn % 2;
+      if (tok !== '-' && tok !== '.') { let n = 1; while (P.m[j + n] === '-') n++; const no = noteNo(tok); play(fx, S.lead, no, t, n * e8 * .94, k ? .9 : 1); if (odd && n > 1) { const low = [...Array(9)].map((_, q) => no - 3 - q).find(q => C.n.some(z => (C.r + z - q) % 12 === 0)); if (low) play(fx, S.lead, low, t, n * e8 * .9, .42); } }
+      const c = S.comp, ci = S.cInst;
+      if (c === 'arp') play(fx, ci, tone([0, 1, 2, 3, 4, 3, 2, 1][(k + (odd ? 2 : 0)) % 8]) + (id === 'snow' ? 12 : 0), t, e8 * 1.6, k ? .7 : .9);
+      if (c === 'strum' && [0, 2, 3, 5, 6].includes(k)) C.n.forEach((_, q) => play(fx, ci, tone(q) + 12, t + q * .012, e8, k ? .62 : .8));
+      if (c === 'bossa' && [0, 3, 6].includes(k)) C.n.forEach((_, q) => play(fx, ci, tone(q) + 12, t + q * .01, e8 * 1.2, .8));
+      if (c === 'chug') play(fx, ci, bs + (k % 4 === 3 ? 7 : 0), t, e8 * .5, k % 2 ? .35 : .5);
+      if (c === 'waltz' && (k === 2 || k === 4)) C.n.forEach((_, q) => play(fx, ci, tone(q) + 12, t, e8 * .9));
+      const b = S.bass, bass = (n, d, v = 1) => play(fx, 'bass', n, t, d * e8, v);
+      if (b === 'root5') { if (k === 0) bass(rt, 2.6); if (k === 4) bass(cs.length > 1 ? rt : rt + 7 - (rt > 40 ? 12 : 0), 2.6, .85); } if (b === 'slow' && (k === 0 || cs.length > 1 && k === B / 2)) bass(rt, cs.length > 1 ? B / 2 : B * .95, .9); if (b === 'waltz' && k === 0) bass(rt, 1.7); if (b === 'bossa') { if (k === 0 || k === 4) bass(rt, 2.4); if (k === 3 || k === 7) bass(rt + 7 - (rt > 40 ? 12 : 0), .9, .7); } if (b === 'drive') bass(rt + (k === 6 ? 12 : 0), .8, k % 2 ? .6 : .9);
+      if (S.pad && (k === 0 || cs.length > 1 && k === B / 2)) C.n.forEach(q => play(fx, 'pad', bs + q + (bs < 54 ? 12 : 0), t, (cs.length > 1 ? B / 2 : B) * e8, S.pad));
+      if (turn || i >= B * 2 || id === 'foe' || id === 'storm') for (const h of DRUMS[S.drum][k % DRUMS[S.drum].length]) hit(bus, h, t);
+    };
+    return { id, bus, e8, at, i: 0, end: () => air.forEach(q => { try { q.stop(); } catch {} }) };
+  }
+  return { song };
+}
+const music = (() => {
+  const VOL = [0, .28, .6, 1], M = { pick: '', id: '', vol: 2, ctx: null }; let ac = null, band, master, cur = null, hold = 0;
+  /* 어떤 곡을 틀지: 놀이공원·온천 → 집 안 → 폭풍 → 동물 → 날씨 → 맑은 날(집 레벨 4마다) */
+  M.want = () => M.pick || (!playing ? 'day1' : fun ? fun.w.id : home ? 'home' : stormOn() ? 'storm' : hold > 0 ? 'foe' : wx.k !== 'clear' && wx.k !== 'storm' ? wx.k : ['day1', 'day2', 'day3'][min(2, floor((house.lv - 1) / 4))]);
+  M.volume = v => { M.vol = v; if (ac) { master.gain.setTargetAtTime(VOL[v] * .8, ac.currentTime, .08); v ? wake() : setTimeout(() => { if (!M.vol) ac.suspend(); }, 500); } };
+  const wake = () => { if (!M.vol || document.hidden) return; if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ac = M.ctx = new A(); } catch { return; } master = ac.createGain(); master.gain.value = VOL[M.vol] * .8; const c = ac.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 4; master.connect(c).connect(ac.destination); band = makeBand(ac, master); setInterval(fill, 100); } if (ac.state !== 'running') ac.resume().catch(() => {}); };
+  /* 브라우저는 사람이 한 번 누른 뒤에만 소리를 허락한다 */
+  for (const e of ['pointerup', 'keydown', 'click']) addEventListener(e, wake, true); document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : wake(); });
+  function fill() {
+    if (!ac || ac.state !== 'running') return; const now = ac.currentTime, id = M.want();
+    if (!cur || cur.id !== id) { const old = cur, quick = id === 'foe' || id === 'storm'; if (old) { old.bus.gain.cancelScheduledValues(now); old.bus.gain.setTargetAtTime(0, now, quick ? .12 : .35); setTimeout(() => { old.end(); old.bus.disconnect(); }, 3000); } cur = band.song(id); cur.bus.gain.setValueAtTime(old ? 0 : 1, now); cur.bus.gain.linearRampToValueAtTime(1, now + (quick ? .1 : .8)); cur.next = now + (old ? quick ? .1 : .5 : .1); M.id = id; }
+    if (cur.next < now - .2) cur.next = now + .05; while (cur.next < now + .45) { cur.at(cur.i++, max(now, cur.next)); cur.next += cur.e8; }
+  }
+  /* 동물 음악은 다 쫓아낸 뒤에도 4초 동안 이어져 뚝 끊기지 않는다 */
+  M.calm = () => { hold = 0; };
+  M.step = dt => { hold = foes.some(e => e.mode !== 'flee') ? 4 : max(0, hold - dt); };
+  return M;
+})();
+
 
 /* ---------- 새 하루 ---------- */
 function newDay() {
   day++; if (!stormOn()) sunday() ? setWx('clear') : rollWx(); rollVip(); rollFoes(); lastClock = ''; dirty = true;
   if (sunday()) say('일요일이에요! 판매처와 트럭이 쉬어요. 아래쪽 왼쪽 문은 놀이공원, 오른쪽 문은 온천이에요', 9);
-  else if (day % WEEK === 0) say(`새로운 한 주가 시작됐어요${parkOn() ? `. 이번 주는 판매 값이 ${PARKUP * 100}% 올라요` : ''}`, 5);
+  else if (day % WEEK === 0) say(`새로운 한 주가 시작됐어요${parkOn() ? `. 이번 주는 소년과 소녀의 판매 값이 ${PARKUP * 100}% 올라요` : ''}`, 5);
 }
 
 /* ---------- 농장을 지키는 개: 최고 2마리. 동물이 나타나면 달려가고, 개 눈에 띈 동물은 바로 도망간다 ---------- */
@@ -1212,7 +1364,7 @@ const funGround = (w, base, draw) => { const W = 48, q = 1024, t = canvasTex(q, 
 /* ----- 놀이공원 ----- */
 const park = outing({
   id: 'park', name: '놀이공원', x: 0, z: 900, hx: 12.4, hz: 8.6, gate: [-12.95, 26.5], who: [0, 1], staff: 1, mood: 'day', tint: '#e0457b',
-  hello: '놀이공원에 왔어요! 놀이기구 세 가지를 모두 타면 일주일 동안 판매 값이 올라요', guide: '분홍색 둥근 칸에 서서 놀이기구를 타 보세요', thanks: '모두 신나게 놀았어요.', prize: `모두 친해져서 일주일 동안 판매 값이 ${PARKUP * 100}% 올라요!`,
+  hello: '놀이공원에 왔어요! 놀이기구 세 가지를 모두 타면 일주일 동안 소년과 소녀의 판매 값이 올라요', guide: '분홍색 둥근 칸에 서서 놀이기구를 타 보세요', thanks: '모두 신나게 놀았어요.', prize: `모두 친해져서 일주일 동안 소년과 소녀의 판매 값이 ${PARKUP * 100}% 올라요!`,
   build(w) {
     const L = [], R = 2.45, cc = [-7.2, -.9], vv = [7.2, -2.2], ss = [0, 2.3], rainbow = ['#ef4b38', '#ffd23e', '#4fb3e6', '#74c04c', '#b48be0', '#ff9fb8'];
     funGround(w, '#9ed163', (g, u, k) => { g.lineCap = g.lineJoin = 'round'; for (const [col, wd] of [['#e2bd80', 3.2], ['#f6dfae', 2.6]]) { g.strokeStyle = col; g.lineWidth = wd * k; g.beginPath(); g.moveTo(u(0), u(-14)); g.lineTo(u(0), u(-4.5)); g.moveTo(u(-7.2), u(4.6)); g.lineTo(u(-2.9), u(-4.5)); g.lineTo(u(2.9), u(-4.5)); g.lineTo(u(7.2), u(3)); g.moveTo(u(-7.2), u(4.6)); g.lineTo(u(0), u(5.8)); g.lineTo(u(7.2), u(3)); g.stroke(); } g.fillStyle = '#ffe9f0'; for (const [x, z, r] of [[...cc, 3.6], [...vv, 3.7]]) { g.beginPath(); g.arc(u(x), u(z), r * k, 0, 7); g.fill(); } });
@@ -1668,8 +1820,8 @@ const TN = [], tnode = (x, z) => { let i = TN.findIndex(n => n.x === x && n.z ==
 }
 const DEPOT = tnode(12.95, 0);
 function drive(a, b) { const d = TN.map(() => 1e9), from = [], left = new Set(TN.keys()); d[a] = 0; while (left.size) { let c = -1; for (const i of left) if (c < 0 || d[i] < d[c]) c = i; left.delete(c); if (c === b) break; for (const n of TN[c].to) { const g = d[c] + hypot(TN[n].x - TN[c].x, TN[n].z - TN[c].z); if (g < d[n]) { d[n] = g; from[n] = c; } } } const out = [b]; while (out[0] !== a) out.unshift(from[out[0]]); return out; }
-const truckGeo = c => bake([P(box(1.12, .16, 2.3, .06), '#4d5668', [0, .36, 0]), P(box(1.16, .1, 1.5, .03), c, [0, .48, -.38]), ...[-1, 1].map(s => P(box(.07, .36, 1.5, .02), c, [s * .56, .66, -.38])), P(box(1.16, .36, .07, .02), c, [0, .66, -1.12]), P(box(1.16, .5, .07, .02), '#f7f9fc', [0, .74, .36]),
-  P(box(1.08, .82, .72, .14), '#f7f9fc', [0, .86, .78]), P(box(1.12, .16, .76, .05), c, [0, .56, .78]), P(box(.82, .36, .08, .06), '#27324a', [0, .96, 1.12]), P(box(.8, .1, .1, .03), '#8b93a3', [0, .44, 1.17]), ...[-1, 1].flatMap(s => [P(ball(.08, 10, 8), '#ffe066', [s * .4, .58, 1.15]), P(cyl(.07, .07, .08, 12), c, [s * .57, .95, .8], [0, 0, PI / 2]), ...[-.72, .74].flatMap(z => [P(cyl(.25, .25, .2, 18), '#3a4050', [s * .52, .25, z], [0, 0, PI / 2]), P(cyl(.12, .12, .22, 12), '#dfe5ea', [s * .52, .25, z], [0, 0, PI / 2])])]), P(cyl(.02, .02, .26, 6), '#aeb8c8', [0, 1.38, .7]), P(ball(.07, 10, 8), c, [0, 1.52, .7])], .2);
+const truckGeo = (c, w = '#f7f9fc') => bake([P(box(1.12, .16, 2.3, .06), '#4d5668', [0, .36, 0]), P(box(1.16, .1, 1.5, .03), c, [0, .48, -.38]), ...[-1, 1].map(s => P(box(.07, .36, 1.5, .02), c, [s * .56, .66, -.38])), P(box(1.16, .36, .07, .02), c, [0, .66, -1.12]), P(box(1.16, .5, .07, .02), w, [0, .74, .36]),
+  P(box(1.08, .82, .72, .14), w, [0, .86, .78]), P(box(1.12, .16, .76, .05), c, [0, .56, .78]), P(box(.82, .36, .08, .06), '#27324a', [0, .96, 1.12]), P(box(.8, .1, .1, .03), '#8b93a3', [0, .44, 1.17]), ...[-1, 1].flatMap(s => [P(ball(.08, 10, 8), '#ffe066', [s * .4, .58, 1.15]), P(cyl(.07, .07, .08, 12), c, [s * .57, .95, .8], [0, 0, PI / 2]), ...[-.72, .74].flatMap(z => [P(cyl(.25, .25, .2, 18), '#3a4050', [s * .52, .25, z], [0, 0, PI / 2]), P(cyl(.12, .12, .22, 12), '#dfe5ea', [s * .52, .25, z], [0, 0, PI / 2])])]), P(cyl(.02, .02, .26, 6), '#aeb8c8', [0, 1.38, .7]), P(ball(.07, 10, 8), c, [0, 1.52, .7])], .2);
 const TRK = { n: 0, list: ['#ff8a3c', '#4f8fc4', '#3f9a3a', '#b48be0'].map((c, id) => {
   const g = new THREE.Group(), t = tag(224, 88, 1.1); g.add(mesh(truckGeo(c))); for (const s of [-1, 1]) { const e = new THREE.Mesh(eyeGeo, EYE); e.position.set(s * .17, .97, 1.17); e.scale.setScalar(1.15); g.add(e); }
   t.s.position.y = 1.95; g.add(t.s); g.visible = false; scene.add(g); return { id, g, t, load: {}, n: 0, im: {}, ox: 0, oz: 0 };
@@ -1895,12 +2047,12 @@ function step(dt) {
   drawEdge(dt); stepUp(dt); drawTrucks(dt); sky(dt); drawVip(dt); drawDogs(dt); if (room) inn.step(dt); if (home) mansion.step(dt); if (fun) fun.w.step(dt); funBox();
   SHOPS.forEach(s => { s.padMat.color.lerp(C1.set(onPad === s ? '#ffd23e' : '#ffffff'), .15); s.padM.scale.setScalar(mix(s.padM.scale.x, onPad === s ? 1.07 : 1 + sin(time.value * 3) * .015, .2)); });
   moveGuests(dt);
-  flies2.forEach(({ g, a, b, i, x, z }) => { const t = time.value * .35 + i * 2.1; g.position.set(x + sin(t * 1.3) * 1.8, 1.1 + sin(t * 4) * .25, z + cos(t) * 1.1); g.rotation.y = -t; const f = sin(time.value * 17 + i) * .95; a.rotation.z = f; b.rotation.z = PI - f; });
+  music.step(dt); flies2.forEach(({ g, a, b, i, x, z }) => { const t = time.value * .35 + i * 2.1; g.position.set(x + sin(t * 1.3) * 1.8, 1.1 + sin(t * 4) * .25, z + cos(t) * 1.1); g.rotation.y = -t; const f = sin(time.value * 17 + i) * .95; a.rotation.z = f; b.rotation.z = PI - f; });
   ducks.forEach(q => { const t = time.value * .16 + q.p; q.d.position.set(q.x + cos(t) * q.a * .5, .02 + sin(time.value * 2 + q.p) * .02, q.z + sin(t) * q.b * .6); q.d.rotation.y = Math.atan2(-sin(t) * q.a, cos(t) * q.b); });
   mill.children[0].rotation.z -= dt * (stormOn() ? 6 : .5); cloud.material.map.offset.x -= dt * .004;
   for (let i = air.length - 1; i >= 0; i--) { const a = air[i]; a.t += dt / a.dur; const k = min(1, a.t); a.m.position.lerpVectors(a.from, a.to(), k); a.m.position.y += sin(k * PI) * a.h; a.m.rotation.x += dt * 9; a.m.rotation.y += dt * 6; if (k === 1) { scene.remove(a.m); air.splice(i, 1); a.done?.(); } }
   bit.forEach((b, i) => { if (b.l > 0) { b.l -= dt * b.d; b.vy -= b.g * dt; b.x += b.vx * dt; b.y = max(.05, b.y + b.vy * dt); b.z += b.vz * dt; } put(bits, i, b.x || 0, b.l > 0 ? b.y : -5, b.z || 0, b.l > 0 ? b.s * min(1, b.l * 2) : 0); }); bits.instanceMatrix.needsUpdate = true;
-  if (abs(shown - money) >= .1) { shown = shown < money ? min(money, shown + max(1, (money - shown) * dt * 9)) : money; $('money').querySelector('b').textContent = won(shown); }
+  if (abs(shown - money) >= .1) { shown = shown < money ? min(money, shown + max(1, (money - shown) * dt * 9)) : money; $('money').querySelector('b').textContent = cash(shown); if ($('money').offsetWidth !== moneyW) { moneyW = $('money').offsetWidth; fitTip(); } }
   hudTip(dt); hudPut(); hudMap(dt); hudClock(); mood(dt); view(dt);
 }
 function hudTip(dt) {
@@ -1913,7 +2065,7 @@ function hudTip(dt) {
   if (home) { const p = homeLocal(me.g.position), R = mansion.roomAt(p.x, p.z), n = HOMES[home.lv].fl.length; return tip(R ? `${n > 1 ? home.fl + 1 + '층 ' : ''}${ROOMS[R.t][0]}: ${ROOMS[R.t][1]}` : ''); }
   if (room) { const f = room.f, cap = shelfCap(room), full = f.out.slice(0, f.lv).some(n => n >= cap); return tip(`${room.name} 가공 공장: 제품 ${won(sum(f.out))}/${cap * f.lv}개 보관 중${full ? '. 가득 찬 제품은 꺼내야 더 만들어요' : ''}`); }
   if (/^(in|out)/.test(mark)) { const z = ZONES[+mark.match(/\d/)[0]], f = z.f; if (f.lv && f.out.slice(0, f.lv).every(n => n >= shelfCap(z))) return tip('보관대가 가득 찼어요. 제품을 꺼내면 다시 만들어요'); }
-  if (vip.st === 'wait') return tip(`VIP가 ${Math.ceil(vip.t)}초 뒤에 판매대의 물건을 모두 ${VIPK}배 값에 사요. 어서 채우세요!`);
+  if (vip.st === 'wait') return tip(`집 옆의 VIP가 ${Math.ceil(vip.t)}초 뒤에 판매대의 물건을 모두 ${VIPK}배 값에 사요. 어서 채우세요!`);
   const bad = foes.find(e => e.mode === 'eat'); if (bad) return tip(`${bad.F.name}: ${bad.z.name} 농장 침입! ${bad.F.brave ? dogs.n > 1 ? '개 두 마리가 달려가고 있어요' : '개 두 마리가 있어야 쫓을 수 있어요' : '가까이 가면 도망가요'}`);
   if (bag.length + 2 > cap) return tip('가방이 가득 찼어요. 판매처나 가공 시설로 가세요');
   if (sunday() && learned >= 3) return tip(day < buff.park && day < buff.spa ? '' : '일요일이에요. 아래쪽 왼쪽 문은 놀이공원, 오른쪽 문은 온천이에요');
@@ -1932,14 +2084,14 @@ const canPut = () => { const z = playing && !paused && hereZone(); return z ? FK
 function install(z, k) { if (!(inv[k] > 0) || z.guard[k] || FOES[k].kind !== z.kind) return; inv[k]--; z.guard[k] = 1; drawGuards(z); party(z.x, z.z, '#ffd23e'); say(`${z.name} 농장에 ${FOES[k].tool} 설치 완료`, 3); dirty = true; putSig = '-'; autosave(); }
 function hudPut() { const L = canPut(), s = L.map(([z, k]) => z.i + k).join(); if (s === putSig) return; putSig = s; $('put').replaceChildren(...L.map(([z, k], i) => { const b = el('button', 'plate', `${FOES[k].tool} 설치${i || phone || innerWidth < 760 ? '' : ' (E)'}`), im = el('img'); im.src = FACE['t' + k]; im.alt = ''; b.prepend(im); b.onclick = () => { install(z, k); c.focus({ preventScroll: true }); }; return b; })); }
 /* 작은 지도 */
-const MAPW = 66; let mapT = 0; const mapC = $('map'), mapG = mapC.getContext('2d');
+const MAPW = 66; let mapT = 0, moneyW = 0; const mapC = $('map'), mapG = mapC.getContext('2d');
 function hudMap(dt) {
-  if (!playing || (mapT -= dt) > 0) return; mapT = .12; mapC.style.visibility = room || fun ? 'hidden' : ''; if (home) return mansion.plan(mapG, 280); const g = mapG, W = 280, u = v => W / 2 + v * W / MAPW; g.clearRect(0, 0, W, W); g.fillStyle = '#a9d86c'; g.fillRect(0, 0, W, W); g.strokeStyle = '#ecca8d'; g.lineWidth = 9;
+  if (!playing || (mapT -= dt) > 0) return; mapT = .12; mapC.style.visibility = $('b-map').style.visibility = room || fun ? 'hidden' : ''; if (home) return mansion.plan(mapG, 280); const g = mapG, W = 280, u = v => W / 2 + v * W / MAPW; g.clearRect(0, 0, W, W); g.fillStyle = '#a9d86c'; g.fillRect(0, 0, W, W); g.strokeStyle = '#ecca8d'; g.lineWidth = 9;
   g.beginPath(); for (const v of [-9.45, 9.45]) { g.moveTo(0, u(v)); g.lineTo(W, u(v)); } for (const v of [-12.95, 12.95]) { g.moveTo(u(v), 0); g.lineTo(u(v), W); } g.stroke(); g.beginPath(); g.arc(u(0), u(0), RING * W / MAPW, 0, 7); g.stroke();
   for (const z of ZONES) { const ripe = z.o ? z.cells.filter(c => c.t === 1).length : 0; g.globalAlpha = z.o ? 1 : .45; g.fillStyle = z.o ? '#fff6dc' : '#cbb994'; g.beginPath(); g.roundRect(u(z.cx) - 29, u(z.cz) - 29, 58, 58, 11); g.fill(); g.drawImage(ICON[z.i * 4], u(z.cx) - 23, u(z.cz) - 27, 46, 46); g.globalAlpha = 1; if (z.o) { g.fillStyle = '#d9c79a'; g.fillRect(u(z.cx) - 22, u(z.cz) + 18, 44, 6); g.fillStyle = '#3f9a3a'; g.fillRect(u(z.cx) - 22, u(z.cz) + 18, 44 * ripe / 15, 6); } }
   g.fillStyle = '#ef5a42'; g.beginPath(); g.moveTo(u(0), u(-4)); g.lineTo(u(3), u(-1)); g.lineTo(u(-3), u(-1)); g.fill(); g.fillStyle = '#fff6dc'; g.fillRect(u(-2.2), u(-1), 21, 12); for (const s of SHOPS) { g.fillStyle = s.side < 0 ? '#3f9a3a' : '#4f8fc4'; g.fillRect(u(s.x) - 9, u(s.z) - 12, 18, 24); }
   for (let i = 0; i < TRK.n; i++) { const T = TRK.list[i]; g.fillStyle = '#ff8a3c'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.roundRect(u(T.x) - 6, u(T.z) - 6, 12, 12, 3); g.fill(); g.stroke(); }
-  for (const c of vip.cars) if (vip.st && c.on) { g.fillStyle = '#ffc531'; g.strokeStyle = '#2f2a35'; g.lineWidth = 4; g.beginPath(); g.roundRect(clamp(u(c.s.side * OUTX), 10, W - 10) - 9, clamp(u(c.z), 10, W - 10) - 9, 18, 18, 4); g.fill(); g.stroke(); }
+  if (vip.st) { g.fillStyle = '#ffc531'; g.strokeStyle = '#2f2a35'; g.lineWidth = 4; g.beginPath(); g.roundRect(clamp(u(vip.x), 12, W - 12) - 11, clamp(u(vip.z), 12, W - 12) - 11, 22, 22, 5); g.fill(); g.stroke(); }
   for (let i = 0; i < dogs.n; i++) { const o = dogs.list[i]; g.fillStyle = '#c98440'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(u(o.x), u(o.z), 6, 0, 7); g.fill(); g.stroke(); }
   if (sunday()) { g.font = '30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🎡', u(-12.95), W - 20); g.fillText('♨️', u(12.95), W - 20); }
   if (stormOn()) { const [x, z] = torPos(); g.strokeStyle = '#59626f'; g.lineWidth = 5; g.beginPath(); for (let a = 0; a < 16; a += .4) g.lineTo(clamp(u(x), 14, W - 14) + cos(a + time.value * 5) * a, clamp(u(z), 14, W - 14) + sin(a + time.value * 5) * a); g.stroke(); }
@@ -2014,7 +2166,7 @@ function view(dt, snap) {
 let quality = 0, slowT = 0, slowN = 0, skip = 0;
 function setQuality(q) { quality = q; for (const [im, n] of tufts) im.count = floor(n * [1, .7, .4, .2][q]); const s = [phone ? 1536 : 3072, 1536, 1024, 1024][q]; if (sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); sun.shadow.map?.dispose(); sun.shadow.map = null; } renderer.shadowMap.autoUpdate = q < 2; renderer.shadowMap.needsUpdate = true; size(); }
 function watchSpeed(raw) { if (quality > 1 && ++skip % 3 === 0) renderer.shadowMap.needsUpdate = true; if (document.hidden || raw > .4) { slowT = slowN = 0; return; } slowT += raw; slowN++; if (slowT > 2.5) { if (slowN / slowT < 34 && quality < 3) setQuality(quality + 1); slowT = slowN = 0; } }
-function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(min(devicePixelRatio, phone ? 1.5 : 2, [2, 1, .8, .62][quality])); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const half = Math.tan(camera.fov * PI / 360); baseDist = clamp(19 / (2 * half * camera.aspect), 23, 34); }
+function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(min(devicePixelRatio, phone ? 1.5 : 2, [2, 1, .8, .62][quality])); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const half = Math.tan(camera.fov * PI / 360); baseDist = clamp(19 / (2 * half * camera.aspect), 23, 34); shown = -1; fitTip(); }
 addEventListener('resize', size);
 
 /* ---------- 조작: 키보드는 앞뒤좌우, 마우스와 손가락은 누른 곳으로 이동 ---------- */
@@ -2038,7 +2190,9 @@ function aim(e, tap) { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.V
 c.addEventListener('pointerdown', e => { if (pid !== null || !playing || paused || openId || e.button) return; if (fun?.ride) return funAct(); pid = e.pointerId; downX = e.clientX; downY = e.clientY; try { c.setPointerCapture(pid); } catch {} c.focus({ preventScroll: true }); aim(e, true); });
 c.addEventListener('pointermove', e => { if (e.pointerId !== pid || paused || hypot(e.clientX - downX, e.clientY - downY) < 14 || e.timeStamp - dragT < 110) return; dragT = e.timeStamp; aim(e); });
 for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(n, e => { if (e.pointerId === pid) pid = null; });
-mapC.addEventListener('pointerdown', e => { if (!playing || paused || openId || room || fun) return; const r = mapC.getBoundingClientRect(); if (home) { const [x, z] = mansion.unplan((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); moveTo(HO.x + x, HO.z + z); } else moveTo(((e.clientX - r.left) / r.width - .5) * MAPW, ((e.clientY - r.top) / r.height - .5) * MAPW); c.focus({ preventScroll: true }); e.preventDefault(); });
+/* 지도: 누르면 작은 단추로 접히고, 단추를 누르면 다시 펼쳐진다 */
+{ const keep = 'ranch-game.map', fold = (on, save) => { document.body.classList.toggle('nomap', on); mapT = 0; if (save) { try { localStorage.setItem(keep, on ? '0' : '1'); } catch {} c.focus({ preventScroll: true }); } }; let was; try { was = localStorage.getItem(keep); } catch {} fold(was === '0');
+  mapC.onclick = () => fold(true, true); $('b-map').onclick = () => fold(false, true); mapC.onkeydown = e => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); fold(true, true); } }; }
 /* Shift+휠: 카메라 거리. Shift를 누르면 휠 값이 가로(deltaX)로 들어오는 브라우저가 많다 */
 c.addEventListener('wheel', e => { if (!e.shiftKey) return; e.preventDefault(); const d = (e.deltaY || e.deltaX) * (e.deltaMode ? 33 : 1); zoomTo = clamp(zoomTo * Math.exp(clamp(d, -150, 150) * .001), .5, 1.7); }, { passive: false });
 
@@ -2108,11 +2262,11 @@ function reset(d, opt = {}) {
   day = d?.day ?? opt.day ?? 0; buff.park = d?.buff.park ?? 0; buff.spa = d?.buff.spa ?? 0; doorArm = false; upfx.z = null; upfx.g.visible = false;
   demo = !!opt.demo; bag = []; late = 0; stock.fill(0); key.clear(); vel.set(0, 0, 0); hold = 0; holdZ = null; edge.flash = 0; armed = true; noteT = 0; autoT = 0; dirty = false; trail = null; putSig = '-'; onPad = null; padZone = null;
   for (const a of air) scene.remove(a.m); air.length = 0; for (const e of [...foes]) dropFoe(e);
-  money = d?.money ?? opt.money ?? 150; shown = money; $('money').querySelector('b').textContent = won(money); cd = d?.cd ?? 0; clock = d?.clock ?? opt.clock ?? 0; play = d?.play ?? 0; learned = d?.learned ?? (demo ? 3 : 0);
+  money = d?.money ?? opt.money ?? 150; shown = money; $('money').querySelector('b').textContent = cash(money); cd = d?.cd ?? 0; clock = d?.clock ?? opt.clock ?? 0; play = d?.play ?? 0; learned = d?.learned ?? (demo ? 3 : 0);
   house.lv = d?.house ?? opt.house ?? 1; house.show = 1; refreshHouse(); for (const k of FK) inv[k] = d?.inv?.[k] ?? opt.inv ?? 0;
   ZONES.forEach((z, i) => { const s = d?.zones[i], r = z.r; z.o = s ? s.o : opt.open ? 1 : 0; z.box = s ? s.box : 0; z.acc = s?.acc || 0; z.show = z.b.show = 1; z.f.lv = s ? s.factory : opt.farms?.[i] || 0; z.f.inq = s ? s.inq : 0; z.f.out = s ? [...s.out] : z.f.lv ? [5, 4, 6].map((n, k) => k < z.f.lv ? n : 0) : [0, 0, 0]; z.f.prog.fill(0); z.guard = {}; (s?.guard || opt.guards?.[i] || []).forEach(k => { z.guard[k] = 1; });
     Object.assign(r, { lv: s ? s.robot : opt.robots?.[i] || 0, x: z.home.x + 1.2, z: z.home.z + .3, to: null, cool: 0, v: 0, pop: 0, up: 0 }); z.armT = 0; if (z.beasts) { z.wl = 1; z.dry = 0; z.beasts.forEach(b => { b.dr = 0; b.g.visible = true; }); } z.cells.forEach((c, j) => { c.t = s ? s.t[j] : opt.open ? [1, .97, .85, .7, .5, .3, .12][(j * 3 + i) % 7] : -1; c.n = s ? s.n[j] : 2; c.pop = 1; c.wait = 0; }); refreshZone(z); });
-  resetTrucks(d?.trucks ?? opt.trucks ?? 0); resetDogs(d?.dogs ?? opt.dogs ?? 0); SHOPS.forEach((s, i) => { s.hired = d ? d.clerks[i] : opt.clerks ? 1 : 0; }); vip.st = ''; vip.at = d?.vip ?? -1; if (d?.foes) plan = d.foes; else { rollFoes(); plan = plan.filter(q => q[1] > clock); } Object.assign(wx, { k: 'clear', t: 0, done: false, fail: false }, d?.weather); wx.hit.clear(); if (stormOn()) wx.t = min(wx.t, LIMIT.storm);   // 폭풍 도중에 저장했으면 회오리를 처음부터 다시 돌린다
+  resetTrucks(d?.trucks ?? opt.trucks ?? 0); resetDogs(d?.dogs ?? opt.dogs ?? 0); SHOPS.forEach((s, i) => { s.hired = d ? d.clerks[i] : opt.clerks ? 1 : 0; }); vip.st = ''; vip.at = d?.vip ?? -1; if (d?.foes) plan = d.foes; else { rollFoes(); plan = plan.filter(q => q[1] > clock); } vipPark(false); music.calm(); Object.assign(wx, { k: 'clear', t: 0, done: false, fail: false }, d?.weather); wx.hit.clear(); if (stormOn()) wx.t = min(wx.t, LIMIT.storm);   // 폭풍 도중에 저장했으면 회오리를 처음부터 다시 돌린다
   if (d) { bag = [...d.bag]; d.stock.forEach((n, i) => { stock[i] = n; }); }
   PADS.forEach(q => { q.key = ''; }); SHOPS.forEach(s => { s.dirty = true; s.comeT = .5; s.guests.forEach(u => { u.state = 'away'; }); s.line = s.guests.slice(0, min(6, lineMax())); s.line.forEach((u, i) => { const [x, z] = s.slot(i); u.state = 'queue'; u.g.position.set(x, 0, z); order(u); }); });
   me.g.position.set(d?.x ?? -4.6, 0, d?.z ?? 5); pushOut(me.g.position); me.g.rotation.y = .4; setHero(d?.ch ?? opt.ch ?? ch); lastClock = ''; $('cd').dataset.v = ''; hudBag();
@@ -2125,7 +2279,7 @@ const backdrop = () => { reset(null, { ...DEMO, house: 6 }); me.g.position.set(3
 /* ---------- 창 ---------- */
 let openId = null;
 function open(id) { if (openId) $(openId).hidden = true; openId = id; $(id).hidden = false; $('shade').hidden = false; paused = playing; key.clear(); pid = null; if (id === 'heroes') heroCards(true); if (id === 'store') storeCards(); if (id === 'menu') { leaving = 0; $('cheat-in').value = ''; $('m-title').textContent = '첫 화면으로'; autosave(); menuNote(); } $(id).querySelector('button:not([disabled])')?.focus({ preventScroll: true }); }
-function close() { if (openId) $(openId).hidden = true; openId = null; $('shade').hidden = true; if (playing) { paused = false; c.focus({ preventScroll: true }); } }
+function close() { music.pick = ''; $('m-tune').value = ''; if (openId) $(openId).hidden = true; openId = null; $('shade').hidden = true; if (playing) { paused = false; c.focus({ preventScroll: true }); } }
 const el = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 let cardsFor = '', leaving = 0;
 function heroCards(force) {
@@ -2137,10 +2291,10 @@ function heroCards(force) {
 function storeCards() {
   $('st-note').textContent = `가진 돈 ${won(money)}원. ${house.lv < 5 ? `지금 집은 레벨 ${house.lv}이에요. 레벨 5부터 동물이 나타나요` : `도구는 산 뒤에 막고 싶은 농장으로 가서 설치 단추를 누르세요. 동물이 들어올 때 ${TOOLP}% 확률로 쫓아내요`}`;
   const dogCard = (() => { const n = dogs.n, d = el('div', 'good'), pic = el('div', 'pic'), a = el('img'), box = el('div'), cost = DOGCOST[n]; a.src = FACE['pet' + min(n, 1)]; a.alt = ''; pic.append(a); box.append(el('strong', '', '농장 지킴이 개'), el('span', '', '동물이 나타나면 달려가요. 개 눈에 띄면 바로 도망가요'), el('small', '', '멧돼지와 곰은 두 마리가 함께 가야 도망가요'), el('small', 'own', `함께 사는 개 ${n}/${DOGCOST.length}마리${n ? ': ' + DOGS.slice(0, n).map(q => q[0]).join(', ') : ''}`));
-    const q = el('button', 'plate' + (cost && money >= cost ? ' main' : ''), cost ? `${won(cost)}원` : '모두 있음'); q.id = 'buy-pet'; q.disabled = !cost || money < cost; q.onclick = () => { if (!cost || money < cost || dogs.n !== n) return; money = Math.round((money - cost) * 10) / 10; shown = money; $('money').querySelector('b').textContent = won(money); dogs.n++; dirty = true; storeCards(); $('buy-pet').focus(); say(`${josa(DOGS[n][0], '이', '가')} 가족이 됐어요!`, 4); autosave(); }; d.append(pic, box, q); return d; })();
+    const q = el('button', 'plate' + (cost && money >= cost ? ' main' : ''), cost ? `${won(cost)}원` : '모두 있음'); q.id = 'buy-pet'; q.disabled = !cost || money < cost; q.onclick = () => { if (!cost || money < cost || dogs.n !== n) return; money = Math.round((money - cost) * 10) / 10; shown = money; $('money').querySelector('b').textContent = cash(money); dogs.n++; dirty = true; storeCards(); $('buy-pet').focus(); say(`${josa(DOGS[n][0], '이', '가')} 가족이 됐어요!`, 4); autosave(); }; d.append(pic, box, q); return d; })();
   $('st-list').replaceChildren(dogCard, ...FK.map(k => { const F = FOES[k], d = el('div', 'good'), pic = el('div', 'pic'), a = el('img'), b = el('img', 'foe'), box = el('div'), n = ZONES.filter(z => z.guard[k]).length; a.src = FACE['t' + k]; b.src = FACE[k]; a.alt = b.alt = ''; pic.append(a, b);
     box.append(el('strong', '', F.tool), el('span', '', `${F.name} 막기. ${F.note}`), el('small', '', `${F.kind === 'p' ? '식물' : '동물'} 농장용, 집 레벨 ${F.lv}부터 나타남${F.brave ? ', 주인을 봐도 도망가지 않음' : ''}`), el('small', 'own', `가진 것 ${inv[k]}개, 설치한 농장 ${n}/4곳`));
-    const q = el('button', 'plate' + (money >= F.price ? ' main' : ''), `${won(F.price)}원`); q.id = 'buy-' + k; q.disabled = money < F.price || inv[k] + n >= 4; if (inv[k] + n >= 4) q.textContent = '모두 있음'; q.onclick = () => { if (money < F.price) return; money = Math.round((money - F.price) * 10) / 10; shown = money; $('money').querySelector('b').textContent = won(money); inv[k]++; dirty = true; putSig = '-'; storeCards(); $('buy-' + k).focus(); autosave(); }; d.append(pic, box, q); return d; }));
+    const q = el('button', 'plate' + (money >= F.price ? ' main' : ''), `${won(F.price)}원`); q.id = 'buy-' + k; q.disabled = money < F.price || inv[k] + n >= 4; if (inv[k] + n >= 4) q.textContent = '모두 있음'; q.onclick = () => { if (money < F.price) return; money = Math.round((money - F.price) * 10) / 10; shown = money; $('money').querySelector('b').textContent = cash(money); inv[k]++; dirty = true; putSig = '-'; storeCards(); $('buy-' + k).focus(); autosave(); }; d.append(pic, box, q); return d; }));
 }
 /* ---------- 게임 설명 ---------- */
 const guide = (() => {
@@ -2182,12 +2336,12 @@ const guide = (() => {
       p('작은 밭 하나로 시작해서 농장 8곳을 열고, 낡은 오두막을 하늘 궁전으로 키우는 게임이에요.'),
       h('ol', 'gs', [['심기', '밭이나 우리를 걸으면 저절로 심거나 먹이를 줘요'], ['거두기', '다 자란 것 가까이 가면 가방에 담겨요'], ['가공하기', '공장에 넣으면 더 비싼 제품이 돼요'], ['팔기', '판매 칸에 서 있으면 손님이 한 명씩 사 가요'], ['키우기', '번 돈으로 농장과 집을 키우고 로봇과 알바생을 두세요']].map(([a, b]) => h('li', '', h('b', '', a), h('span', '', b)))),
       ...folds([
-        fold(title('조작 방법', '움직이기, 물건 사기, 카메라'), () => list('가고 싶은 곳을 누르거나 방향키, WASD로 움직여요', `바닥의 값이 적힌 칸 위에 ${HOLD}초 서 있으면 사져요`, '집이나 공장 건물을 누르면 문 앞으로 걸어가 안으로 들어가요', '문이나 계단 쪽으로 걸어가면 바로 드나들어요', '오른쪽 위 작은 지도를 눌러도 그곳으로 가요', 'Shift를 누른 채 휠을 굴리면 카메라 거리가 바뀌어요. 메뉴에서도 고를 수 있어요', '날씨에 대처하는 단추는 스페이스로도 누를 수 있어요')),
+        fold(title('조작 방법', '움직이기, 물건 사기, 카메라'), () => list('가고 싶은 곳을 누르거나 방향키, WASD로 움직여요', `바닥의 값이 적힌 칸 위에 ${HOLD}초 서 있으면 사져요`, '집이나 공장 건물을 누르면 문 앞으로 걸어가 안으로 들어가요', '문이나 계단 쪽으로 걸어가면 바로 드나들어요', '오른쪽 위 지도를 누르면 작은 단추로 접히고, 다시 누르면 펼쳐져요', 'Shift를 누른 채 휠을 굴리면 카메라 거리가 바뀌어요. 메뉴에서도 고를 수 있어요', '날씨에 대처하는 단추는 스페이스로도 누를 수 있어요')),
         fold(title('하루와 요일', `하루는 ${sum(DAY.map(d => d[2]))}초, 한 주는 7일`), () => [table('하루는 세 때로 나뉘어요', ['때', '길이', '한쪽에 줄 서는 손님', '한 명이 사는 시간'], DAY.map(d => [d[1], `${d[2]}초`, LINE[d[0]] ? `최고 ${LINE[d[0]]}명` : '없음', LINE[d[0]] ? `${BUYT[d[0]]}초` : '-'])), p('월요일부터 토요일까지는 일하는 날이고 일요일은 쉬는 날이에요. 날씨와 특별 손님, 농장을 노리는 동물은 하루가 새로 시작될 때 정해져요.')]),
         fold(title('판매처와 손님', '왼쪽은 식물, 오른쪽은 축산물'), () => [list('왼쪽 끝 식물 판매처에서는 토마토, 옥수수, 호박, 딸기와 그 제품을 팔아요', '오른쪽 끝 축산물 판매처에서는 달걀, 우유, 양털, 타조알과 그 제품을 팔아요', '물건을 놓은 뒤 판매 칸에 서 있거나 알바생이 있어야 팔려요', '손님 머리 위 그림이 사고 싶은 물건이고, 숫자가 개수예요. 많이 쌓인 물건을 더 자주 찾아요'), table('손님 한 명이 사는 개수', ['집 레벨', '개수'], [['1~4', 1], ['5~10', 5], ['11~12', 11]].map(([t, l]) => [`레벨 ${t}`, `1~${buyMax(l)}개`]))]),
         fold(title('알바생', `판매처마다 한 명, 모두 ${SHOPS.length}명`), () => list('판매처 앞의 "알바생 고용" 칸에 서면 고용할 수 있어요. 고용할 때 내는 돈은 없어요', '알바생이 있으면 내가 다른 일을 해도 물건이 팔려요', `알바생이 판 돈의 ${CUT * 100}%를 가져가요. 내가 판매 칸에 직접 서서 팔면 떼지 않아요`, '일요일에는 놀이공원에 함께 가요')),
-        fold(title('특별 손님 VIP', `판매대의 물건을 모두 ${VIPK}배 값에 사요`), () => [table('하루에 올 확률', ['집 레벨', '확률'], [['1~5', 5], ['6~12', 6]].map(([t, l]) => [`레벨 ${t}`, `${vipOdds(l)}%`])), list('금색 트럭을 타고 농장이 있는 판매처마다 한 대씩 와요', `도착하면 ${VIPWAIT}초를 기다려요. 그동안 판매대를 가득 채우세요`, `${VIPWAIT}초가 지나면 두 판매대의 모든 물건을 한꺼번에 사 가요. 알바생 몫도 떼지 않아요`, 'VIP가 기다리는 동안 다른 손님은 잠깐 멈춰요')]),
-        fold(title('저장하기', ONLINE ? `브라우저 저장 칸 ${SLOTS}개` : '저장 파일로 보관'), () => ONLINE ? list(`이 기기의 브라우저에 저장 칸 ${SLOTS}개가 있어요`, '약 30초마다, 물건을 살 때, 화면을 떠날 때 저절로 저장돼요', '메뉴의 "파일로 내보내기"로 따로 보관하거나 다른 기기로 옮길 수 있어요') : list('저장 단추를 누르고 저장할 파일을 정해요', '파일을 정하면 약 30초마다, 물건을 살 때 같은 파일에 저절로 저장돼요', '첫 화면의 "저장 파일 불러오기"로 이어서 해요'))
+        fold(title('특별 손님 VIP', `판매대의 물건을 모두 ${VIPK}배 값에 사요`), () => [table('하루에 올 확률', ['집 레벨', '확률'], [['1~5', 5], ['6~12', 6]].map(([t, l]) => [`레벨 ${t}`, `${vipOdds(l)}%`])), list('턱시도를 입은 VIP가 황금 트럭을 타고 농장 안으로 들어와 집 옆에 서요', `도착하면 ${VIPWAIT}초를 기다려요. 그동안 판매대를 가득 채우세요`, `${VIPWAIT}초가 지나면 두 판매대의 모든 물건을 한꺼번에 사 가요. 알바생 몫도 떼지 않아요`, 'VIP가 기다리는 동안 다른 손님은 잠깐 멈춰요')]),
+        fold(title('저장하기', ONLINE ? `브라우저 저장 칸 ${SLOTS}개` : '저장 파일로 보관'), () => ONLINE ? list(`이 기기의 브라우저에 저장 칸 ${SLOTS}개가 있어요`, '약 30초마다, 물건을 살 때, 화면을 떠날 때 저절로 저장돼요', '메뉴의 "파일로 내보내기"로 따로 보관하거나 다른 기기로 옮길 수 있어요') : list('메뉴에서 저장 단추를 누르고 저장할 파일을 정해요', '파일을 정하면 약 30초마다, 물건을 살 때 같은 파일에 저절로 저장돼요', '첫 화면의 "저장 파일 불러오기"로 이어서 해요'))
       ])]],
     hero: ['인물', () => [
       p(`${CH.length}명 가운데 한 명을 골라 시작하고, 게임 중에는 왼쪽 위 얼굴을 눌러 1분마다 바꿀 수 있어요. 저마다 잘하는 일이 하나씩 있어요.`),
@@ -2224,8 +2378,8 @@ const guide = (() => {
       p('월요일부터 토요일까지 일하고 일요일은 쉬어요. 일요일에만 아래쪽 문 두 곳이 열려요.'),
       list('판매처와 트럭이 쉬고 손님도 오지 않아요', '공장은 계속 만들지만 물건을 밖에 내놓지 않고 공장 안에만 쌓아요. 가득 차면 멈춰요', '날씨는 늘 맑고, 농장을 노리는 동물도 오지 않아요', '놀이공원과 온천에 있는 동안에는 목장의 시간이 멈춰요'),
       ...folds([
-        fold([h('span', 'ge', '🎡'), title('놀이공원', '아래쪽 왼쪽 문', `일주일 동안 판매 값 +${PARKUP * 100}%`)], () => [p('소년, 소녀와 고용한 알바생이 함께 가요. 세 가지를 모두 타면 효과를 받아요.'), table('놀이기구', ['이름', '노는 방법', '별 3개'], [['회전목마', '내 말이 별 앞을 지날 때 눌러요', '별 4개 이상 잡기'], ['바이킹', '배가 맨 아래를 지날 때 밀어요', '끝까지 높이 올리기'], ['미끄럼틀', '빠르게 눌러 계단을 올라가요', '3.5초 안에 오르기']]), p('할머니를 고르면 할머니의 +10%가 여기에 더해져서 모두 +20%가 돼요.')]),
-        fold([h('span', 'ge', '♨️'), title('온천', '아래쪽 오른쪽 문', '할아버지, 할머니, 청년의 능력이 커져요')], () => [p('할아버지, 할머니, 청년이 함께 가요. 물이 식지 않게 따뜻한 물을 부으며 푹 쉬면 일주일 동안 효과를 받아요.'), table('온천 효과 (원래 능력에 더해져요)', ['능력', '효과'], [['이동 속도', SPAUP.speed], ['근력(가방)', SPAUP.cap], ['동물 교감', SPAUP.animal], ['농사 노하우', SPAUP.plant]].map(([a, b]) => [a, `+${Math.round(b * 100)}%`]))])
+        fold([h('span', 'ge', '🎡'), title('놀이공원', '아래쪽 왼쪽 문', `일주일 동안 소년과 소녀의 판매 값 +${PARKUP * 100}%`)], () => [p('소년, 소녀와 고용한 알바생이 함께 가요. 세 가지를 모두 타면 효과를 받아요.'), table('놀이기구', ['이름', '노는 방법', '별 3개'], [['회전목마', '내 말이 별 앞을 지날 때 눌러요', '별 4개 이상 잡기'], ['바이킹', '배가 맨 아래를 지날 때 밀어요', '끝까지 높이 올리기'], ['미끄럼틀', '빠르게 눌러 계단을 올라가요', '3.5초 안에 오르기']]), p('소년이나 소녀로 있을 때 물건을 팔면 효과를 받아요. 할아버지, 할머니, 청년은 온천에서 힘을 얻어요.')]),
+        fold([h('span', 'ge', '♨️'), title('온천', '아래쪽 오른쪽 문', '할아버지, 할머니, 청년의 능력이 커져요')], () => [p('할아버지, 할머니, 청년이 함께 가고, 이 세 사람만 효과를 받아요. 물이 식지 않게 따뜻한 물을 부으며 푹 쉬면 일주일 동안 효과를 받아요.'), table('온천 효과 (원래 능력에 더해져요)', ['능력', '효과'], [['이동 속도', SPAUP.speed], ['근력(가방)', SPAUP.cap], ['동물 교감', SPAUP.animal], ['농사 노하우', SPAUP.plant]].map(([a, b]) => [a, `+${Math.round(b * 100)}%`]))])
       ])]],
     weather: ['날씨', () => [
       p('집 레벨 5부터 하루에 한 번 날씨가 정해져요. 눈, 무더위, 폭풍은 정해진 시간 안에 단추를 눌러야 농장을 지킬 수 있어요.'),
@@ -2255,15 +2409,22 @@ if (ONLINE) {
   navigator.serviceWorker?.register('sw.js').then(() => navigator.serviceWorker.ready).then(w => new Promise(ok => setTimeout(ok, 6000, w))).then(w => w.active.postMessage({ keep: performance.getEntriesByType('resource').map(r => r.name).filter(n => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(n)) })).catch(() => {});
 }
 $('t-demo').onclick = () => { slot = -1; begin(null, { ...DEMO, demo: 1, money: 3000000, house: 8, inv: 1, guards: [['sparrow'], ['snake'], ['deer'], ['dog']] }); };
-$('who').onclick = () => fun ? say(`${fun.w.name}에서는 다 함께 있어요. 나간 뒤에 바꿀 수 있어요`, 3) : open('heroes'); $('b-save').onclick = () => { saveFile(); c.focus({ preventScroll: true }); }; $('b-store').onclick = () => open('store'); $('b-menu').onclick = () => open('menu');
-/* 치트키: 돈많이 → 100만 원, 날씨 이름 → 바로 그 날씨 */
+$('who').onclick = () => fun ? say(`${fun.w.name}에서는 다 함께 있어요. 나간 뒤에 바꿀 수 있어요`, 3) : open('heroes'); $('b-save').onclick = () => { close(); saveFile(); }; $('b-store').onclick = () => open('store'); $('b-menu').onclick = () => open('menu');
+/* 치트키: 돈많이, 요일_월, 시간_낮, vip, 동물_곰, 날씨_비 */
+const goDay = i => () => { if (fun) return '먼저 목장으로 돌아가 주세요'; const d = (i - day % WEEK + WEEK) % WEEK; if (!d) return `지금이 ${WDAY[i]}요일이에요`; day += d - 1; clock = 0; newDay(); return `치트키 성공! ${WDAY[i]}요일이 됐어요`; };
+const goTime = (t, n) => () => { if (fun) return '먼저 목장으로 돌아가 주세요'; clock = t; lastClock = ''; return `치트키 성공! ${n}이 됐어요`; };
+const callFoe = k => () => { const F = FOES[k]; if (sunday()) return '일요일에는 동물이 오지 않아요. 요일을 먼저 바꿔 주세요'; if (stormOn()) return '폭풍이 지나간 뒤에 다시 해 주세요'; if (!ZONES.some(z => z.o && z.kind === F.kind)) return `${josa(F.name, '은', '는')} ${F.kind === 'p' ? '식물' : '동물'} 농장이 있어야 와요`; plan.unshift([k, 0]); return `치트키 성공! ${josa(F.name, '이', '가')} 나타나요`; };
 const dayCheat = () => { if (fun) return '먼저 목장으로 돌아가 주세요'; day += (6 - day % WEEK || WEEK) - 1; clock = 0; newDay(); return '치트키 성공! 일요일이 됐어요'; };
-const wxCheat = k => () => { setWx(k); return `치트키 성공! 날씨가 ${WX[k][1]}(으)로 바뀌었어요`; };
-const CHEATS = { '일요일': dayCheat, '특별손님': () => { if (sunday()) return '일요일에는 손님이 오지 않아요'; if (vip.st) return 'VIP가 이미 와 있어요'; callVip(); return '치트키 성공! VIP가 오고 있어요'; }, '동물': () => { const ks = FK.filter(k => ZONES.some(z => z.o && z.kind === FOES[k].kind)); if (!ks.length || sunday()) return '지금은 동물이 나타날 수 없어요'; plan.unshift([ks[floor(Math.random() * ks.length)], 0]); return '치트키 성공! 동물이 나타나요'; }, '맑음': wxCheat('clear'), '비': wxCheat('rain'), '눈': wxCheat('snow'), '무더위': wxCheat('heat'), '폭풍': wxCheat('storm'), '돈많이': () => { money = min(1e12, money + 1e6); return '치트키 성공! 100만 원을 받았어요'; } };
-$('cheat').onsubmit = e => { e.preventDefault(); const i = $('cheat-in'), f = CHEATS[i.value.normalize('NFC').trim()]; if (!f) return menuNote(i.value.trim() ? '없는 치트키예요. 띄어쓰기 없이 정확히 입력해 주세요' : '치트키를 먼저 입력해 주세요'); const m = f(); i.value = ''; menuNote(m); if (m.includes('100만')) say(m, 3); dirty = true; autosave(); };
+const wxCheat = k => () => { setWx(k); return `치트키 성공! 날씨가 ${josa(WX[k][1], '으로', '로')} 바뀌었어요`; };
+const CHEATS = { '일요일': dayCheat, '특별손님': () => { if (sunday()) return '일요일에는 손님이 오지 않아요'; if (vip.st) return 'VIP가 이미 와 있어요'; callVip(); return '치트키 성공! VIP가 오고 있어요'; }, '동물': () => { const ks = FK.filter(k => ZONES.some(z => z.o && z.kind === FOES[k].kind)); if (!ks.length || sunday()) return '지금은 동물이 나타날 수 없어요'; plan.unshift([ks[floor(Math.random() * ks.length)], 0]); return '치트키 성공! 동물이 나타나요'; }, '맑음': wxCheat('clear'), '비': wxCheat('rain'), '눈': wxCheat('snow'), '무더위': wxCheat('heat'), '폭풍': wxCheat('storm'), ...Object.fromEntries([...WDAY].map((d, i) => ['요일_' + d, goDay(i)])), '시간_낮': goTime(0, '낮'), '시간_노을': goTime(DAY[0][2], '노을'), '시간_밤': goTime(DAY[0][2] + DAY[1][2], '밤'), ...Object.fromEntries(FK.map(k => ['동물_' + FOES[k].name, callFoe(k)])), ...Object.fromEntries(Object.keys(WX).map(k => ['날씨_' + WX[k][1], wxCheat(k)])), '돈많이': () => { money = min(1e12, money + 1e6); return '치트키 성공! 100만 원을 받았어요'; } };
+$('cheat').onsubmit = e => { e.preventDefault(); const i = $('cheat-in'), w = i.value.normalize('NFC').trim(), f = CHEATS[w.toLowerCase() === 'vip' ? '특별손님' : w]; if (!f) return menuNote(i.value.trim() ? '없는 치트키예요. 띄어쓰기 없이 정확히 입력해 주세요' : '치트키를 먼저 입력해 주세요'); const m = f(); i.value = ''; menuNote(m); if (m.includes('100만')) say(m, 3); dirty = true; autosave(); };
 $('m-go').onclick = close; $('m-save').onclick = () => saveFile(true); $('m-load').onclick = loadFile; $('m-title').onclick = () => { autosave(); if (dirty && !demo && !leaving) { leaving = 1; $('m-title').textContent = '저장하지 않고 나가기'; return menuNote('저장하지 않은 진행이 있어요. 나가면 사라져요'); } toTitle(); };
 for (const b of document.querySelectorAll('.x')) b.onclick = close; $('shade').onclick = close;
 const zooms = { near: .72, mid: 1, far: 1.55 }; for (const k in zooms) $('z-' + k).onclick = () => { zoomTo = zooms[k]; for (const j in zooms) $('z-' + j).setAttribute('aria-pressed', j === k); };
+
+/* 배경 음악 크기와 미리 듣기 */
+{ const keep = 'ranch-game.music'; let v = 2; try { const s = localStorage.getItem(keep); if (/^[0-3]$/.test(s)) v = +s; } catch {} const set = (n, save) => { music.volume(n); for (let i = 0; i < 4; i++) $('v-' + i).setAttribute('aria-pressed', i === n); if (save) try { localStorage.setItem(keep, n); } catch {} }; set(v); for (let i = 0; i < 4; i++) $('v-' + i).onclick = () => set(i, true);
+  $('m-tune').append(new Option('지금 분위기에 맞게', ''), ...Object.keys(SONGS).map(k => new Option('듣기: ' + SONGS[k].name, k))); $('m-tune').onchange = e => { music.pick = e.target.value; }; }
 
 /* ---------- 시작 ---------- */
 {
@@ -2273,7 +2434,7 @@ const zooms = { near: .72, mid: 1, far: 1.55 }; for (const k in zooms) $('z-' + 
   let last = performance.now();
   renderer.setAnimationLoop(now => { const raw = (now - last) / 1000, dt = clamp(raw, 0, .05); last = now; watchSpeed(raw); step(dt); if (playing && !paused && !demo) { dirty = true; if ((autoT += dt) > 30) { autoT = 0; autosave(); } } renderer.render(scene, camera); });
 }
-window.farm = { vip, callVip, rollVip, dogs, buff, newDay, perk, capOf, speedOf, live, lineMax, buyMax, farmCost, robotCost, homeCost, park, spa, enterFun, leaveFun, funAct, drive: () => fun, get fun() { return fun; }, get day() { return day; }, set day(v) { day = v; }, get clock() { return clock; }, get plan() { return plan; }, rollFoes, DOGCOST, TRUCKCOST, get ch() { return ch; }, oddsAt, guide, ONLINE, get slot() { return slot; }, wx, setWx, rollWx, wxAct, TRK, strike, torPos, drawTexts, get hold() { return hold; }, get room() { return room; }, goIn, goOut, enterHome, goFloor, leaveHome, get home() { return home; }, mansion, HOMES, setQuality, get quality() { return quality; }, step, key, ZONES, CH, ITEMS, FOES, SHOPS, foes, house, renderer, camera, begin, pack, unpack, open, close, moveTo, findPath, spawnFoe, install, inv, stock, saveFile, loadFile, buyPad: i => buy(PADS[i]), PADS, zoomTo: v => { zoomTo = v; }, get me() { return me; }, get bag() { return bag; }, set clock(v) { clock = v; }, set plan(v) { plan = v; }, set money(v) { money = v; }, get money() { return money; }, get tip() { return $('tip').textContent; }, get trail() { return trail; }, draw: () => renderer.render(scene, camera), stop: () => renderer.setAnimationLoop(null) };
+window.farm = { music, SONGS, makeBand, CHEATS, vip, callVip, rollVip, dogs, buff, newDay, perk, capOf, speedOf, live, lineMax, buyMax, farmCost, robotCost, homeCost, park, spa, enterFun, leaveFun, funAct, drive: () => fun, get fun() { return fun; }, get day() { return day; }, set day(v) { day = v; }, get clock() { return clock; }, get plan() { return plan; }, rollFoes, DOGCOST, TRUCKCOST, get ch() { return ch; }, oddsAt, guide, ONLINE, get slot() { return slot; }, wx, setWx, rollWx, wxAct, TRK, strike, torPos, drawTexts, get hold() { return hold; }, get room() { return room; }, goIn, goOut, enterHome, goFloor, leaveHome, get home() { return home; }, mansion, HOMES, setQuality, get quality() { return quality; }, step, key, ZONES, CH, ITEMS, FOES, SHOPS, foes, house, renderer, camera, begin, pack, unpack, open, close, moveTo, findPath, spawnFoe, install, inv, stock, saveFile, loadFile, buyPad: i => buy(PADS[i]), PADS, zoomTo: v => { zoomTo = v; }, get me() { return me; }, get bag() { return bag; }, set clock(v) { clock = v; }, set plan(v) { plan = v; }, set money(v) { money = v; }, get money() { return money; }, get tip() { return $('tip').textContent; }, tipNow: tip, get trail() { return trail; }, draw: () => renderer.render(scene, camera), stop: () => renderer.setAnimationLoop(null) };
 
 </script>
 </body>
