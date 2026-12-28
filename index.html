@@ -266,7 +266,7 @@ const ROBOT = [3, 9], BOTS = ['수확 로봇', '컨테이너 로봇'];          
 const TRUCKCOST = [5000, 15000, 75000, 375000];                         // 트럭 로봇 1·2·3·4대째 값
 const RATE = [1, 2, 3, 4];                                              // 원물, 가공 1·2·3단계의 값 배율
 /* 지금 단계에서 다음 단계로 올리는 값. 게임 설명 화면도 이 값을 그대로 쓴다 */
-const robotCost = (z, lv) => 30 * z.val * ROBOT[lv], farmCost = (z, lv) => z.price * 3 ** (lv + 1), homeCost = lv => lv > 11 ? CASTLE[lv - 12] : 1000 * 2 ** (lv - 1), CASTLE = [1400000, 3000000, 7600000];   // 성 값은 1시간, 1시간 30분, 2시간쯤 걸리게 맞췄다
+const robotCost = (z, lv) => 30 * z.val * ROBOT[lv], farmCost = (z, lv) => z.price * 3 ** (lv + 1), homeCost = lv => lv > 11 ? CASTLE[lv - 12] : 1000 * 2 ** (lv - 1), CASTLE = [1400000, 2400000, 4800000];   // 성 값은 1시간, 1시간 30분, 2시간쯤 걸리게 맞췄다
 /* 집 레벨마다의 능력. 12부터는 그대로 이어지고 13~15는 특별한 능력이 더해진다 */
 const HBAG = [0, 0, 0, 10, 20, 20, 20, 50, 50, 50, 80, 80, 100], HWALK = [0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5], TOPLV = 15;
 const homeBag = lv => HBAG[min(lv, 12)], homeWalk = lv => HWALK[min(lv, 12)] / 10, heroWait = lv => lv > 10 ? 0 : 60;
