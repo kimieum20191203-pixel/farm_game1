@@ -2527,7 +2527,7 @@ function drawTrucks(dt) {
 
 /* ---------- 날씨: 집 레벨 5부터 하루에 한 번 정한다 ---------- */
 const WX = { clear: ['☀️', '맑음'], rain: ['🌧️', '비'], snow: ['❄️', '눈'], heat: ['🔥', '무더위'], storm: ['🌪️', '폭풍'] };
-const LIMIT = { snow: 30, heat: 30, storm: 10 }, SWEEP = 20;            // 대처할 시간, 회오리가 농장을 도는 시간(초)
+const LIMIT = { snow: 30, heat: 30, storm: 10 }, SWEEP = 10;            // 대처할 시간, 회오리가 농장을 도는 시간(초)
 const wx = { k: 'clear', t: 0, done: false, fail: false, hit: new Set() };
 const stormOn = () => wx.k === 'storm' && wx.t < LIMIT.storm + SWEEP;
 const sheltered = () => stormOn() && wx.done;
