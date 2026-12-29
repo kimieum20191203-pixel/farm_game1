@@ -68,6 +68,7 @@ button:disabled{cursor:default;color:#a48d72;background:#efe2bf}button.plate:act
 #wx,#buff{display:block;margin-top:6px;font-size:17px;white-space:pre}#buff{font-size:15px}
 #fun{left:50%;bottom:22px;transform:translateX(-50%);flex-direction:column;align-items:center;gap:10px;width:min(420px,calc(var(--vw,100vw) - 24px))}#fun.off{display:none!important}#fun>div{width:100%;padding:10px 18px 12px;text-align:center}#fun b{display:block;font-weight:400;font-size:24px}#fun span{display:block}#fun i{background:var(--leaf)}#fun button{pointer-events:auto;min-height:64px;padding:8px 30px;font-size:25px;background:var(--leaf);border-color:#2c7429;color:#fff;box-shadow:0 5px 0 #1f5a1d;touch-action:manipulation}#fun button.hot{background:var(--red);border-color:#a92a1b;box-shadow:0 5px 0 #7d1d12}
 #clock b{white-space:nowrap}@media(max-width:760px){#fun{bottom:158px}#clock{width:126px!important}}
+#fun.calm{gap:6px}#fun.calm b{font-size:20px}#fun.calm>div{padding:7px 14px 10px}#fun.calm button{min-height:40px;padding:4px 18px;font-size:17px;box-shadow:0 3px 0 #1f5a1d}@media(max-width:760px){#fun.calm{left:14px;top:206px;bottom:auto!important;transform:none;width:calc(var(--vw,100vw) - 150px);align-items:flex-start}#fun.calm b{font-size:18px}#fun.calm span{font-size:15px;line-height:1.25}}@media(max-height:560px){#fun.calm b{display:none}#fun.calm{flex-direction:row;width:min(560px,calc(var(--vw,100vw) - 380px))}#fun.calm button{white-space:nowrap}}
 #act{left:50%;bottom:92px;transform:translateX(-50%)}#act button{pointer-events:auto;min-height:62px;padding:8px 26px;font-size:24px;background:var(--red);border-color:#a92a1b;color:#fff;box-shadow:0 5px 0 #7d1d12;animation:alarm .9s infinite}
 @keyframes alarm{50%{transform:scale(1.05)}}
 @media(max-width:760px){#act{bottom:188px;width:max-content;max-width:calc(var(--vw,100vw) - 24px)}#act button{font-size:20px}}
@@ -1744,7 +1745,7 @@ function enterFun(w) {
   w.g.visible = true; crossDoor(w.x, w.z - w.hz + 1.9, 0); fun.crew.forEach((q, i) => { q.g.visible = true; q.v = 0; if (i) { q.g.position.set(w.x + (i % 2 ? -1 : 1) * (.7 + i * .35), 0, w.z - w.hz + 1.2 + i * .2); q.g.rotation.set(0, 0, 0); } }); say(w.hello, 6);
 }
 function leaveFun() { if (!fun) return; const { w, back, crew } = fun; if (fun.ride) endRide(0); fun = null; w.g.visible = false; crew.forEach(q => { q.g.visible = false; q.g.rotation.set(0, 0, 0); q.g.position.y = 0; }); me.g.visible = true; setHero(back); basket.visible = true; crossDoor(w.gate[0], w.gz ?? 25.2, w.gz ? 0 : PI); putSig = '-'; }
-function funAct() { if (!fun || paused) return; const r = fun.ride; if (r) return r.r.press(r); const q = fun.w.near(); if (!q) return; vel.set(0, 0, 0); trail = null; fun.ride = { r: q, t: 0 }; q.start(fun.ride); }
+function funAct() { if (!fun) return evPress(); if (paused) return; const r = fun.ride; if (r) return r.r.press(r); const q = fun.w.near(); if (!q) return; vel.set(0, 0, 0); trail = null; fun.ride = { r: q, t: 0 }; q.start(fun.ride); }
 /* 놀이가 끝나면 별을 적고, 모두 했으면 일주일 효과를 준다 */
 function endRide(n, msg) {
   const { w, ride: { r } } = fun; r.stop?.(); fun.ride = null; fun.crew.forEach((q, i) => { q.g.rotation.set(0, i ? 0 : .2, 0); q.g.position.set(w.x + r.mat[0] + [0, -.9, .9, -1.7][i], 0, w.z + r.mat[1] + (i ? .35 : 0)); }); me.v = 0; if (!n) return; trip = day;
@@ -1754,8 +1755,8 @@ function endRide(n, msg) {
 /* 놀이 안내와 단추 */
 let funSig = '';
 function funBox() {
-  const R = playing && !paused && fun && (fun.ride || (fun.w.near() && { r: fun.w.near(), idle: 1 })), r = R && R.r, T = R ? [r.name, R.idle ? r.hint : r.text(R), R.idle ? r.go : r.label, Math.round((R.idle ? 0 : r.bar(R)) * 100), R.idle ? 0 : +!!r.now(R)] : [], s = T.join('|'); if (s === funSig) return; funSig = s; const b = $('fun'); b.classList.toggle('off', !R); if (!R) return;
-  b.querySelector('b').textContent = T[0]; b.querySelector('span').textContent = T[1]; b.querySelector('u').hidden = !!R.idle; b.querySelector('i').style.width = T[3] + '%'; const k = b.querySelector('button'); k.textContent = T[2] + (phone ? '' : ' (스페이스)'); k.classList.toggle('hot', !!T[4]);
+  const R = playing && !paused && !fun ? evBox() : playing && !paused && fun && (fun.ride || (fun.w.near() && { r: fun.w.near(), idle: 1 })), r = R && R.r, T = R ? [r.name, R.idle ? r.hint : r.text(R), R.idle ? r.go : r.label, Math.round((R.idle ? 0 : r.bar(R)) * 100), R.idle ? 0 : +!!r.now(R)] : [], s = T.join('|'); if (s === funSig) return; funSig = s; const b = $('fun'); b.classList.toggle('off', !R); b.classList.toggle('calm', !!R?.calm); if (!R) return;
+  b.querySelector('b').textContent = T[0]; b.querySelector('span').textContent = T[1]; b.querySelector('u').hidden = !!R.idle; b.querySelector('i').style.width = T[3] + '%'; const k = b.querySelector('button'); k.textContent = T[2] + (phone || R.calm ? '' : ' (스페이스)'); k.classList.toggle('hot', !!T[4]);
 }
 $('fun').querySelector('button').onclick = () => { funAct(); c.focus({ preventScroll: true }); };
 const wrapA = a => { a %= PI * 2; return a > PI ? a - PI * 2 : a < -PI ? a + PI * 2 : a; };
@@ -2610,7 +2611,7 @@ let onPad = null, padZone = null, holdZ = null;
 function logic(dt) {
   if (fun) { cd = max(0, cd - dt); return; }                              // 놀이공원과 온천에서는 목장의 시간이 멈춘다
   if (sunday() && trip === day) passDay();
-  stepLand(dt); stepBoard(); play += dt; if (!tutDay()) clock += dt; if (clock >= 150) { clock -= 150; newDay(); } cd = max(0, cd - dt); stepRain(dt); stepWx(dt); const halt = blocked(), shut = sheltered();
+  stepLand(dt); stepBoard(); stepEv(dt); play += dt; if (!tutDay()) clock += dt; if (clock >= 150) { clock -= 150; newDay(); } cd = max(0, cd - dt); stepRain(dt); stepWx(dt); const halt = blocked(), shut = sheltered();
   const p = sky2.ride ? V(999, 0, 999) : me.g.position, cap = capOf(), hand = handOf(); takeT = max(-dt, takeT - dt); sellT = max(-dt, sellT - dt); mark = '';   // 화면이 느려도 시간만큼 옮기도록 남은 시간을 이어 간다
   for (const z of ZONES) {
     if (!z.o) continue; if (z.rest > 0) { z.rest = max(0, z.rest - dt); if (!z.rest) { drawSign(z); say('동물들이 기운을 되찾았어요! 다시 먹이를 줄 수 있어요', 4); } } const stop = halt || z.rest > 0, made = dt * (1 + homeMake(house.lv) + rainUp()), g = stop ? 0 : made / z.grow, mine = abs(p.x - z.x) < 6.2 && abs(p.z - z.z) < 4.6;
@@ -2712,7 +2713,7 @@ function step(dt) {
   const grow = o => { o.show = min(1, o.show + dt * 1.6); o.g.scale.setScalar(max(.01, o.show < 1 ? 1 - Math.pow(1 - o.show, 3) * cos(o.show * 9) : 1)); };
   drawLand(dt); drawBoard(); grow(house); veil(house, HOUSE.x, HOUSE.z, 5); PADS.forEach(drawPad);
   ZONES.forEach(z => {
-    z.g.visible = openAt(z) && (bye || cam.w > 0 || abs(z.cx - look.x) < halfW * 1.5 + 9 && z.cz > look.z - 44 && z.cz < look.z + 24);
+    z.g.visible = openAt(z) && (bye || !!evBody(z) || cam.w > 0 || abs(z.cx - look.x) < halfW * 1.5 + 9 && z.cz > look.z - 44 && z.cz < look.z + 24);
     if (!z.g.visible || !z.o) { z.matT = 0; return; } grow(z.b);
     /* 바닥 그림은 농장이 화면에 들어올 때와 그 뒤 3초마다 다시 그려, 한 번 지워져도 되살아난다 */
     if ((z.matT -= dt) <= 0) { z.matT = 3; z.piles.forEach(q => { if (q.on) q.p.draw(); }); if (z.f.lv) z.door.draw(); } veil(z.b, z.cx, z.cz - 5.8, 5.5); z.show = min(1, (z.show ?? 1) + dt * 1.6); const pop = z.show < 1 ? 1 - Math.pow(1 - z.show, 3) * cos(z.show * 9) : 1; z.base.scale.set(FS * max(.01, pop), max(.01, pop), FS * max(.01, pop));
@@ -2722,7 +2723,7 @@ function step(dt) {
     if (z.beasts) { z.beasts.forEach(b => beast(z, b, dt)); drinkWater(z, dt); }
   });
 
-  drawEdge(dt); stepUp(dt); drawTrucks(dt); sky(dt); drawVip(dt); drawDogs(dt); drawMyth(dt); drawAngel(dt); drawRain(dt); drawTut(dt); if (room) inn.step(dt); if (home) mansion.step(dt); if (fun) fun.w.step(dt); funBox();
+  drawEdge(dt); stepUp(dt); drawTrucks(dt); sky(dt); drawVip(dt); drawDogs(dt); drawMyth(dt); drawAngel(dt); drawRain(dt); drawTut(dt); if (room) inn.step(dt); if (home) mansion.step(dt); if (fun) fun.w.step(dt); drawEv(); funBox();
   SHOPS.forEach(s => { s.padMat.color.lerp(C1.set(onPad === s ? '#ffd23e' : '#ffffff'), .15); s.padM.scale.setScalar(mix(s.padM.scale.x, onPad === s ? 1.07 : 1 + sin(time.value * 3) * .015, .2)); });
   moveGuests(dt);
   music.step(dt); flies2.forEach(({ g, a, b, i, x, z }) => { const t = time.value * .35 + i * 2.1; g.position.set(x + sin(t * 1.3) * 1.8, 1.1 + sin(t * 4) * .25, z + cos(t) * 1.1); g.rotation.y = -t; const f = sin(time.value * 17 + i) * .95; a.rotation.z = f; b.rotation.z = PI - f; });
@@ -2860,18 +2861,18 @@ function newJob(kinds = jobKinds(house.lv)) {
 /* 날마다 아침에, 끝낸 자리에 새 부탁이 붙는다. 집 6까지는 모두 쉬운 부탁이 3개. 7부터 첫 자리는 늘 쉬운 부탁이고, 나머지 두 자리에는 더 어려운 부탁이 하루에 하나씩 붙는다 */
 function stepBoard() { if (!boardOn() || board.day === day || !hired().length) return; const first = board.day < 0; board.day = day; let k = 0, big = 0; for (let i = 0; i < JOBS; i++) { const top = jobKinds(house.lv), easy = top < 2 || !i; if (board.list[i] || !easy && !first && big) continue; board.list[i] = newJob(easy ? 1 : top > 2 && Math.random() < .5 ? 3 : 2); if (board.list[i]) { k++; if (!easy) big++; } } board.sig = ''; if (k && !first && noteT <= 0) say('일꾼들이 새로운 부탁을 했어요. 주문 게시판에서 볼 수 있어요', 4); }
 /* 일꾼이 하던 일을 멈추고 기다린다: 내가 만나러 가는 중이거나, 부탁한 물건을 들고 곁에 왔을 때 */
-const crewNear = z => outside0() && z.o && z.r.lv > 0 && !(z.r.up > 0) && !stormOn() && hypot(me.g.position.x - z.r.x, me.g.position.z - z.r.z) < 2.7;
+const crewNear = z => outside0() && !evBody(z) && z.o && z.r.lv > 0 && !(z.r.up > 0) && !stormOn() && hypot(me.g.position.x - z.r.x, me.g.position.z - z.r.z) < 2.7;
 const giveNear = () => boardOn() ? hired().filter(z => crewNear(z) && jobHand(jobOf(z) || { it: [] })).slice(0, 1) : [];
-function heed(z, dt) { const r = z.r; if (r.joy > 0 || errand?.w === z) return true; if (!crewNear(z) || !fresh(z) && !(boardOn() && jobHand(jobOf(z) || { it: [] }))) { r.near = 0; return false; } return (r.near += dt) < 8; }
+function heed(z, dt) { const r = z.r; if (r.joy > 0 || errand?.w === z || evWait(z)) return true; if (!crewNear(z) || !fresh(z) && !evAsk(z) && !(boardOn() && jobHand(jobOf(z) || { it: [] }))) { r.near = 0; return false; } return (r.near += dt) < 8; }
 const crewHit = r => outside0() ? ZONES.find(z => z.o && z.r.lv && z.g.visible && z.r.g.visible && !stormOn() && r.intersectObjects(z.r.b.s.visible ? [z.r.g, z.r.b.s] : [z.r.g], true).length) : null;
 const walkCrew = (z, fn) => { walkFor(z.r.x, z.r.z, 2, fn); errand.w = z; };
 /* 일꾼을 눌렀을 때: 부탁한 물건이 있으면 걸어가서 건네고, 없으면 걸어가서 이야기를 나눈다 */
-let talkTo = null, talkP = [], talkN = 0, talkS = false;
-function meetCrew(z) { const q = boardOn() && jobOf(z), fn = () => q && jobHand(q) ? giveTo(z) : openTalk(z); if (!(q && jobHand(q)) && crewNear(z)) return openTalk(z); walkCrew(z, fn); }
+let talkTo = null, talkP = [], talkN = 0, talkS = false, talkE = false;
+function meetCrew(z) { if (evBody(z)) return; const q = boardOn() && jobOf(z), fn = () => q && jobHand(q) ? giveTo(z) : evAsk(z) ? openEv(z) : openTalk(z); if (evAsk(z) && !(q && jobHand(q)) && crewNear(z)) return openEv(z); if (!(q && jobHand(q)) && crewNear(z)) return openTalk(z); walkCrew(z, fn); }
 /* 이야기 창: 지금 친밀도의 이야기를 한 장씩 넘겨 본다. 친밀도 3부터는 일주일에 한 번 선물도 준다 */
 function openTalk(z) {
   if (!z.r.lv || stormOn()) return; const lv = bond(z), W = crewOf(z), L = turned(z) ? W.t : W.t[lv - 1]; talkS = canTurn(z); if (!talkS && fresh(z)) { z.heard = lv; z.talk = 0; dirty = true; putSig = '-'; z.r.sig = ''; }
-  talkTo = z; talkN = 0; talkP = (talkS ? W.form.tell : L[z.talk++ % L.length]).map(t => fill(t, z)); const n = GIFT[lv]; if (n && !talkS && day - z.gift >= WEEK && bag.length + n <= capOf()) talkP.push(n);
+  talkTo = z; talkE = false; talkN = 0; talkP = (talkS ? W.form.tell : L[z.talk++ % L.length]).map(t => fill(t, z)); const n = GIFT[lv]; if (n && !talkS && day - z.gift >= WEEK && bag.length + n <= capOf()) talkP.push(n);
   trail = null; vel.set(0, 0, 0); open('talk'); talkCard(); talkPage(); $('tk-go').focus({ preventScroll: true });
 }
 function talkCard() {
@@ -2880,9 +2881,9 @@ function talkCard() {
 }
 function talkPage() {
   const z = talkTo, t = talkP[talkN], end = talkN === talkP.length - 1; if (typeof t === 'number') { const k = z.i * 4 + z.f.lv; talkP[talkN] = `이건 선물이에요! ${ITEMS[k].name} ${t}개를 가방에 넣어 줬어요.`; if (day - z.gift >= WEEK) { z.gift = day; for (let i = 0; i < t; i++) bag.push(k); hudBag(); dirty = true; tap('buy'); autosave(); } }
-  $('tk-t').textContent = talkP[talkN]; $('tk-go').textContent = end ? talkS ? '지켜보기' : '또 만나요' : '다음'; $('tk-no').textContent = talkP.length > 1 ? `${talkN + 1}/${talkP.length}` : '';
+  $('tk-t').textContent = talkP[talkN]; $('tk-go').textContent = end ? talkE ? '좋아요!' : talkS ? '지켜보기' : '또 만나요' : '다음'; $('tk-no').textContent = talkP.length > 1 ? `${talkN + 1}/${talkP.length}` : '';
 }
-function talkNext() { if (++talkN < talkP.length) return talkPage(); close(); if (talkS && canTurn(talkTo)) turnInto(talkTo); }
+function talkNext() { if (++talkN < talkP.length) return talkPage(); close(); if (talkE) return evStart(); if (talkS && canTurn(talkTo)) turnInto(talkTo); }
 /* 변신: 빛에 싸여 커졌다가, 가장 환할 때 모습이 바뀐다. 끝나면 새 모습으로 첫 이야기를 들려준다 */
 function turnInto(z) {
   const r = z.r, W = CREW[z.i].form; z.heard = 6; z.talk = 0; r.turn = 1; r.up = 1; r.to = null; r.near = 0; r.sig = ''; board.sig = ''; dirty = true; putSig = '-';
@@ -2908,6 +2909,149 @@ function rideSky(z, dt, near) {
   st.visible = r.g.visible && e > .02; st.position.set(r.x, 1.05 + sin(time.value * 5) * .1 - sin(min(1, r.act || 0) * PI) * .5, r.z); st.scale.setScalar(max(.01, e)); st.rotation.y = r.a && r.v ? r.a : sin(time.value * 2) * .5;
 }
 $('tk-go').onclick = talkNext;
+/* ===== 일꾼과 놀기: 친밀도가 3이 된 일꾼이 하루에 한 명씩 놀이를 권한다. 하지 않거나 져도 잃는 것은 없다.
+   ev.day 놀이를 권한 날, ev.i 권한 일꾼, ev.st 'ask'(권하는 중) 'play'(하는 중) 'done'(끝남), ev.b 놀이 때문에 농장을 떠난 일꾼의 몸(그동안에도 농장 일은 그대로 된다), ev.back 돌아가는 중, ev.s 놀이마다 쓰는 값 ===== */
+const EVLOVE = 3, EVCALL = 10, SCARF = ['#ef5a5a', '#4f9fe0', '#ffc531', '#7cc55a', '#b38be8', '#ff8fb8'], WOOL = 20, WOOLN = 10;
+const ev = { day: -1, i: -1, st: '', b: null, back: 0, s: null, scarf: 0 };
+const evZone = () => ZONES[ev.i], evAsk = z => ev.st === 'ask' && ev.day === day && ev.i === z.i && z.r.lv > 0 && !stormOn() && !ev.b, evBody = z => ev.b && ev.i === z.i ? ev.b : null, evOn = () => ev.st === 'play';
+/* 놀이에서 찾아가야 하는 일꾼은 내가 다가가면 멈춰서 기다린다 */
+const evWait = z => evOn() && nearMe(z.r.x, z.r.z) < 7 && (ev.i ? (ev.i === 3 || ev.i === 5) && ev.i === z.i : ev.s.to.some(q => q.z === z && !q.got));
+const nearMe = (x, z) => hypot(me.g.position.x - x, me.g.position.z - z);
+const EVWAY = ['오른쪽', '오른쪽 아래', '아래쪽', '왼쪽 아래', '왼쪽', '왼쪽 위', '위쪽', '오른쪽 위'], evWay = (x, z) => { const p = me.g.position, d = nearMe(x, z); return `지도의 ${EVWAY[Math.round(Math.atan2(z - p.z, x - p.x) / (PI / 4)) & 7]}에서 들려요. ${d < 8 ? '아주 가까워요!' : d < 18 ? '점점 가까워져요' : '아직 멀어요'}`; };
+/* 숨을 곳: 걸어갈 수 있고, 밭이 아니고, 나와 농장에서 떨어진 자리 */
+function evSpot(z) {
+  const p = me.g.position; let best = null, far = 0;
+  for (let n = 0; n < 160; n++) {
+    const x = (Math.random() * 2 - 1) * 25.5, y = (Math.random() * 2 - 1) * 25.5; if (hits(x, y, .9) || ZONES.some(q => abs(x - q.x) < 7.2 && abs(y - q.z) < 5.4) || PADS.some(q => live(q) && abs(x - q.x) < 2.2 && abs(y - q.z) < 1.6) || SHOPS.some(s => hypot(x - s.pad.x, y - s.pad.z) < 3)) continue;
+    const d = min(hypot(x - p.x, y - p.z), hypot(x - z.r.x, y - z.r.z)); if (d <= far) continue; const w = findPath(p.x, p.z, x, y), e = w && w[w.length - 1]; if (!e || hypot(e[0] - x, e[1] - y) > .6) continue; best = [x, y]; far = d; if (d > 15) break;
+  }
+  return best || [z.home.x + 3, z.home.z + 1.4];
+}
+/* 일꾼의 몸이 길을 따라 걷는다. 다 가면 참 */
+function evGo(b, dt, sp) { while (b.path && b.path.length) { const [x, z] = b.path[0], dx = x - b.x, dz = z - b.z, d = hypot(dx, dz), m = sp * dt; if (d < .06) { b.path.shift(); continue; } b.x += dx / d * min(d, m); b.z += dz / d * min(d, m); b.v = sp; b.a = Math.atan2(dx, dz); return false; } b.v = 0; return true; }
+const evFace = b => { b.a = Math.atan2(me.g.position.x - b.x, me.g.position.z - b.z); };
+
+const EVTHX = ['우아, 냄새부터 맛있어요!', '먹고 더 힘내겠습니다!', '랄라라, 맛있다는 노래가 저절로 나와요!', '정말 고맙습니다. 아껴 먹을게요.', '하암… 어, 맛있는 냄새에 잠이 깼어요!', '아이고, 따뜻하고 맛있구나.', '맛있어서 장난칠 생각도 잊었어요!', '이거 먹고 한 바퀴 더 달릴래요!', '허허, 임금님 밥상보다 맛있구나!', '별가루를 뿌린 것처럼 맛있어요!'];
+const TRACK = [[4, 9.45], [12.95, 9.45], [12.95, -9.45], [-12.95, -9.45], [-12.95, 9.45], [4, 9.45]];
+const EV = [
+  { name: '새 요리 나누기', about: '봄이의 새 요리를 다른 일꾼들에게 나눠 줘요', out: 1, can: z => hired().length > 1,
+    ask: ['짜잔! {나}, 방금 새 요리를 완성했어요!', '혼자 먹으면 아까우니까 다른 일꾼들에게도 나눠 주고 싶어요. 저 대신 가져다줄래요?'],
+    start(s, z) { const L = hired().filter(q => q !== z); while (L.length > 3) L.splice(floor(Math.random() * L.length), 1); s.to = L.map(q => ({ z: q, got: 0 })); say('화살표가 있는 일꾼에게 다가가면 요리를 나눠 줘요', 5); },
+    step(s, dt) { for (const q of s.to) if (!q.got && crewNear(q.z)) { q.got = 1; const r = q.z.r; fly(evProp.bowlG, V(me.g.position.x, 1.6, me.g.position.z), () => V(r.x, 1.2, r.z), .45, 1); r.joy = 2.6; tap('buy'); say(`${crewOf(q.z).n}: ${EVTHX[q.z.i]}`, 3.5); } if (s.to.every(q => q.got) && (s.end = (s.end || 0) + dt) > 1.6) evEnd(true); },
+    text: s => `${s.to.filter(q => !q.got).map(q => crewOf(q.z).n).join(', ') || '모두'}에게 요리를 ${s.to.some(q => !q.got) ? '나눠 주세요' : '나눠 줬어요!'}`, bar: s => sum(s.to.map(q => q.got)) / s.to.length, spots: s => s.to.filter(q => !q.got).map(q => [q.z.r.g.position.x, q.z.r.g.position.z, 2.9]), win: '모두 맛있게 먹었대요! 정말 고마워요!' },
+  { name: '아침 대결', about: '두리와 누가 색칠한 달걀을 더 많이 줍는지 겨뤄요',
+    ask: ['{나}! 저와 한판 대결합시다!', '농장에 색칠한 달걀 13개를 숨겨 뒀습니다. 더 많이 줍는 사람이 이기는 겁니다! 준비됐습니까?'],
+    start(s, z) { s.eggs = []; for (let n = 0; s.eggs.length < 13 && n < 900; n++) { const x = z.x + (Math.random() * 2 - 1) * 4.7, y = z.z + (Math.random() * 2 - 1) * 2.7; if (s.eggs.every(e => hypot(e.x - x, e.z - y) > (n < 600 ? 1.5 : .8))) s.eggs.push({ x, z: y, by: 0 }); } s.me = s.you = 0; s.wait = 2.6; s.cool = 0; s.sp = speedOf() * .55; ev.b = { x: z.r.x, z: z.r.z, a: 0, v: 0 }; },
+    step(s, dt, z) {
+      const b = ev.b, L = s.eggs.filter(e => !e.by), take = (e, by) => { e.by = by; burst(e.x, .6, e.z, ['#ffd23e', '#ffffff', '#ff9fb8'], 7, 1.8, 2.6); };
+      if ((s.wait -= dt) > 0) return evFace(b); for (const e of L) if (nearMe(e.x, e.z) < 1.05) { take(e, 1); s.me++; tap('buy'); }
+      const M = s.eggs.filter(e => !e.by); if ((s.cool -= dt) <= 0 && M.length) { const e = M.reduce((a, c) => hypot(c.x - b.x, c.z - b.z) < hypot(a.x - b.x, a.z - b.z) ? c : a); b.path = [[e.x, e.z]]; if (evGo(b, dt, s.sp) || hypot(e.x - b.x, e.z - b.z) < .4) { take(e, 2); s.you++; s.cool = .4; z.r.act = 1; } } else b.v = 0;
+      if (!s.eggs.some(e => !e.by) && (s.end = (s.end || 0) + dt) > .8) evEnd(s.me > s.you);
+    },
+    text: s => s.wait > 0 ? `준비! ${Math.ceil(s.wait)}` : `나 ${s.me}개, 두리 ${s.you}개. 색칠한 달걀에 다가가면 주워요`, bar: s => (s.me + s.you) / 13, win: '제가 졌습니다! 정말 대단합니다!', lose: '이번에는 제가 이겼습니다! 다음에 또 겨뤄 봅시다!' },
+  { name: '노래자랑', about: '하늬의 노래에 맞춰 박자를 눌러요', act: 1, stay: 7,
+    ask: ['{나}, 저의 첫 노래자랑을 열 거예요!', '제가 노래하는 동안 박자를 맞춰 주세요. 버튼이 빨간색으로 바뀔 때 누르면 돼요!'],
+    start(s, z) { Object.assign(s, { n: 0, hit: 0, p: -1.3, used: 0, good: 0 }); ev.b = { x: z.r.x, z: z.r.z, a: 0, v: 0, sing: 1 }; },
+    step(s, dt) { evFace(ev.b); s.good = max(0, s.good - dt); s.p += dt / 1.35; if (s.n >= 8) { if (s.p > .8) evEnd(s.hit >= 5); return; } if (s.p >= 1) { s.p -= 1; s.n++; s.used = 0; } },
+    push(s) { if (s.p < 0 || s.used || s.n >= 8) return; s.used = 1; const b = ev.b; if (this.now(s, 1)) { s.hit++; s.good = .5; tap('buy'); burst(b.x, 2.2, b.z, ['#ffd23e', '#ff7fae', '#7fd0ff', '#9be08a'], 12, 2.4, 3.6); } else tap('off'); },
+    now: (s, any) => s.n < 8 && s.p > .62 && s.p < .97 && (any || !s.used), text: s => s.p < 0 && !s.n ? '곧 노래가 시작돼요. 준비하세요!' : s.n >= 8 ? `박자를 8번 중에 ${s.hit}번 맞혔어요!` : `버튼이 빨간색일 때 누르세요. 박자 ${s.n + 1}/8, 맞힌 박자 ${s.hit}번`, bar: s => clamp(s.n < 8 ? s.p : 1, 0, 1), label: '짝!', win: '우리 정말 잘 맞아요! 최고의 무대였어요!', lose: '박자는 조금 어긋났지만 정말 즐거웠어요!' },
+  { name: '아기 송아지 찾기', about: '길을 잃은 아기 송아지를 찾아 우람에게 데려다줘요', out: 1,
+    ask: ['큰일 났어요. 아기 송아지가 산책하다가 길을 잃었어요.', '송아지는 다가가면 졸졸 따라와요. 찾아서 저에게 데려다주시겠어요?'],
+    start(s, z) { [s.x, s.z] = evSpot(z); s.a = 0; s.v = 0; if (!evProp.calf) { evProp.calf = z.beasts[0].g.clone(true); evProp.calf.scale.multiplyScalar(.6); evProp.calf.visible = false; scene.add(evProp.calf); } },
+    step(s, dt, z) {
+      const p = me.g.position, d = nearMe(s.x, s.z); s.v = 0; if (!outside0()) return; if (!s.got) { if (d < 2.1) { s.got = 1; tap('buy'); burst(s.x, 1.2, s.z, ['#ff9fb8', '#ffffff'], 14, 2, 3); say('송아지를 찾았어요! 이제 우람에게 데려다주세요', 4); } return; }
+      if (d > 1.5) { const m = min(d - 1.4, (d > 12 ? 30 : 9) * dt); s.a = Math.atan2(p.x - s.x, p.z - s.z); s.x += (p.x - s.x) / d * m; s.z += (p.z - s.z) / d * m; s.v = 1; } if (hypot(s.x - z.r.x, s.z - z.r.z) < 3.4) evEnd(true);
+    },
+    text: s => s.got ? '송아지가 따라와요. 우람에게 데려다주세요' : `송아지 울음소리가 ${evWay(s.x, s.z)}`, bar: s => s.got ? 1 : clamp(1 - nearMe(s.x, s.z) / 40, 0, .9), spots: (s, z) => s.got ? [[z.r.g.position.x, z.r.g.position.z, 2.9]] : [], win: '아이고, 우리 아기! 찾아 주셔서 정말 고맙습니다!' },
+  { name: '마루 깨우기', about: '깊이 잠든 마루를 깨워요', act: 1, stay: 7,
+    ask: ['하암… {나}, 저 딱 5분만 잘게요.', '그런데 한 번 잠들면 잘 못 일어나요. 버튼을 여러 번 눌러서 꼭 깨워 주세요… 쿨쿨.'],
+    start(s, z) { s.g = 0; s.t = 0; ev.b = { x: z.r.x, z: z.r.z, a: 0, v: 0, lie: 1 }; },
+    step(s, dt) { s.t += dt; if (s.g >= 1) { ev.b.lie = 0; evFace(ev.b); if ((s.end = (s.end || 0) + dt) > .7) evEnd(true); return; } s.g = max(0, s.g - dt * .06); s.hop = max(0, (s.hop || 0) - dt * 5); ev.b.y = .34 + s.hop * .12; },
+    push(s) { if (s.g >= 1) return; s.g = min(1, s.g + .055); s.hop = 1; tap('tap'); burst(ev.b.x, .9, ev.b.z, ['#ffd23e', '#ffffff'], 3, 1.5, 2.4); if (s.g >= 1) tap('buy'); },
+    now: s => s.g > .7, text: s => s.g >= 1 ? '마루가 벌떡 일어났어요!' : s.g > .7 ? '거의 다 깼어요! 조금만 더요!' : s.g > .35 ? '으음… 5분만 더요…' : '쿨쿨… 버튼을 빠르게 여러 번 누르세요', bar: s => s.g, label: '일어나요!', win: '하암, 잘 잤다! 덕분에 오늘은 해 지기 전에 일어났어요!' },
+  { name: '목도리 뜨기', about: `양털 ${WOOLN}개를 드리면 솜이 할머니가 목도리를 떠 주세요`, out: 1,
+    ask: ['{나} 왔구나. 바람이 차서 네 목도리를 떠 주고 싶단다.', '양털 10개를 가져다주렴. 정성껏 떠 줄 테니 꼭 두르고 다니려무나.'],
+    start(s) { s.n = 0; say('양 농장에서 양털 10개를 가방에 담아 솜이 할머니에게 가져다주세요', 5); },
+    step(s, dt, z) { if (s.n >= WOOLN) { if ((s.end = (s.end || 0) + dt) > 1.2) { ev.scarf = ev.scarf % SCARF.length + 1; evEnd(true); } return; } if (!crewNear(z)) return; let n = 0; for (let k; s.n < WOOLN && (k = bag.lastIndexOf(WOOL)) >= 0; n++) { const from = backTop(); bag.splice(k, 1); s.n++; fly(ITEMS[WOOL].geo, from, () => V(z.r.x, 1.1, z.r.z), .3 + n * .05, 1); } if (n) { late = min(late, bag.length); hudBag(); tap('buy'); dirty = true; } },
+    text: s => s.n >= WOOLN ? '할머니가 목도리를 뜨고 있어요' : `양털 ${s.n}/${WOOLN}개를 드렸어요. 양털을 가방에 담아 솜이 할머니에게 가져다주세요`, bar: s => s.n / WOOLN, spots: (s, z) => bag.includes(WOOL) && s.n < WOOLN ? [[z.r.g.position.x, z.r.g.position.z, 2.9]] : [], win: '자, 다 됐단다. 아이고, 정말 잘 어울리는구나!' },
+  { name: '숨바꼭질', about: '목장 어딘가에 숨은 보리를 찾아요', out: 1,
+    ask: ['헤헤, {나}! 저랑 숨바꼭질해요!', '제가 덤불로 변장하고 숨을게요. 웃음소리를 따라와서 저를 찾아보세요!'],
+    start(s, z) { const [x, y] = evSpot(z); burst(z.r.x, 1, z.r.z, ['#ffffff', '#dfe7ee'], 22, 2.4, 2.6); ev.b = { x, z: y, a: 0, v: 0, hide: 1 }; },
+    step(s, dt) { const b = ev.b; if (s.got) { evFace(b); if ((s.end = (s.end || 0) + dt) > .8) evEnd(true); return; } if (outside0() && nearMe(b.x, b.z) < 1.9) { s.got = 1; b.hide = 0; evZone().r.joy = 2.4; tap('buy'); burst(b.x, 1, b.z, ['#6fb254', '#9be08a', '#ffd23e'], 30, 3, 4.4); } },
+    text: s => s.got ? '찾았어요!' : `웃음소리가 ${evWay(ev.b.x, ev.b.z)}`, bar: s => s.got ? 1 : clamp(1 - nearMe(ev.b.x, ev.b.z) / 40, 0, .9), win: '앗, 들켰다! 어떻게 찾았어요? 다음에는 더 꼭꼭 숨을 거예요!' },
+  { name: '달리기 시합', about: '달리와 집 둘레의 길을 한 바퀴 달려요',
+    ask: ['{나}, 저랑 달리기 시합해요!', '집 둘레의 길을 한 바퀴 돌아서 먼저 들어오면 이겨요. 집 앞 출발선에서 만나요!'],
+    start(s, z) { s.k = 0; s.at = 0; s.you = 0; s.wait = 3; ev.b = { x: z.r.x, z: z.r.z, a: 0, v: 0, path: findPath(z.r.x, z.r.z, TRACK[0][0], TRACK[0][1] + .9) }; },
+    step(s, dt) {
+      const b = ev.b; if (!s.k) { const ok = evGo(b, dt, 8); if (ok) b.a = PI / 2; if (ok && nearMe(...TRACK[0]) < 1.9) { if ((s.wait -= dt) <= 0) { s.k = 1; s.at = 1; s.sp = speedOf() * .88; b.path = TRACK.slice(1).map(([x, y]) => [x - Math.sign(x) * (abs(x) > 5 ? .7 : 0), y - Math.sign(y) * .7]); tap('buy'); } } else s.wait = 3; return; }
+      if (evGo(b, dt, s.sp)) return evEnd(false); if (nearMe(...TRACK[s.at]) < 3 - (s.at === 5 ? 1.2 : 0)) { if (++s.at > 5) return evEnd(true); tap('tap'); burst(me.g.position.x, .5, me.g.position.z, ['#ffd23e', '#ffffff'], 8, 2, 2.6); }
+    },
+    text: s => !s.k ? nearMe(...TRACK[0]) >= 1.9 ? '집 앞 길에 있는 화살표로 가 주세요' : s.wait < 3 ? `준비! ${Math.ceil(s.wait)}` : '달리가 오고 있어요' : `화살표를 따라 달리세요! ${((d = s.at - 6 + ev.b.path.length) => d > 0 ? '내가 앞서고 있어요' : d < 0 ? '달리가 앞서고 있어요' : '막상막하예요')()}`, bar: s => s.k ? (s.at - 1) / 5 : 0, spots: s => [[...TRACK[s.k ? min(5, s.at) : 0], 2.2]], win: '우아, 정말 빨라요! 제가 졌어요!', lose: '제가 이겼어요! 그래도 끝까지 달려 줘서 멋졌어요!' }
+];
+
+/* 놀이에 쓰는 물건들 */
+const evProp = (() => {
+  const add = m => { m.visible = false; scene.add(m); return m; }, bowlG = bake([P(new THREE.SphereGeometry(.3, 20, 10, 0, PI * 2, PI / 2, PI / 2), '#fff6e4', [0, .3, 0]), P(cyl(.29, .29, .05, 20), '#ef4b38', [0, .29, 0]), P(ball(.07, 10, 8), '#7cc55a', [.08, .34, .05]), P(ball(.06, 10, 8), '#ffd23e', [-.1, .34, -.04])], .1);
+  const bush = lump(ball(.62, 14, 10), .1, 6, 3), cone = new THREE.ConeGeometry(.42, .72, 4); cone.rotateX(PI);
+  const word = (t, col, w = 250) => { const q = tag(w, 90, w / 125), g = q.c.getContext('2d'), draw = () => { g.clearRect(0, 0, w, 90); g.font = '50px Jua,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 12; g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.strokeText(t, w / 2, 47); g.fillStyle = col; g.fillText(t, w / 2, 47); q.t.needsUpdate = true; }; draw(); document.fonts?.ready.then(draw); return add(q.s); };
+  const scarf = new THREE.Group(), sm = new THREE.MeshStandardMaterial({ color: SCARF[0], roughness: .9 }), sw = new THREE.MeshStandardMaterial({ color: '#fff6e4', roughness: .9 }); scarf.name = 'boot'; { const put1 = (g, m, p, r = [0, 0, 0]) => { const q = new THREE.Mesh(g, m); q.position.set(...p); q.rotation.set(...r); q.castShadow = true; q.name = 'boot'; scarf.add(q); }; put1(new THREE.TorusGeometry(.23, .085, 10, 24), sm, [0, .99, .02], [PI / 2, 0, 0]); put1(box(.15, .4, .07, .03), sm, [.13, .8, .27], [-.12, 0, .12]); put1(box(.155, .06, .075, .02), sw, [.145, .66, .29], [-.12, 0, .12]); }
+  return { bowlG, bowl: add(mesh(bowlG, SHINY)), calf: null, bush: add(mesh(bake([P(bush, '#5fa548', [0, .5, 0], [0, 0, 0], [1.15, 1, 1]), P(bush, '#74c04c', [.42, .36, .2], [0, 1, 0], [.62, .6, .6]), P(bush, '#69b34a', [-.44, .34, .16], [0, 2, 0], [.62, .58, .6]), P(ball(.09, 10, 8), '#ff5a6e', [.2, .82, .46]), P(ball(.09, 10, 8), '#ff5a6e', [-.26, .7, .52])], .2))),
+    eggs: ['#ff7f9f', '#5cb6f2', '#ffc531', '#8ccf5a', '#b38be8'].map(c => bake([P(ball(.2, 14, 12), c, [0, .24, 0], [0, 0, 0], [1, 1.28, 1]), P(new THREE.TorusGeometry(.195, .028, 6, 20), '#ffffff', [0, .25, 0], [PI / 2, 0, 0])], .1)), egg: [], arrows: [0, 1, 2].map(() => { const m = add(new THREE.Mesh(cone, new THREE.MeshBasicMaterial({ color: '#ffb01f', depthTest: false, transparent: true, fog: false, toneMapped: false }))); m.renderOrder = 60; return m; }), giggle: word('키득키득', '#d8406c'), moo: word('음매~', '#4a6fb5', 180), zzz: word('쿨쿨', '#5a6fc0', 150), note: word('♪ ♬', '#d8406c', 170), scarf, sm };
+})();
+evProp.egg = Array.from({ length: 13 }, (_, i) => { const m = mesh(evProp.eggs[i % 5], SHINY); m.visible = false; scene.add(m); return m; });
+
+function evReset(d) { Object.assign(ev, { day: d ? d[0] : -1, i: d ? d[1] : -1, st: d && d[1] >= 0 ? d[2] ? 'done' : 'ask' : '', scarf: d ? d[3] : 0, b: null, back: 0, s: null }); }
+/* 하루가 시작되고 조금 지나면 한 명이 놀이를 권한다 */
+function evPick() {
+  if (ev.st === 'play' || ev.b || ev.day === day || clock < EVCALL || clock > 125 || sunday() || tut.on || stormOn() || canAct() || noteT > 0) return;
+  const L = hired().filter(z => EV[z.i] && bond(z) >= EVLOVE && !(z.r.up > 0) && (EV[z.i].can?.(z) ?? 1)), M = L.filter(z => z.i !== ev.i), A = M.length ? M : L; if (!A.length) return; evCall(A[floor(Math.random() * A.length)]);
+}
+function evCall(z) { Object.assign(ev, { day, i: z.i, st: 'ask', b: null, back: 0, s: null }); z.r.sig = ''; putSig = '-'; dirty = true; if (outside0()) say(`${josa(crewOf(z).n, '이', '가')} 같이 놀고 싶대요! 지도에서 별이 있는 곳으로 가 보세요`, 6); }
+function openEv(z) {
+  if (!evAsk(z)) return; talkTo = z; talkS = false; talkE = true; talkN = 0; talkP = EV[z.i].ask.map(t => fill(t, z)); trail = null; vel.set(0, 0, 0); open('talk'); talkCard(); $('tk-next').textContent = `오늘의 놀이: ${EV[z.i].name}`; talkPage(); $('tk-go').focus({ preventScroll: true });
+}
+function evStart() { const z = evZone(); if (!evAsk(z)) return; ev.st = 'play'; ev.s = {}; ev.back = 0; z.r.near = 0; putSig = '-'; EV[z.i].start(ev.s, z); }
+/* 놀이가 끝나면 농장을 떠났던 일꾼은 걸어서 돌아간다 */
+function evLeave() {
+  const z = evZone(), b = ev.b; if (!b) return; b.lie = b.sing = b.hide = 0; b.y = 0; b.v = 0; if (hypot(b.x - z.r.x, b.z - z.r.z) < 1) { ev.b = null; return; } b.path = findPath(b.x, b.z, z.home.x + 1, z.home.z + 1.1) || []; ev.back = 1.6;
+}
+function evStop(msg) { const z = evZone(); if (ev.i === 5 && ev.s?.n) z.box += ev.s.n; ev.st = 'ask'; ev.day = day; ev.s = null; evLeave(); putSig = '-'; if (msg) say(msg, 4); }
+function evEnd(win) {
+  const z = evZone(), r = z.r, W = crewOf(z), E = EV[z.i], h = win ? 2 : 1, was = bond(z), k = z.i * 4 + z.f.lv, n = win ? 3 : 0, inBag = bag.length + n <= capOf(), at = ev.b || r; ev.st = 'done'; ev.s = null; evLeave();
+  if (n) { if (inBag) { for (let i = 0; i < n; i++) bag.push(k); hudBag(); } else if (z.f.lv) z.f.out[z.f.lv - 1] += n; else z.box += n; } z.love = min(999, z.love + h); const lv = bond(z), got = `하트 ${h}개${n ? `, ${ITEMS[k].name} ${n}개${inBag ? '' : '는 농장에'}` : ''}`; r.joy = 3.6; r.sig = ''; party(at.x, at.z, '#ff9fb8'); tap('buy');
+  if (lv > was) { r.up = 1; r.to = null; upLabel({ r, tint: '#ff9fb8' }, `친밀도 ${lv}!`); say(`${josa(W.n, '과', '와')} ${josa(BOND[lv - 1], '이', '가')} 됐어요! ${josa(W.n, '이', '가')} 새 이야기를 들려주고 싶어 해요`, 7); } else say(`${W.n}: ${win ? E.win : E.lose} (${got})`, 6);
+  dirty = true; putSig = '-'; autosave();
+}
+function stepEv(dt) {
+  evPick(); if (ev.back) { const z = evZone(), b = ev.b; if (!b) ev.back = 0; else if ((ev.back -= dt) > .01) evFace(b); else { ev.back = .01; if (evGo(b, dt, 6)) { z.r.x = b.x; z.r.z = b.z; z.r.to = null; ev.b = null; ev.back = 0; } } }
+  if (stormOn() && ev.b && !evOn()) { ev.b = null; ev.back = 0; } if (!evOn()) return; const z = evZone(), E = EV[ev.i];
+  if (stormOn() || canAct()) { evStop(); if (stormOn()) ev.b = null; return; } if (!E.out && !outside0()) return evStop('놀이를 멈췄어요. 다시 말을 걸면 처음부터 할 수 있어요'); if (E.stay && nearMe(ev.b.x, ev.b.z) > E.stay) return evStop('너무 멀리 와서 놀이를 멈췄어요. 다시 말을 걸면 처음부터 할 수 있어요');
+  E.step(ev.s, dt, z);
+}
+/* 놀이 창의 단추: 박자와 깨우기는 그 단추로 놀고, 나머지 놀이에서는 그만하는 단추가 된다 */
+function evPress() { if (!evOn() || paused) return; const E = EV[ev.i]; if (E.act) E.push(ev.s); else evStop('놀이를 그만뒀어요. 다시 말을 걸면 처음부터 할 수 있어요'); }
+const evBox = () => { if (!evOn()) return null; const E = EV[ev.i], s = ev.s; return { calm: !E.act, r: { name: E.name, label: E.label || '그만하기', text: () => E.text(s), bar: () => E.bar(s), now: () => !!E.now?.(s) } }; };
+function drawEv() {
+  const on = evOn() && playing && outside0Ev(), s = ev.s, i = on ? ev.i : -1, z = evZone(), t = time.value, p = me.g.position, Q = evProp, b = ev.b, L = i >= 0 && EV[i].spots?.(s, z) || [];
+  Q.arrows.forEach((m, k) => { const q = L[k]; m.visible = !!q; if (q) { m.position.set(q[0], q[2] + abs(sin(t * 4)) * .4, q[1]); m.rotation.y = t * 2; } });
+  Q.bowl.visible = i === 0 && s.to.some(q => !q.got); if (Q.bowl.visible) { Q.bowl.position.set(p.x, 2.3 * CH[ch].scale + .1 + sin(t * 4) * .05, p.z); Q.bowl.rotation.y = t; }
+  Q.egg.forEach((m, k) => { const e = i === 1 && s.eggs[k]; m.visible = !!e && !e.by; if (m.visible) { m.position.set(e.x, .12 + abs(sin(t * 3 + k)) * .08, e.z); m.rotation.y = t + k; m.scale.setScalar(1.25); } });
+  Q.note.visible = i === 2 && s.p > 0; if (Q.note.visible) { Q.note.position.set(b.x + .7, 2.5 + (t * .9 % 1) * .7, b.z); Q.note.material.opacity = 1 - (t * .9 % 1) * .7; Q.note.scale.x = 1.36; }
+  if (Q.calf) { Q.calf.visible = i === 3; if (i === 3) { Q.calf.position.set(s.x, s.v ? abs(sin(t * 11)) * .14 : 0, s.z); turn(Q.calf, s.got ? s.a : sin(t * .7) * 1.2, .03); } } Q.moo.visible = i === 3 && !s.got && t % 3 < 1.7; if (Q.moo.visible) Q.moo.position.set(s.x, 1.9 + sin(t * 5) * .06, s.z);
+  Q.zzz.visible = i === 4 && s.g < 1; if (Q.zzz.visible) { const k = t * .5 % 1; Q.zzz.position.set(b.x + .3 + k * .5, 1.1 + k * 1.1, b.z - 1); Q.zzz.material.opacity = 1 - k * .8; }
+  Q.bush.visible = i === 6 && !s.got; if (Q.bush.visible) { const w = max(0, sin(t * 1.9)) ** 6; Q.bush.position.set(b.x, 0, b.z); Q.bush.rotation.z = sin(t * 26) * .09 * w; } Q.giggle.visible = Q.bush.visible && t % 3.3 < 1.6; if (Q.giggle.visible) Q.giggle.position.set(b.x, 2 + sin(t * 6) * .07, b.z);
+  const m = Q.scarf; if (m.parent !== me.body) me.body.add(m); m.visible = ev.scarf > 0; if (m.visible) Q.sm.color.set(SCARF[ev.scarf - 1]);
+}
+/* 놀이하는 일꾼의 자세 */
+function poseEv(r, b, dt) {
+  const p = r.p, t = time.value; r.g.position.set(b.x, b.y || 0, b.z); r.g.visible = !b.hide; r.g.rotation.x = b.lie ? -PI / 2 : 0; if (b.lie) { r.g.rotation.y = 0; p.aL.rotation.x = p.aR.rotation.x = 0; p.body.scale.setScalar(1 + sin(t * 2) * .015); } else p.body.scale.setScalar(1);
+  if (b.sing) { r.g.position.y = abs(sin(t * 4.65)) * .12; p.aR.rotation.x = -2.1; p.aR.rotation.z = -.35; p.aL.rotation.x = -.6 + sin(t * 4.65) * .7; p.aL.rotation.z = -.6; p.body.rotation.z = sin(t * 2.33) * .12; } else if (!(r.joy > 0)) { p.aL.rotation.z = -.22; p.aR.rotation.z = .22; }
+  if (r.joy > 0 && !b.lie) { p.aL.rotation.x = p.aR.rotation.x = -2.5; r.g.position.y += abs(sin(t * 9)) * .2; }
+}
+const outside0Ev = () => !fun && !room && !home;
+/* 치트키: 이벤트 또는 이벤트_봄이 */
+const evCheat = w => { const m = /^이벤트(?:[_ ]?(\S+))?$/.exec(w); return m && (() => { const L = hired().filter(z => EV[z.i] && (EV[z.i].can?.(z) ?? 1)), z = m[1] ? L.find(z => CREW[z.i].n.split(' ')[0] === m[1].split(' ')[0]) : L[floor(Math.random() * L.length)]; if (!z) return m[1] ? '지금은 그 일꾼과 놀 수 없어요' : '먼저 농장에 일꾼을 불러 주세요'; if (stormOn()) return '폭풍이 지나간 뒤에 다시 입력해 주세요'; if (evOn()) evStop(); evCall(z); return `치트키 성공! ${josa(CREW[z.i].n, '이', '가')} 같이 놀고 싶어 해요`; }); };
+
 /* 가방에 있는 만큼 건넨다. 모자라면 다음에 이어서 가져다주면 되고, 다 채우면 바로 보상을 받는다 */
 function giveTo(z) {
   const q = jobOf(z), r = z.r, W = crewOf(z); if (!q || !boardOn() || stormOn()) return; let n = 0;
@@ -3036,7 +3180,7 @@ function install(z, k) { if (!(inv[k] > 0) || z.guard[k] || !hunts(k, z)) return
 /* 아래쪽 단추 줄: 장화 신기, 구름 기차 타기, 도구 설치. 첫 버튼은 E로도 누른다 */
 const rainy = () => playing && !paused && wx.k === 'rain' && boots.own && !boots.on && !fun && !room && !home && !sky2.ride;
 function wearBoots() { if (!rainy()) return; boots.on = 1; dirty = true; putSig = '-'; burst(me.g.position.x, .3, me.g.position.z, ['#ffd23e', '#9fd6f2'], 12, 2, 2.4); say('장화를 신었어요! 이제 빗길에서도 잘 걸을 수 있어요', 4); }
-const putList = () => [...giveNear().map(z => ['give' + z.i, `${crewOf(z).n}에게 가져다주기`, crewOf(z).face, () => giveTo(z)]), ...(giveNear().length ? [] : hired().filter(z => fresh(z) && crewNear(z)).slice(0, 1).map(z => ['talk' + z.i, `${josa(crewOf(z).n, '과', '와')} 이야기하기`, crewOf(z).face, () => openTalk(z)])), ...(rainy() ? [['boots', '장화 신기', FACE.boots, wearBoots]] : []), ...skyStops().map(q => ['go' + q.id, josa(q.name, '으로', '로'), '', () => skyRide(q)]), ...canPut().map(([z, k]) => [z.i + k, `${FOES[k].tool} 설치`, FACE['t' + k], () => install(z, k)]), ...(byTree() ? [['tree', '무지개 나무', FACE.fruit, openTree]] : []), ...(byBoard() ? [['jobs', '주문 게시판', '', openBoard]] : [])];
+const putList = () => evOn() && !fun && !room && !home ? [] : [...giveNear().map(z => ['give' + z.i, `${crewOf(z).n}에게 가져다주기`, crewOf(z).face, () => giveTo(z)]), ...hired().filter(z => evAsk(z) && crewNear(z)).map(z => ['ev' + z.i, `${josa(crewOf(z).n, '과', '와')} 놀기`, crewOf(z).face, () => openEv(z)]), ...(giveNear().length ? [] : hired().filter(z => fresh(z) && crewNear(z)).slice(0, 1).map(z => ['talk' + z.i, `${josa(crewOf(z).n, '과', '와')} 이야기하기`, crewOf(z).face, () => openTalk(z)])), ...(rainy() ? [['boots', '장화 신기', FACE.boots, wearBoots]] : []), ...skyStops().map(q => ['go' + q.id, josa(q.name, '으로', '로'), '', () => skyRide(q)]), ...canPut().map(([z, k]) => [z.i + k, `${FOES[k].tool} 설치`, FACE['t' + k], () => install(z, k)]), ...(byTree() ? [['tree', '무지개 나무', FACE.fruit, openTree]] : []), ...(byBoard() ? [['jobs', '주문 게시판', '', openBoard]] : [])];
 function hudPut() { const L = putList(), s = L.map(q => q[0]).join(); if (s === putSig) return; putSig = s; $('put').replaceChildren(...L.map(([, t, src, fn], i) => { const b = el('button', 'plate', t + (i || phone || innerWidth < 760 ? '' : ' (E)')); if (src) { const im = el('img'); im.src = src; im.alt = ''; b.prepend(im); } b.onclick = () => { fn(); c.focus({ preventScroll: true }); }; return b; })); }
 /* 작은 지도 */
 const MAPW = 66; let mapT = 0, moneyW = 0; const mapC = $('map'), mapG = mapC.getContext('2d');
@@ -3052,6 +3196,7 @@ function hudMap(dt) {
   if (angel.own) { g.fillStyle = '#ffd23e'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(u(angel.x), w(angel.z), 6, 0, 7); g.fill(); g.stroke(); }
   if (drake.own) { g.fillStyle = '#3fb87a'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(u(drake.x), w(drake.z), 6, 0, 7); g.fill(); g.stroke(); }
   if (sunday()) { g.font = '30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🎡', u(-12.95), W - 20); g.fillText('♨️', u(12.95), W - 20); if (advOpen()) g.fillText('🌈', u(FOOT[0]), w(FOOT[1] - 2)); }
+  { const L = evOn() ? (EV[ev.i].spots?.(ev.s, evZone()) || []) : ev.i >= 0 && evAsk(evZone()) ? [[evZone().r.x, evZone().r.z]] : []; g.font = '34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [x, z] of L) { g.fillStyle = '#d8406c'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(u(x), w(z), 14, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#ffe066'; g.fillText('★', u(x), w(z) + 1); } }
   if (stormOn()) { const [x, z] = torPos(); g.strokeStyle = '#59626f'; g.lineWidth = 5; g.beginPath(); for (let a = 0; a < 16; a += .4) g.lineTo(clamp(u(x), 14, W - 14) + cos(a + time.value * 5) * a, clamp(w(z), 14, W - 14) + sin(a + time.value * 5) * a); g.stroke(); }
   for (const e of foes) if (e.mode !== 'flee') { g.fillStyle = '#e5402e'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(clamp(u(e.g.position.x), 8, W - 8), clamp(w(e.g.position.z), 8, W - 8), 8, 0, 7); g.fill(); g.stroke(); }
   const spot = tut.on ? tut.at && tut.spot : land.hint; if (spot) { const R = 9 + sin(time.value * 6) * 3; g.fillStyle = '#ffb01f'; g.strokeStyle = '#8a3414'; g.lineWidth = 4; g.beginPath(); g.arc(clamp(u(spot.x), 14, W - 14), clamp(w(spot.z), 14, W - 14), R, 0, 7); g.fill(); g.stroke(); mapT = .05; }
@@ -3094,19 +3239,20 @@ function beast(z, b, dt) {
 }
 /* 일꾼의 말풍선: 부탁한 물건과 남은 개수를 번갈아 보여 주고, 다 받으면 고맙다고 한다 */
 function crewBubble(z) {
-  const r = z.r, b = r.b, C = canTurn(z), q = boardOn() && playing ? jobOf(z) : null, L = q ? q.it.filter(d => d[2] < d[1]) : [], ty = r.joy > 0 && !q && r.sig !== '-', nu = !ty && fresh(z); if (nu) L.push(null); b.s.visible = r.g.visible && !(r.up > 0) && (ty || L.length > 0); if (!b.s.visible) return;
-  b.s.position.set(r.g.position.x, r.g.position.y + (r.form && crewOf(z).tall || 2.35) * (crewOf(z).k) + (q && jobHand(q) ? abs(sin(time.value * 5)) * .2 : 0), r.g.position.z); const d = ty ? null : L[floor(time.value / 2) % L.length], s = ty ? '♥' : !d ? C ? '비밀' : '말' : d[0] + '/' + (d[1] - d[2]); if (s === r.sig) return; r.sig = s;
-  if (d) return bubble({ b, type: d[0], want: d[1] - d[2] });
-  const g = b.c.getContext('2d'); g.clearRect(0, 0, 208, 144); g.fillStyle = '#fff6dc'; g.strokeStyle = '#e8638a'; g.lineWidth = 7; g.beginPath(); g.roundRect(8, 8, 192, 96, 34); g.fill(); g.stroke(); g.beginPath(); g.moveTo(88, 101); g.lineTo(104, 132); g.lineTo(120, 101); g.fill(); g.stroke(); g.fillRect(91, 92, 26, 12); g.fillStyle = '#d8406c'; g.font = '40px Jua,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; if (!ty) g.font = '54px Jua,sans-serif'; g.fillText(ty ? '고마워요!' : C ? '비밀!' : '이야기!', 104, 58, 176); b.t.needsUpdate = true;
+  const r = z.r, b = r.b, C = canTurn(z), q = boardOn() && playing ? jobOf(z) : null, L = q ? q.it.filter(d => d[2] < d[1]) : [], ty = r.joy > 0 && !q && r.sig !== '-', nu = !ty && fresh(z); if (nu) L.push(null); if (!ty && playing && evAsk(z)) L.unshift('ev'); b.s.visible = r.g.visible && !(r.up > 0) && (ty || L.length > 0); if (!b.s.visible) return;
+  b.s.position.set(r.g.position.x, r.g.position.y + (r.form && crewOf(z).tall || 2.35) * (crewOf(z).k) + (q && jobHand(q) || L[0] === 'ev' ? abs(sin(time.value * 5)) * .2 : 0), r.g.position.z); const d = ty ? null : L[floor(time.value / 2) % L.length], s = ty ? '♥' : d === 'ev' ? '놀이' : !d ? C ? '비밀' : '말' : d[0] + '/' + (d[1] - d[2]); if (s === r.sig) return; r.sig = s;
+  if (d && d !== 'ev') return bubble({ b, type: d[0], want: d[1] - d[2] });
+  const g = b.c.getContext('2d'); g.clearRect(0, 0, 208, 144); g.fillStyle = '#fff6dc'; g.strokeStyle = '#e8638a'; g.lineWidth = 7; g.beginPath(); g.roundRect(8, 8, 192, 96, 34); g.fill(); g.stroke(); g.beginPath(); g.moveTo(88, 101); g.lineTo(104, 132); g.lineTo(120, 101); g.fill(); g.stroke(); g.fillRect(91, 92, 26, 12); g.fillStyle = '#d8406c'; g.font = '40px Jua,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; if (!ty) g.font = '54px Jua,sans-serif'; g.fillText(ty ? '고마워요!' : d ? '놀아요!' : C ? '비밀!' : '이야기!', 104, 58, 176); b.t.needsUpdate = true;
 }
 function poseRobot(z, dt) {
-  stepForm(z); const r = z.r, p = r.p, k = crewOf(z).k, me2 = me.g.position; r.act = max(0, (r.act || 0) - dt * 3); r.joy = max(0, r.joy - dt); let v = paused ? 0 : r.v;
+  stepForm(z); const r = z.r, p = r.p, k = crewOf(z).k, me2 = me.g.position; r.act = max(0, (r.act || 0) - dt * 3); r.joy = max(0, r.joy - dt); const E = evBody(z); let v = paused ? 0 : E ? E.v : r.v; r.g.rotation.x = 0;
   /* 비상태세: 공장 안으로 뛰어 들어간다 */
   if (sheltered()) { const dx = z.cx - r.x, dz = z.cz - 4.3 - r.z, d = hypot(dx, dz); r.to = null; r.g.visible = d > .3; if (d > .3) { r.x += dx / d * min(d, 5 * dt); r.z += dz / d * min(d, 5 * dt); r.a = Math.atan2(dx, dz); v = 5; } } else r.g.visible = true;
   r.g.position.set(r.x, abs(r.x - z.x) < 5.2 && abs(r.z - z.z) < 3.3 ? z.kind === 'p' ? .3 : .1 : 0, r.z); r.g.scale.setScalar(k * upSize(r)); shineRobot(r); walk(p, v, dt);
-  const near = !room && !home && !fun && hypot(me2.x - r.x, me2.z - r.z) < 3.2; if (r.up > 0) turn(r.g, sin(time.value * 9) * .22, dt); else if (v) turn(r.g, r.a, dt); else if (near || r.joy > 0) turn(r.g, Math.atan2(me2.x - r.x, me2.z - r.z), dt);
+  const near = !room && !home && !fun && hypot(me2.x - r.x, me2.z - r.z) < 3.2; if (E) turn(r.g, E.a, dt); else if (r.up > 0) turn(r.g, sin(time.value * 9) * .22, dt); else if (v) turn(r.g, r.a, dt); else if (near || r.joy > 0) turn(r.g, Math.atan2(me2.x - r.x, me2.z - r.z), dt);
   if (r.joy > 0 || r.up > 0) { const h = abs(sin(time.value * 9)); r.g.position.y += r.up > 0 ? 0 : h * .28 * min(1, r.joy); p.aL.rotation.x = p.aR.rotation.x = -2.5 - h * .3; } else if (r.act > 0) { const s = sin(r.act * PI); p.aL.rotation.x = p.aR.rotation.x = -1.1 * s; p.body.rotation.x += .35 * s; }
   if (r.star) { if (r.form) rideSky(z, dt, near); else { r.star.visible = false; r.air = 0; } } else if (r.form) r.forms[1].cape.rotation.x = .1 + min(1, p.v / 3) * .5 + sin(time.value * (v ? 8 : 2.2)) * .05;
+  if (E) { poseEv(r, E, dt); r.posed = 1; } else if (r.posed) { r.posed = 0; p.body.scale.setScalar(1); p.aL.rotation.z = -.22; p.aR.rotation.z = .22; }
   crewBubble(z); const b = z.bot; if (r.lv < 2) return; if (!(b.up > 0)) { const dx = z.cx - 2.75 - b.x, dz = z.cz - 3.4 - b.z, d = hypot(dx, dz); if (d > .05 && !paused) { const m = min(d, 3 * dt); b.x += dx / d * m; b.z += dz / d * m; turn(b.g, Math.atan2(dx, dz), dt); } else turn(b.g, 0, dt); } else turn(b.g, sin(time.value * 9) * .22, dt);
   b.g.position.set(b.x, abs(b.x - z.x) < 5.2 && abs(b.z - z.z) < 3.3 ? z.kind === 'p' ? .3 : .1 : 0, b.z); b.g.scale.setScalar(1.05 * upSize(b)); shineRobot(b); b.head.position.y = .82 + sin(time.value * 5 + z.i) * .015; b.head.rotation.y = z.b.busy ? sin(time.value * 3) * .6 : sin(time.value * 1.1 + z.i) * .35;
 }
@@ -3169,6 +3315,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape') { if (openId) close(); else if (playing) open('menu'); return; }
   if (openId || !playing) return; if (e.ctrlKey || e.metaKey) { if (e.code === 'KeyS') { e.preventDefault(); saveFile(); } return; }
   if (e.code === 'Space' && fun) { e.preventDefault(); if (!e.repeat) funAct(); return; }
+  if (e.code === 'Space' && evOn() && EV[ev.i].act) { e.preventDefault(); if (!e.repeat) evPress(); return; }
   if (e.code === 'Space' && canAct()) { e.preventDefault(); if (!e.repeat) wxAct(); return; }
   if (MOVE.test(e.code)) { key.add(e.code); e.preventDefault(); } else if (e.code === 'KeyE' && !e.repeat) { const q = putList()[0]; if (q) q[3](); }
 });
@@ -3228,14 +3375,14 @@ function slotCards(m = null) {
 }
 /* 같은 칸을 다른 창에서도 열면 나중에 연 창만 저장한다 */
 addEventListener('storage', e => { if (ONLINE && playing && !demo && slot >= 0 && e.key === shelf.key(slot)) { slot = -1; say('같은 게임이 다른 창에서도 열려 있어요. 이 창에서는 더 이상 저장되지 않아요', 6); } });
-const pack = () => ({ game: 'ranch', v: 4, at: new Date().toISOString(), ch: fun ? fun.back : ch, money, cd, clock, day, trip, clerks: SHOPS.map(s => s.hired ? 1 : 0), dogs: dogs.n, buff: { ...buff }, rainbow: [rain.n, Math.round(rain.t * 10) / 10], vip: vip.st === 'come' || vip.st === 'wait' ? clock : vip.at, foes: [...foes.filter(e => e.mode !== 'flee').map(e => [e.k, clock]), ...plan], play, x: fun ? fun.w.gate[0] : sky2.ride ? sky2.ride.b.x : home ? house.door.x : room ? room.door.x : me.g.position.x, z: fun ? fun.w.gz ?? 25.4 : sky2.ride ? sky2.ride.b.z : home ? house.door.z + .35 : room ? room.door.z + 1.05 : me.g.position.z, bag: [...bag], stock: stock.map((n, i) => n + sum(TRK.list.map(T => T.load[i] || 0))), trucks: TRK.n, weather: { k: wx.k, t: wx.t, done: wx.done, fail: wx.fail }, learned, jobs: board.list.map(q => q ? [q.pay, ...q.it.map(d => [...d]), q.w] : 0), jobday: board.day, crew: ZONES.map(z => [z.love, z.heard, z.gift]), tut: tut.on && !tut.end ? [tut.step + 1, tut.z] : 0, house: house.lv, part: house.part, quest: { ...quest }, boots: [boots.own, boots.on], drake: drake.own, angel: angel.own, statue: colossus.who === null ? null : { who: colossus.who, name: colossus.name }, next: { ...tomorrow }, inv: { ...inv }, zones: ZONES.map(z => ({ id: z.id, o: z.o ? 1 : 0, robot: z.r.lv, factory: z.f.lv, box: z.box, inq: z.f.inq + sum(z.f.q) + z.f.prog.filter(v => v > 0).length, q: [...z.f.q], out: [...z.f.out], acc: z.acc, rest: Math.round((z.rest || 0) * 10) / 10, t: z.cells.map(c => Math.round(c.t * 1000) / 1000), n: z.cells.map(c => c.n), guard: FK.filter(k => z.guard[k]) })) });
+const pack = () => ({ game: 'ranch', v: 4, at: new Date().toISOString(), ch: fun ? fun.back : ch, money, cd, clock, day, trip, clerks: SHOPS.map(s => s.hired ? 1 : 0), dogs: dogs.n, buff: { ...buff }, rainbow: [rain.n, Math.round(rain.t * 10) / 10], vip: vip.st === 'come' || vip.st === 'wait' ? clock : vip.at, foes: [...foes.filter(e => e.mode !== 'flee').map(e => [e.k, clock]), ...plan], play, x: fun ? fun.w.gate[0] : sky2.ride ? sky2.ride.b.x : home ? house.door.x : room ? room.door.x : me.g.position.x, z: fun ? fun.w.gz ?? 25.4 : sky2.ride ? sky2.ride.b.z : home ? house.door.z + .35 : room ? room.door.z + 1.05 : me.g.position.z, bag: [...bag], stock: stock.map((n, i) => n + sum(TRK.list.map(T => T.load[i] || 0))), trucks: TRK.n, weather: { k: wx.k, t: wx.t, done: wx.done, fail: wx.fail }, learned, jobs: board.list.map(q => q ? [q.pay, ...q.it.map(d => [...d]), q.w] : 0), jobday: board.day, crew: ZONES.map(z => [z.love, z.heard, z.gift]), ev: [ev.day, ev.i, ev.st === 'done' ? 1 : 0, ev.scarf], tut: tut.on && !tut.end ? [tut.step + 1, tut.z] : 0, house: house.lv, part: house.part, quest: { ...quest }, boots: [boots.own, boots.on], drake: drake.own, angel: angel.own, statue: colossus.who === null ? null : { who: colossus.who, name: colossus.name }, next: { ...tomorrow }, inv: { ...inv }, zones: ZONES.map(z => ({ id: z.id, o: z.o ? 1 : 0, robot: z.r.lv, factory: z.f.lv, box: z.box + (ev.i === z.i && ev.s && z.i === 5 ? ev.s.n : 0), inq: z.f.inq + sum(z.f.q) + z.f.prog.filter(v => v > 0).length, q: [...z.f.q], out: [...z.f.out], acc: z.acc, rest: Math.round((z.rest || 0) * 10) / 10, t: z.cells.map(c => Math.round(c.t * 1000) / 1000), n: z.cells.map(c => c.n), guard: FK.filter(k => z.guard[k]) })) });
 /* 파일은 사람이 고쳤거나 깨졌을 수 있으므로 값을 하나씩 확인해서 받아들인다 */
 function unpack(text) {
   const d = JSON.parse(text); if (d?.game !== 'ranch' || d.v !== 4 || !Array.isArray(d.zones)) throw new Error('format');
   const num = (v, a, b, or = a) => Number.isFinite(v) ? clamp(v, a, b) : or, int = (v, a, b, or) => floor(num(v, a, b, or)), arr = v => Array.isArray(v) ? v : [];
   /* 버전 7까지의 저장: 로봇 3단계는 컨테이너 로봇과 트럭 로봇 한 대로 바꾼다. 요일은 월요일부터 시작한다 */
   const old3 = d.zones.some(q => q?.o && int(q.robot, 0, 3) === 3), day = int(d.day, 0, 1e7);
-  return { jobs: [0, 1, 2].map(i => { const q = arr(arr(d.jobs)[i]), old = q.length === 3 && !Array.isArray(q[1]), it = (old ? [[q[0], q[2], q[1]]] : q.slice(1, 4).map(arr)).filter(e => Number.isInteger(e[0]) && e[0] >= 0 && e[0] < ITEMS.length && int(e[1], 0, 60) >= 5).map(e => { const a = int(e[1], 0, 60); return [e[0], a, int(e[2], 0, a)]; }); const w = q[q.length - 1]; return it.length ? { it, w: !old && Number.isInteger(w) && w >= 0 && w < CREW.length ? w : -1, pay: old ? it[0][1] * ITEMS[it[0][0]].val * 2 : int(q[0], 0, 9999999) } : null; }), jobday: int(d.jobday, -1, day), crew: CREW.map((_, i) => { const q = arr(arr(d.crew)[i]); return [int(q[0], 0, 999), int(q[1], 0, 6), int(q[2], -9, day)]; }), tut: [int(arr(d.tut)[0], 0, 9), int(arr(d.tut)[1], 0, 7)], day, trip: d.trip === day ? day : -1, clerks: [0, 1].map(i => int(arr(d.clerks)[i], 0, 1)), dogs: int(d.dogs, 0, 2), buff: { park: int(d.buff?.park, 0, day + WEEK), spa: int(d.buff?.spa, 0, day + WEEK) }, rainbow: [int(arr(d.rainbow)[0], 0, FRUITMAX), num(arr(d.rainbow)[1], 0, FRUITT)], vip: num(d.vip, -1, 150), foes: Array.isArray(d.foes) ? d.foes.filter(q => Array.isArray(q) && Object.hasOwn(FOES, q[0]) && Number.isFinite(q[1])).slice(0, 14).map(q => [q[0], clamp(q[1], 0, 150)]).sort((a, b) => a[1] - b[1]) : null, ch: int(d.ch, 0, 4), money: num(d.money, 0, 1e12), cd: num(d.cd, 0, 60), clock: num(d.clock, 0, 149.9), play: num(d.play, 0, 1e9), x: num(d.x, -LIM, LIM, 0), z: num(d.z, -NLIM, LIM, 5.6), part: int(d.house, 1, TOPLV) > 11 && int(d.house, 1, TOPLV) < TOPLV ? int(d.part, 0, 3) : 0, quest: { vip: int(d.quest?.vip, 0, 1e6), storm: int(d.quest?.storm, 0, 1e6) }, boots: [0, 1].map(i => int(arr(d.boots)[i], 0, 1)), drake: int(d.drake, 0, 1), angel: int(d.angel, 0, 1), statue: d.statue && typeof d.statue.name === 'string' && d.statue.name.trim() ? { who: int(d.statue.who, 0, 4), name: [...d.statue.name.trim()].slice(0, 8).join('') } : null, next: d.next && Object.hasOwn(WX, d.next.k) && d.next.day === day + 1 ? { day: day + 1, k: d.next.k } : null, bag: arr(d.bag).filter(t => Number.isInteger(t) && t >= 0 && t < ITEMS.length).slice(0, 300), stock: ITEMS.map((_, i) => int(arr(d.stock)[i], 0, 1e6)), trucks: max(int(d.trucks, 0, 4), old3 ? 1 : 0), weather: { k: Object.hasOwn(WX, d.weather?.k) ? d.weather.k : 'clear', t: num(d.weather?.t, 0, 1e4), done: !!d.weather?.done, fail: !!d.weather?.fail }, learned: int(d.learned, 0, 3), house: int(d.house, 1, TOPLV), inv: Object.fromEntries(FK.map(k => [k, int(d.inv?.[k], 0, 99)])), zones: ZONES.map(z => { const s = d.zones.find(q => q?.id === z.id) || {}; return { o: s.o ? 1 : 0, robot: s.o ? int(s.robot, 0, 2) : 0, factory: s.o ? int(s.factory, 0, 3) : 0, box: int(s.box, 0, 1e6), inq: int(s.inq, 0, 1e6), q: [0, 1, 2].map(i => int(arr(s.q)[i], 0, 1e6)), out: [0, 1, 2].map(i => int(arr(s.out)[i], 0, 1e6)), acc: num(s.acc, 0, 5), rest: s.o && z.kind === 'a' ? num(s.rest, 0, REST) : 0, t: z.cells.map((_, i) => num(arr(s.t)[i], -1, 1)), n: z.cells.map((_, i) => int(arr(s.n)[i], 1, 4, 2)), guard: arr(s.guard).filter(k => FOES[k] && hunts(k, z)) }; }) };
+  return { jobs: [0, 1, 2].map(i => { const q = arr(arr(d.jobs)[i]), old = q.length === 3 && !Array.isArray(q[1]), it = (old ? [[q[0], q[2], q[1]]] : q.slice(1, 4).map(arr)).filter(e => Number.isInteger(e[0]) && e[0] >= 0 && e[0] < ITEMS.length && int(e[1], 0, 60) >= 5).map(e => { const a = int(e[1], 0, 60); return [e[0], a, int(e[2], 0, a)]; }); const w = q[q.length - 1]; return it.length ? { it, w: !old && Number.isInteger(w) && w >= 0 && w < CREW.length ? w : -1, pay: old ? it[0][1] * ITEMS[it[0][0]].val * 2 : int(q[0], 0, 9999999) } : null; }), jobday: int(d.jobday, -1, day), crew: CREW.map((_, i) => { const q = arr(arr(d.crew)[i]); return [int(q[0], 0, 999), int(q[1], 0, 6), int(q[2], -9, day)]; }), ev: [int(arr(d.ev)[0], -1, day), int(arr(d.ev)[1], -1, 7), int(arr(d.ev)[2], 0, 1), int(arr(d.ev)[3], 0, SCARF.length)], tut: [int(arr(d.tut)[0], 0, 9), int(arr(d.tut)[1], 0, 7)], day, trip: d.trip === day ? day : -1, clerks: [0, 1].map(i => int(arr(d.clerks)[i], 0, 1)), dogs: int(d.dogs, 0, 2), buff: { park: int(d.buff?.park, 0, day + WEEK), spa: int(d.buff?.spa, 0, day + WEEK) }, rainbow: [int(arr(d.rainbow)[0], 0, FRUITMAX), num(arr(d.rainbow)[1], 0, FRUITT)], vip: num(d.vip, -1, 150), foes: Array.isArray(d.foes) ? d.foes.filter(q => Array.isArray(q) && Object.hasOwn(FOES, q[0]) && Number.isFinite(q[1])).slice(0, 14).map(q => [q[0], clamp(q[1], 0, 150)]).sort((a, b) => a[1] - b[1]) : null, ch: int(d.ch, 0, 4), money: num(d.money, 0, 1e12), cd: num(d.cd, 0, 60), clock: num(d.clock, 0, 149.9), play: num(d.play, 0, 1e9), x: num(d.x, -LIM, LIM, 0), z: num(d.z, -NLIM, LIM, 5.6), part: int(d.house, 1, TOPLV) > 11 && int(d.house, 1, TOPLV) < TOPLV ? int(d.part, 0, 3) : 0, quest: { vip: int(d.quest?.vip, 0, 1e6), storm: int(d.quest?.storm, 0, 1e6) }, boots: [0, 1].map(i => int(arr(d.boots)[i], 0, 1)), drake: int(d.drake, 0, 1), angel: int(d.angel, 0, 1), statue: d.statue && typeof d.statue.name === 'string' && d.statue.name.trim() ? { who: int(d.statue.who, 0, 4), name: [...d.statue.name.trim()].slice(0, 8).join('') } : null, next: d.next && Object.hasOwn(WX, d.next.k) && d.next.day === day + 1 ? { day: day + 1, k: d.next.k } : null, bag: arr(d.bag).filter(t => Number.isInteger(t) && t >= 0 && t < ITEMS.length).slice(0, 300), stock: ITEMS.map((_, i) => int(arr(d.stock)[i], 0, 1e6)), trucks: max(int(d.trucks, 0, 4), old3 ? 1 : 0), weather: { k: Object.hasOwn(WX, d.weather?.k) ? d.weather.k : 'clear', t: num(d.weather?.t, 0, 1e4), done: !!d.weather?.done, fail: !!d.weather?.fail }, learned: int(d.learned, 0, 3), house: int(d.house, 1, TOPLV), inv: Object.fromEntries(FK.map(k => [k, int(d.inv?.[k], 0, 99)])), zones: ZONES.map(z => { const s = d.zones.find(q => q?.id === z.id) || {}; return { o: s.o ? 1 : 0, robot: s.o ? int(s.robot, 0, 2) : 0, factory: s.o ? int(s.factory, 0, 3) : 0, box: int(s.box, 0, 1e6), inq: int(s.inq, 0, 1e6), q: [0, 1, 2].map(i => int(arr(s.q)[i], 0, 1e6)), out: [0, 1, 2].map(i => int(arr(s.out)[i], 0, 1e6)), acc: num(s.acc, 0, 5), rest: s.o && z.kind === 'a' ? num(s.rest, 0, REST) : 0, t: z.cells.map((_, i) => num(arr(s.t)[i], -1, 1)), n: z.cells.map((_, i) => int(arr(s.n)[i], 1, 4, 2)), guard: arr(s.guard).filter(k => FOES[k] && hunts(k, z)) }; }) };
 }
 async function write() { writing = true; try { const w = await file.createWritable(); await w.write(JSON.stringify(pack())); await w.close(); dirty = false; autoT = 0; } finally { writing = false; } }
 const fname = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `목장게임_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.json`; };
@@ -3267,7 +3414,7 @@ addEventListener('beforeunload', e => { if (ONLINE) autosave(); if (playing && !
 function reset(d, opt = {}) {
   if (fun) { fun.ride?.r.stop?.(); fun.w.g.visible = false; heroes.forEach(h => { h.g.visible = false; h.g.rotation.set(0, 0, 0); }); basket.visible = true; fun = null; } room = null; inn.g.visible = false; home = null; mansion.root.visible = false;
   day = d?.day ?? opt.day ?? 0; trip = d?.trip ?? -1; buff.park = d?.buff.park ?? 0; buff.spa = d?.buff.spa ?? 0; rain.n = d?.rainbow[0] ?? (opt.demo ? 1 : 0); rain.t = d?.rainbow[1] ?? 0; rain.arm = rain.show = 0; adv.drop = null; adv.got = 0; bow.t = 9; doorArm = false; upfx.z = null; upfx.g.visible = false;
-  demo = !!opt.demo; bag = []; late = 0; stock.fill(0); key.clear(); vel.set(0, 0, 0); hold = 0; holdZ = null; edge.flash = 0; armed = true; noteT = 0; autoT = 0; dirty = false; trail = null; errand = null; putSig = '-'; onPad = null; padZone = null;
+  demo = !!opt.demo; bag = []; late = 0; stock.fill(0); key.clear(); vel.set(0, 0, 0); hold = 0; holdZ = null; edge.flash = 0; armed = true; noteT = 0; autoT = 0; dirty = false; trail = null; errand = null; putSig = '-'; onPad = null; padZone = null; evReset(d?.ev);
   for (const a of air) scene.remove(a.m); air.length = 0; for (const e of [...foes]) dropFoe(e);
   money = d?.money ?? opt.money ?? 350; shown = money; $('money').querySelector('b').textContent = cash(money); cd = d?.cd ?? 0; clock = d?.clock ?? opt.clock ?? 0; play = d?.play ?? 0; learned = d?.learned ?? (demo ? 3 : 0);
   house.lv = d?.house ?? opt.house ?? 1; house.part = d?.part ?? opt.part ?? 0; quest.vip = d?.quest.vip ?? 0; quest.storm = d?.quest.storm ?? 0; boots.own = d?.boots[0] ?? (demo ? 1 : 0); drake.own = d?.drake ?? 0; angel.own = d?.angel ?? 0; angel.x = angel.hx; angel.z = angel.hz; drake.x = d?.x ?? -4.6; drake.z = d?.z ?? 5; setStatue(d?.statue || null); sky2.ride = null; sky2.at = null; house.show = 1; refreshHouse(); for (const k of FK) inv[k] = d?.inv?.[k] ?? opt.inv ?? 0;
@@ -3448,6 +3595,7 @@ const guide = (() => {
     robot: ['일꾼과 로봇', () => [
       p('농장마다 일꾼을 한 명씩 부를 수 있어요. 일꾼은 농작물과 동물을 돌보고, 로봇은 물건을 만들고 날라 줘요. 일꾼과 로봇, 알바생이 모두 있으면 심기부터 팔기까지 저절로 돼요.'),
       fold(title('일꾼을 소개할게요', '농장마다 다른 일꾼이 와요'), () => h('div', 'gc', shows().map(z => h('div', 'gk', pic(CREW[z.i].face, 'gface'), h('b', '', CREW[z.i].n), h('em', '', `${z.name} 농장`), h('span', '', CREW[z.i].who))))),
+      fold(title('일꾼과 놀기', '친밀도가 3이 되면 같이 놀 수 있어요'), () => [p('하루에 한 명이 같이 놀자고 불러요. 지도에서 별이 있는 곳으로 가서 머리 위에 “놀아요!”가 뜬 일꾼에게 말을 걸어 보세요.'), h('div', 'gc', shows().filter(z => EV[z.i]).map(z => h('div', 'gk', pic(CREW[z.i].face, 'gface'), h('b', '', EV[z.i].name), h('em', '', CREW[z.i].n), h('span', '', EV[z.i].about)))), list('이기거나 성공하면 하트 2개와 농장의 물건 3개를 받아요. 져도 하트 1개를 받아요', '놀지 않아도 잃는 것은 없어요. 노는 동안에도 농장 일은 그대로 돼요', '솜이 할머니가 떠 준 목도리는 캐릭터가 계속 두르고 다녀요')]),
       fold(title('친밀도', '부탁을 들어주면 일꾼과 친해져요'), () => [p('어려운 부탁일수록 하트를 많이 받아요. 하트가 모이면 친밀도가 오르고, 일꾼이 더 다정하게 긴 이야기를 들려줘요. 일꾼을 누르면 이야기를 나눌 수 있어요.'), table('부탁의 난이도', ['난이도', '부탁하는 물건', '하트'], [1, 2, 3].map(n => [HARD[n], `${n}가지`, `${HEART[n]}개`])), table('친밀도', ['친밀도', '사이', '필요한 하트'], BOND.map((b, i) => [`${i + 1}`, b, i ? `${LOVE[i] - LOVE[i - 1]}개 더` : '없음'])), list('친밀도가 3이 되면 일꾼이 일주일에 한 번 농장의 물건을 선물로 줘요', '친밀도는 저절로 내려가지 않아요. 부탁은 천천히 들어줘도 돼요', ...(topLv >= TOPLV ? ['집이 레벨 15이고 친밀도가 5가 되면, 복길 할아버지와 별하가 숨겨 온 비밀을 들려줘요. 이야기를 끝까지 들어 주세요'] : []))]),
       h('div', 'gc', [['일꾼', '심고 거두기', '씨앗을 심거나 먹이를 주고, 거둔 것을 공장 앞에 쌓아 줘요. 가끔 물건을 부탁하기도 해요'], ['컨테이너 로봇', '제품 만들기', '거둔 것으로 제품을 만들고, 다 만든 제품을 공장 앞으로 꺼내 줘요. 공장과 일꾼이 먼저 있어야 해요'], ['트럭 로봇', '실어 나르기', '농장을 돌면서 물건을 판매처까지 실어다 줘요'], ...(topLv >= PIXLV ? [['트럭 요정', '환상종 나르기', '황금 복숭아와 유니콘 농장의 물건만 맡아서 하늘로 날아다녀요. 집이 레벨 13이 되면 찾아와요']] : [])].map(([a, b, t], i) => h('div', 'gk', i ? bot(i + 1) : pic(CREW[0].face, 'gface'), h('b', '', a), h('em', '', b), h('span', '', t)))),
       table('농장마다 다른 일꾼과 로봇 값', ['농장', ...BOTS], shows().map(z => [h('span', 'gn', icon(z.i * 4), z.name), ...[0, 1].map(l => W(robotCost(z, l)))])),
@@ -3523,7 +3671,7 @@ const homeCheat = w => { const m = /^집[_ ]?(\d{1,3})$/.exec(w); return m && ((
   const n = +m[1], inside = !!home; if (n < 1 || n > TOPLV) return `집 레벨은 1부터 ${TOPLV}까지 고를 수 있어요`; if (fun) return '먼저 목장으로 돌아가 주세요'; if (n === house.lv && !house.part) return `지금 레벨 ${n} 집에 살고 있어요`;
   const T = `치트키 성공! 레벨 ${n} 집으로 바뀌었어요`; begin(unpack(JSON.stringify({ ...pack(), house: n, part: 0 })), { demo }); if (inside) enterHome(); say(T, 4); return T; }); };
 const CHEATS = { '일요일': dayCheat, '특별손님': () => { if (sunday()) return '일요일에는 손님이 오지 않아요'; if (vip.st) return 'VIP가 이미 와 있어요'; callVip(); return '치트키 성공! VIP가 오고 있어요'; }, '동물': () => { const ks = FK.filter(k => ZONES.some(z => z.o && hunts(k, z))); if (!ks.length || sunday()) return '지금은 동물이 나타날 수 없어요'; plan.unshift([ks[floor(Math.random() * ks.length)], 0]); return '치트키 성공! 동물이 나타나요'; }, '맑음': wxCheat('clear'), '비': wxCheat('rain'), '눈': wxCheat('snow'), '무더위': wxCheat('heat'), '폭풍': wxCheat('storm'), ...Object.fromEntries([...WDAY].map((d, i) => ['요일_' + d, goDay(i)])), '시간_낮': goTime(0, '낮'), '시간_노을': goTime(DAY[0][2], '노을'), '시간_밤': goTime(DAY[0][2] + DAY[1][2], '밤'), ...Object.fromEntries(FK.map(k => ['동물_' + FOES[k].name, callFoe(k)])), ...Object.fromEntries(Object.keys(WX).map(k => ['날씨_' + WX[k][1], wxCheat(k)])), '집레벨업': () => { if (house.lv >= TOPLV) return '이미 가장 높은 레벨이에요'; if (home || room || fun) return '밖으로 나가서 다시 해 주세요'; house.part = 3; upHouse(); PADS.forEach(q => { q.key = ''; }); return `치트키 성공! 집이 레벨 ${house.lv}이 됐어요`; }, '무지개열매': () => { if (rain.n >= FRUITMAX) return `무지개 열매는 ${FRUITMAX}개까지만 모을 수 있어요`; rain.n++; putSig = '-'; return `치트키 성공! 무지개 열매가 ${rain.n}개가 됐어요`; }, '돈많이': () => { money = min(1e12, money + 1e6); return '치트키 성공! 100만 원을 받았어요'; }, '돈많이많이많이': () => { money = min(1e12, money + 1e9); return '치트키 성공! 10억 원을 받았어요'; } };
-$('cheat').onsubmit = e => { e.preventDefault(); const i = $('cheat-in'), w = i.value.normalize('NFC').trim(), f = CHEATS[w.toLowerCase() === 'vip' ? '특별손님' : w] || homeCheat(w) || loveCheat(w); if (!f) return menuNote(i.value.trim() ? '없는 치트키예요. 띄어쓰기 없이 정확히 입력해 주세요' : '치트키를 먼저 입력해 주세요'); const m = f(); i.value = ''; menuNote(m); if (m.includes('100만')) say(m, 3); dirty = true; autosave(); };
+$('cheat').onsubmit = e => { e.preventDefault(); const i = $('cheat-in'), w = i.value.normalize('NFC').trim(), f = CHEATS[w.toLowerCase() === 'vip' ? '특별손님' : w] || homeCheat(w) || loveCheat(w) || evCheat(w); if (!f) return menuNote(i.value.trim() ? '없는 치트키예요. 띄어쓰기 없이 정확히 입력해 주세요' : '치트키를 먼저 입력해 주세요'); const m = f(); i.value = ''; menuNote(m); if (m.includes('100만')) say(m, 3); dirty = true; autosave(); };
 $('m-go').onclick = close; $('m-save').onclick = () => saveFile(true); $('m-load').onclick = loadFile; $('m-title').onclick = () => { autosave(); if (dirty && !demo && !leaving) { leaving = 1; $('m-title').textContent = '저장하지 않고 끝내기'; return menuNote('저장하지 않고 끝내면 지금까지 한 것이 사라져요'); } startBye(); };
 $('by-go').onclick = () => endBye(false); $('by-back').onclick = () => endBye(true);
 for (const b of document.querySelectorAll('.x')) b.onclick = close; $('shade').onclick = close;
@@ -3577,7 +3725,7 @@ const joy = { on: false, x: 0, z: 0, id: null, at: null, R: 66 };
   let last = performance.now();
   renderer.setAnimationLoop(now => { const raw = (now - last) / 1000, dt = clamp(raw, 0, .05); last = now; watchSpeed(raw); step(dt); if (playing && !paused && !demo) { dirty = true; if ((autoT += dt) > 30) { autoT = 0; autosave(); } } renderer.render(scene, camera); });
 }
-window.farm = { get bye() { return bye; }, startBye, endBye, camera, turned, canTurn, turnInto, setForm, perk, heroLv, skillOf, setHero, pixy, truckJob, loadVal, truckCap, CREW, LOVE, bond, fresh, openTalk, talkNext, fill,  jobOf, jobLive, adopt, giveTo, meetCrew, giveNear, crewHit, heed, jobHand, walkFor, trainHit, openTrain, openLift, handset, get errand() { return errand; }, inn, MX, MZ, RO, goIn, goOut, cam, camDrag, camReset, turnBy, uCut, FLAT, joy, ui, FOG, toss, stepLand, landDone, DOZE, wildGeo, get quality() { return quality; }, setQuality, size, watchSpeed, land, landNow, landSet, board, openBoard, newJob, stepBoard, REST, tut, TUT, tutStart, tutArrow, angel, tap, adv, rain, bow, tree, treeHit, openTree, byTree, bridge, FOOT, useFruit, funAct, pack, unpack, get trip() { return trip; }, endRide, LAND, STOPS, sky2, skyRide, boots, wearBoots, drake, colossus, setStatue, quest, QUEST, tomorrow, dress, buyMin, homeBag, homeWalk, homeHand, heroWait, putList, look, stepSales, upHouse: () => upHouse(), refreshHouse, questLeft, music, SONGS, makeBand, CHEATS, vip, callVip, rollVip, dogs, buff, newDay, perk, capOf, speedOf, live, lineMax, buyMax, farmCost, robotCost, homeCost, park, spa, enterFun, leaveFun, funAct, drive: () => fun, get fun() { return fun; }, get day() { return day; }, set day(v) { day = v; }, get clock() { return clock; }, get plan() { return plan; }, rollFoes, DOGCOST, TRUCKCOST, get ch() { return ch; }, oddsAt, guide, ONLINE, get slot() { return slot; }, wx, setWx, rollWx, wxAct, TRK, strike, torPos, drawTexts, get hold() { return hold; }, get room() { return room; }, goIn, goOut, enterHome, goFloor, leaveHome, get home() { return home; }, mansion, HOMES, setQuality, get quality() { return quality; }, step, key, ZONES, CH, ITEMS, FOES, SHOPS, foes, house, renderer, camera, begin, pack, unpack, open, close, moveTo, findPath, spawnFoe, install, inv, stock, saveFile, loadFile, buyPad: i => buy(PADS[i]), PADS, zoomTo: v => { zoomTo = v; }, get me() { return me; }, get bag() { return bag; }, set clock(v) { clock = v; }, set plan(v) { plan = v; }, set money(v) { money = v; }, get money() { return money; }, get tip() { return $('tip').textContent; }, tipNow: tip, get trail() { return trail; }, draw: () => renderer.render(scene, camera), stop: () => renderer.setAnimationLoop(null) };
+window.farm = { ev, EV, evAsk, evBody, evStop, openEv, evPress, evProp, TRACK, hits, crewNear, get bye() { return bye; }, startBye, endBye, camera, turned, canTurn, turnInto, setForm, perk, heroLv, skillOf, setHero, pixy, truckJob, loadVal, truckCap, CREW, LOVE, bond, fresh, openTalk, talkNext, fill,  jobOf, jobLive, adopt, giveTo, meetCrew, giveNear, crewHit, heed, jobHand, walkFor, trainHit, openTrain, openLift, handset, get errand() { return errand; }, inn, MX, MZ, RO, goIn, goOut, cam, camDrag, camReset, turnBy, uCut, FLAT, joy, ui, FOG, toss, stepLand, landDone, DOZE, wildGeo, get quality() { return quality; }, setQuality, size, watchSpeed, land, landNow, landSet, board, openBoard, newJob, stepBoard, REST, tut, TUT, tutStart, tutArrow, angel, tap, adv, rain, bow, tree, treeHit, openTree, byTree, bridge, FOOT, useFruit, funAct, pack, unpack, get trip() { return trip; }, endRide, LAND, STOPS, sky2, skyRide, boots, wearBoots, drake, colossus, setStatue, quest, QUEST, tomorrow, dress, buyMin, homeBag, homeWalk, homeHand, heroWait, putList, look, stepSales, upHouse: () => upHouse(), refreshHouse, questLeft, music, SONGS, makeBand, CHEATS, vip, callVip, rollVip, dogs, buff, newDay, perk, capOf, speedOf, live, lineMax, buyMax, farmCost, robotCost, homeCost, park, spa, enterFun, leaveFun, funAct, drive: () => fun, get fun() { return fun; }, get day() { return day; }, set day(v) { day = v; }, get clock() { return clock; }, get plan() { return plan; }, rollFoes, DOGCOST, TRUCKCOST, get ch() { return ch; }, oddsAt, guide, ONLINE, get slot() { return slot; }, wx, setWx, rollWx, wxAct, TRK, strike, torPos, drawTexts, get hold() { return hold; }, get room() { return room; }, goIn, goOut, enterHome, goFloor, leaveHome, get home() { return home; }, mansion, HOMES, setQuality, get quality() { return quality; }, step, key, ZONES, CH, ITEMS, FOES, SHOPS, foes, house, renderer, camera, begin, pack, unpack, open, close, moveTo, findPath, spawnFoe, install, inv, stock, saveFile, loadFile, buyPad: i => buy(PADS[i]), PADS, zoomTo: v => { zoomTo = v; }, get me() { return me; }, get bag() { return bag; }, set clock(v) { clock = v; }, set plan(v) { plan = v; }, set money(v) { money = v; }, get money() { return money; }, get tip() { return $('tip').textContent; }, tipNow: tip, get trail() { return trail; }, draw: () => renderer.render(scene, camera), stop: () => renderer.setAnimationLoop(null) };
 
 </script>
 </body>
