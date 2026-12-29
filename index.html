@@ -142,7 +142,7 @@ button:disabled{cursor:default;color:#a48d72;background:#efe2bf}button.plate:act
 <input type="file" id="pick" accept=".json,application/json" hidden>
 <div id="fade"></div>
 <div id="title"><h1>목장 게임</h1><div>
-<button class="plate big main" id="t-new">새 게임</button><button class="plate big" id="t-load">저장 파일 불러오기</button><button class="plate big" id="t-demo">모든 농장 둘러보기</button><button class="plate big" id="t-guide">게임 설명</button><button class="plate big" id="t-app" hidden>앱으로 설치하기</button></div><p class="plate" id="t-note" role="alert" hidden></p><p class="ver plate">버전 13 (화면 돌려 보기)</p><p id="by">제작: 대전 흥도초등학교 김이음, 김이안 (2026)</p></div>
+<button class="plate big main" id="t-new">새 게임</button><button class="plate big" id="t-load">저장 파일 불러오기</button><button class="plate big" id="t-demo">모든 농장 둘러보기</button><button class="plate big" id="t-guide">게임 설명</button><button class="plate big" id="t-app" hidden>앱으로 설치하기</button></div><p class="plate" id="t-note" role="alert" hidden></p><p class="ver plate">버전 14 (목장 친구들)</p><p id="by">제작: 대전 흥도초등학교 김이음, 김이안 (2026)</p></div>
 <div id="shade" hidden></div>
 <section class="win plate" id="heroes" role="dialog" aria-labelledby="h-title" hidden><h2 id="h-title">캐릭터 바꾸기</h2><button class="x">닫기</button><p id="h-note"></p><div id="h-list"></div></section>
 <section class="win plate" id="store" role="dialog" aria-labelledby="st-title" hidden><h2 id="st-title">농장 지킴이 상점</h2><button class="x">닫기</button><p id="st-note" role="status"></p><div id="st-list"></div></section>
@@ -154,7 +154,7 @@ button:disabled{cursor:default;color:#a48d72;background:#efe2bf}button.plate:act
 <section class="win plate" id="train" role="dialog" aria-labelledby="tn-title" hidden><h2 id="tn-title">구름 기차</h2><button class="x">닫기</button><p>어디로 갈까요?</p><div id="tn-list"></div></section>
 <section class="win plate" id="tree" role="dialog" aria-labelledby="tr-title" hidden><h2 id="tr-title">무지개 나무</h2><button class="x">닫기</button><div><img id="tr-img" alt="무지개 열매"><p>내가 가진 무지개 열매</p><b id="tr-n">0개</b><p id="tr-t" role="status"></p></div><button class="plate big main" id="tr-go">열매 쓰기</button></section>
 <section class="win plate" id="menu" role="dialog" aria-label="메뉴" hidden><h2>메뉴</h2><button class="x">닫기</button><div>
-<button class="plate big main" id="m-go">계속하기</button><button class="plate big" id="b-save">저장</button><button class="plate big" id="m-guide">게임 설명</button><button class="plate big" id="m-set">설정</button><button class="plate big" id="m-title">첫 화면으로</button><p class="v2" id="m-note" role="status"></p><p class="v2">버전 13 (화면 돌려 보기)</p></div></section>
+<button class="plate big main" id="m-go">계속하기</button><button class="plate big" id="b-save">저장</button><button class="plate big" id="m-guide">게임 설명</button><button class="plate big" id="m-set">설정</button><button class="plate big" id="m-title">첫 화면으로</button><p class="v2" id="m-note" role="status"></p><p class="v2">버전 14 (목장 친구들)</p></div></section>
 <section class="win plate" id="setup" role="dialog" aria-label="설정" hidden><h2>설정</h2><button class="x">닫기</button><div>
 <div class="plate seg" id="s-tabs"><button data-p="view">조작과 화면</button><button data-p="sound">소리</button><button data-p="etc">그 밖에</button></div>
 <div class="pane" id="p-view"><div class="mrow"><p>걷는 방법</p><div class="plate seg"><button id="j-0">화면 누르기</button><button id="j-1">조이스틱</button></div><button class="plate mini" id="j-pos">조이스틱 자리 옮기기</button></div>
@@ -1016,11 +1016,11 @@ const turn = (g, a, dt) => { let d = (a - g.rotation.y) % (2 * PI); if (d > PI) 
 
 /* ---------- 놀이 상태 ---------- */
 const CH = [
-  { id: 'boy', name: '소년', skill: n => `이동속도 +30%, 일꾼 속도 +${n}%`, note: '빨리 걷고, 함께 있으면 일꾼들도 힘을 내요', speed: 1.3, grow: ['crew', 10], scale: 1, look: { style: 'boy', top: '#fff4e0', pants: '#3f7fc0', pocket: '#5a9ad8', bib: 1, hair: '#7a4526', hat: '#ffc531', hat2: '#ef4b38', shoe: '#e5402e' } },
+  { id: 'boy', name: '소년', skill: n => `이동속도 +30%, 일꾼과 공장 속도 +${n}%`, note: '빨리 걷고, 함께 있으면 일꾼과 공장도 빨라져요', speed: 1.3, grow: ['crew', 10, 'make'], scale: 1, look: { style: 'boy', top: '#fff4e0', pants: '#3f7fc0', pocket: '#5a9ad8', bib: 1, hair: '#7a4526', hat: '#ffc531', hat2: '#ef4b38', shoe: '#e5402e' } },
   { id: 'girl', name: '소녀', skill: n => `동물교감능력 +${n}%`, note: '동물 농장에서 물건이 더 많이 나와요', grow: ['animal', 20], scale: .97, look: { style: 'tails', top: '#ff8fa8', pants: '#5ab7a8', skirt: 1, hair: '#8a4a2a', ribbon: '#ffd23e', band: '#ef4b38', shoe: '#ef4b38' } },
   { id: 'gramps', name: '할아버지', skill: n => `농사노하우 +${n}%`, note: '밭에서 열매가 더 많이 열려요', grow: ['plant', 20], scale: 1.02, look: { style: 'bald', top: '#7fae5a', pants: '#7a5a43', pocket: '#92705a', bib: 1, hair: '#f4f1ea', glasses: 1, beard: 1, shoe: '#5b3a29' } },
   { id: 'granny', name: '할머니', skill: n => `친화력 +${n}%`, note: '같은 물건을 더 비싸게 팔아요', grow: ['sell', 10], scale: .97, look: { style: 'bun', top: '#b48be0', pants: '#f2e4c8', skirt: 1, hair: '#e6e1ea', glasses: 1, shoe: '#7a5a8a' } },
-  { id: 'youth', name: '청년', skill: n => `가방 +50%, 트럭 짐칸 +${n}%`, note: '가방과 트럭에 물건을 더 많이 담아요', cap: 45, grow: ['truck', 10], scale: 1.13, look: { style: 'spiky', top: '#ef7a34', pants: '#3f4a63', hair: '#2f2a35', headband: '#ffffff', skin: '#f3bd8f', shoe: '#ffffff' } }
+  { id: 'youth', name: '청년', skill: n => `가방 +50%, 트럭 짐칸과 속도 +${n}%`, note: '가방과 트럭에 물건을 더 많이 담고, 트럭도 빨라져요', cap: 45, grow: ['truck', 10, 'haul'], scale: 1.13, look: { style: 'spiky', top: '#ef7a34', pants: '#3f4a63', hair: '#2f2a35', headband: '#ffffff', skin: '#f3bd8f', shoe: '#ffffff' } }
 ];
 /* 캐릭터 레벨: 집이 레벨 4, 7, 10, 13이 될 때마다 하나씩 올라 능력이 처음의 5배까지 자란다 */
 const HEROAT = [1, 4, 7, 10, 13], heroLv = (lv = house.lv) => HEROAT.filter(v => lv >= v).length, growOf = (o, n = heroLv()) => o.grow[1] * n, skillOf = (o, n = heroLv()) => o.skill(growOf(o, n));
@@ -1184,7 +1184,7 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 /* 집 레벨 효과 */
 /* 일요일 행사의 효과: 놀이공원은 모두의 판매 값을, 온천은 할아버지·할머니·청년의 능력을 올린다. 숫자는 효과가 끝나는 날 */
 const buff = { park: 0, spa: 0 }, parkOn = () => day < buff.park, spaOn = (i = ch) => i > 1 && day < buff.spa;
-const perk = k => (k === 'cap' ? (CH[ch].cap || 30) / 30 : CH[ch][k] || 1) + (CH[ch].grow[0] === k ? growOf(CH[ch]) / 100 : 0) + (spaOn() ? SPAUP[k] || 0 : 0) + (k === 'sell' && ch < 2 && parkOn() ? PARKUP : 0);
+const perk = k => (k === 'cap' ? (CH[ch].cap || 30) / 30 : CH[ch][k] || 1) + (CH[ch].grow[0] === k || CH[ch].grow[2] === k ? growOf(CH[ch]) / 100 : 0) + (spaOn() ? SPAUP[k] || 0 : 0) + (k === 'sell' && ch < 2 && parkOn() ? PARKUP : 0);
 const capOf = () => Math.round(30 * perk('cap')) + homeBag(house.lv);
 /* 장화: 상점에서 산 뒤 비가 올 때 '장화 신기'를 눌러야 신는다 */
 const boots = { own: 0, on: 0 }, heroWet = () => wx.k === 'rain' && !room && !home && !fun ? boots.on ? BOOTK : WETK : 1;
@@ -2455,7 +2455,7 @@ function stepTrucks(dt) {
   for (const T of TRK.list) {
     if (!truckOn(T)) continue; T.cool -= dt; T.v = 0;
     if (T.path.length) {
-      const n = T.path[0], [x, z] = n < 0 ? spotOf(T) : [TN[n].x, TN[n].z], dx = x - T.x, dz = z - T.z, d = hypot(dx, dz), sp = TSP * (T.pixy ? PIXSP : wetK()) * (1 + homeTruck(house.lv) + rainUp()), s = sp * dt; T.v = sp;
+      const n = T.path[0], [x, z] = n < 0 ? spotOf(T) : [TN[n].x, TN[n].z], dx = x - T.x, dz = z - T.z, d = hypot(dx, dz), sp = TSP * (T.pixy ? PIXSP : wetK()) * perk('haul') * (1 + homeTruck(house.lv) + rainUp()), s = sp * dt; T.v = sp;
       if (d <= s) { T.x = x; T.z = z; if (n >= 0) T.at = n; T.path.shift(); } else { T.x += dx / d * s; T.z += dz / d * s; T.a = Math.atan2(dx, dz); }
     }
     if (T.pixy) { const n = T.path[0], g = n === undefined ? null : n < 0 ? spotOf(T) : [TN[n].x, TN[n].z]; T.y = mix(T.y, g && hypot(g[0] - T.x, g[1] - T.z) > 5 ? 5.4 : .5, 1 - Math.exp(-1.8 * dt)); }
@@ -2580,7 +2580,7 @@ function logic(dt) {
       if (mine) { const d = hypot(p.x - c.x, p.z - c.z); c.d = d; if (c.t < 0) { if (d < 1.12 && c.wait <= 0 && !stop) { sow(z, c); learned = max(learned, 1); } } else if (c.t === 1 && !stop && d < 1.2 && bag.length + c.n <= cap) { late += c.n; const n = reap(z, c, backTop, 1.3, () => { late = max(0, late - 1); basket.scale.setScalar(1.12); }); for (let k = 0; k < n; k++) bag.push(z.i * 4); hudBag(); learned = max(learned, 2); } } else c.d = 9;
     }
     if (mine && !stop && (tossT -= dt) <= 0) { let b = null; for (const c of z.cells) if (c.t < 0 && c.wait <= 0 && (!b || c.d < b.d)) b = c; if (b) { tossT = .1; toss(z, b); } }
-    if (!stormOn()) { robot(z, made); belt(z, made); process(z, made); }
+    if (!stormOn()) { robot(z, made); belt(z, made * perk('make')); process(z, made * perk('make')); }
     if (shut || abs(p.z - z.cz + 2.6) > 1.3) continue;
     /* 공장 앞에 쌓인 원물과 가공물: 앞에 서면 그 물건을 집는다 */
     const k = z.piles.findIndex((q, t) => q.on && !(t && sunday()) && abs(p.x - q.x) < .64);
@@ -3303,7 +3303,7 @@ const guide = (() => {
       p(`캐릭터 ${CH.length}명은 저마다 잘하는 일이 달라요. 게임을 하다가 왼쪽 위 얼굴을 누르면 다른 캐릭터로 바꿀 수 있어요.`),
       h('div', 'gc', CH.map(o => h('div', 'gk', pic(o.face, 'gf'), h('b', '', o.name), h('em', '', skillOf(o, now)), h('span', '', o.note)))),
       p(`캐릭터 레벨: ${now} (가장 높은 레벨은 ${HEROAT.length}). 집이 커지면 캐릭터도 함께 자라서 능력이 더 좋아져요.`),
-      table('캐릭터가 자라는 때', ['캐릭터 레벨', '집 레벨', '소년: 일꾼 속도', '소녀: 동물교감능력', '할아버지: 농사노하우', '할머니: 친화력', '청년: 트럭 짐칸'], HEROAT.filter(v => v <= topLv).map((v, i) => [`레벨 ${i + 1}`, v > 1 ? `레벨 ${v}부터` : '처음부터', ...CH.map(o => `+${growOf(o, i + 1)}%`)])),
+      table('캐릭터가 자라는 때', ['캐릭터 레벨', '집 레벨', '소년: 일꾼과 공장 속도', '소녀: 동물교감능력', '할아버지: 농사노하우', '할머니: 친화력', '청년: 트럭 짐칸과 속도'], HEROAT.filter(v => v <= topLv).map((v, i) => [`레벨 ${i + 1}`, v > 1 ? `레벨 ${v}부터` : '처음부터', ...CH.map(o => `+${growOf(o, i + 1)}%`)])),
       table('캐릭터의 능력 (초록색이 잘하는 일이에요)', ['캐릭터', '걷는 속도', '밭에서 거두는 양', '동물 농장에서 거두는 양', '파는 값', '가방'], CH.map(o => [o.name, ...[[o.speed, `${Math.round((o.speed || 1) * 100)}%`], ...['plant', 'animal'].map(k => [o.grow[0] === k, `${Math.round(ROUND * up(o, k))}개`]), [o.grow[0] === 'sell', `${Math.round(up(o, 'sell') * 100)}%`], [o.cap, `${o.cap || 30}칸`]].map(([on, t]) => on ? h('strong', '', t) : t)])),
       p(`거두는 양은 농장 한 곳을 모두 거뒀을 때의 개수예요. 일요일에 놀이공원이나 온천에 다녀오면 일주일 동안 능력이 더 좋아져요.`)]; }],
     farm: ['농장', () => [
