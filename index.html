@@ -1328,7 +1328,7 @@ function process(z, dt) {
 function belt(z, dt) {
   const f = z.f; if (z.r.lv < 2 || !f.lv) return; z.armT = (z.armT || 0) - dt; if (z.armT > 0) return;
   const cap = shelfCap(z), low = min(...f.out.slice(0, f.lv).filter(v => v < cap)); let n = 0;
-  while (n < 3 && z.box > low && f.inq < 6) { z.box--; f.inq++; n++; }
+  while (n < 3 && z.box - kept(z, 0) > low && f.inq < 6) { z.box--; f.inq++; n++; }
   if (n) { z.armT = .9; if (room === z) inn.arm(n); }
 }
 /* 일꾼: 심고 거둬서 공장 앞에 모아 둔다 */
@@ -2452,7 +2452,7 @@ function goFloor(k) { const from = home.fl; home.fl = k; mansion.show(k); const 
 function leaveHome() { if (!home) return; home = null; mansion.root.visible = false; crossDoor(house.door.x, house.door.z + .35, 0); }
 
 /* ---------- 트럭 로봇: 목장 안 농장이 함께 쓴다. 길 위의 점을 이어 달린다. 트럭 요정은 환상종 농장만 맡고 하늘로 곧장 날아간다 ---------- */
-const TSP = 3.75, truckCap = lv => lv ? 100 + lv * 10 : Math.round((100 + house.lv * 10) * perk('truck'));            // 트럭이 달리는 속도(할아버지 걸음은 5), 한 번에 싣는 개수(집 레벨마다 10개씩 늘어난다)
+const TSP = 2.5, LOADT = .13, DROPT = .104, PIXLOAD = 1.85, PIXCAP = 100, liftT = (T, t) => t * (T.pixy ? PIXLOAD : 1) / (perk('haul') * (1 + rainUp())), capOfT = T => T.pixy ? PIXCAP : truckCap(), truckCap = lv => lv ? 100 + lv * 10 : Math.round((100 + house.lv * 10) * perk('truck'));            // 농장 10곳과 트럭 4대를 모두 갖추면 생산량의 70%쯤을 나른다. TSP 트럭이 달리는 속도(할아버지 걸음은 5), LOADT와 DROPT 하나를 싣고 내리는 시간(청년과 무지개 열매는 이것도 줄인다), PIXLOAD 요정은 이만큼 더 걸린다, 한 번에 싣는 개수(집 레벨마다 10개씩 늘어난다)
 const TN = [], tnode = (x, z) => { let i = TN.findIndex(n => n.x === x && n.z === z); if (i < 0) i = TN.push({ x, z, to: [] }) - 1; return i; };
 {
   const line = pts => { const L = pts.map(p => tnode(...p)); for (let i = 1; i < L.length; i++) { TN[L[i]].to.push(L[i - 1]); TN[L[i - 1]].to.push(L[i]); } };
@@ -2469,7 +2469,7 @@ const TRK = { n: 0, list: ['#ff8a3c', '#4f8fc4', '#3f9a3a', '#b48be0'].map((c, i
   t.s.position.y = 1.95; g.add(t.s); g.visible = false; scene.add(g); return { id, g, t, load: {}, n: 0, im: {}, ox: 0, oz: 0 };
 }) };
 /* 트럭 요정: 집 레벨 13부터 저절로 찾아온다. 둥근 머리, 큰 눈, 작은 날개 */
-const PIXLV = 13, PIXSP = 1.7, pixy = (() => {
+const PIXLV = 13, PIXSP = 1.6, pixy = (() => {
   const g = new THREE.Group(), t = tag(224, 88, 1.1), C = '#ff9fc6', W = '#fff6fb', K = '#ffd23e';
   g.add(mesh(bake([P(box(1.1, .2, 1.5, .09), C, [0, .46, -.36]), ...[-1, 1].map(s => P(box(.14, .42, 1.5, .07), W, [s * .55, .68, -.38])), P(box(1.2, .42, .14, .07), W, [0, .68, -1.13]),
     ...[-1, 1].flatMap(s => [-.78, .5].flatMap(z => [P(cyl(.21, .21, .18, 18), K, [s * .52, .27, z], [0, 0, PI / 2]), P(cyl(.1, .1, .21, 12), '#ffffff', [s * .52, .27, z], [0, 0, PI / 2])])),
@@ -2482,16 +2482,19 @@ const PIXLV = 13, PIXSP = 1.7, pixy = (() => {
 const truckOn = T => T.pixy ? house.lv >= PIXLV : T.id < TRK.n;
 const lotSign = signTex(424, 214);
 { const g = new THREE.Group(), f = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 1.03), new THREE.MeshStandardMaterial({ map: lotSign.t, roughness: .9 })); f.position.set(0, 1.45, .1); g.add(mesh(BOARD), f); add(g, LOT.x, 0, -4.9); lotSign.m = g; }
-const spotOf = T => T.pixy ? [7.6, -6.4] : [LOT.x, [-1.65, 1.65, -3.25, 3.25][T.id]], cargo = z => z.box + (hauls(z) ? sum(z.f.out) : 0);
+const spotOf = T => T.pixy ? [7.6, -6.4] : [LOT.x, [-1.65, 1.65, -3.25, 3.25][T.id]], cargo = z => onPile(z, 0) + onPile(z, 1) + onPile(z, 2) + onPile(z, 3);
+/* 일꾼들이 부탁한 물건은 아직 모자란 만큼 농장에 남겨 둔다. 이미 가방에 담은 것은 뺀다. onPile은 트럭이 실어도 되는 개수 */
+const kept = (z, k) => { const id = z.i * 4 + k; let n = 0; for (const q of board.list) if (jobLive(q)) for (const d of q.it) if (d[0] === id) n += d[1] - d[2]; return n && max(0, n - bag.reduce((a, t) => a + (t === id), 0)); };
+const onPile = (z, k) => k && !hauls(z) ? 0 : max(0, (k ? z.f.out[k - 1] : z.box) - kept(z, k));
 function resetTrucks(n) { TRK.n = n; drawTexts(); for (const T of TRK.list) { const [x, z] = spotOf(T); Object.assign(T, { x, z, a: T.pixy ? .35 : PI / 2, at: DEPOT, path: [], mode: 'idle', zone: null, shop: null, load: {}, n: 0, cool: 0, wait: 0, v: 0, ox: 0, oz: 0, y: .5, key: '' }); T.g.position.set(x, 0, z); T.g.rotation.y = T.a; } }
 function send(T, node, mode) { if (T.pixy) { T.path = [node]; T.mode = mode; return; } const a = T.path.length && T.path[0] >= 0 ? T.path[0] : T.at; T.path = drive(a, node); T.mode = mode; }
 function goHome(T) { if (T.pixy) { T.path = []; T.mode = 'home'; } else send(T, DEPOT, 'home'); T.path.push(-1); T.wait = 0; }
-/* 싣는 순서: 비싼 것부터. 3차 → 2차 → 1차 제품 → 원물 */
-const nextLoad = z => { if (hauls(z)) for (let k = z.f.out.length; k > 0; k--) if (z.f.out[k - 1] > 0) return k; return z.box > 0 ? 0 : -1; };
-/* 지금 가면 실을 수 있는 물건의 값을 모두 더한다. 위의 순서대로 빈자리만큼만 센다 */
-function loadVal(z, room) { let v = 0; for (let k = 3; k >= 0 && room > 0; k--) { const n = min(room, k ? hauls(z) ? z.f.out[k - 1] : 0 : z.box); v += n * ITEMS[z.i * 4 + k].val; room -= n; } return v; }
+/* 싣는 순서: 원물, 1차, 2차, 3차 제품을 하나씩 번갈아 싣는다. 다 떨어진 것은 건너뛴다 */
+const nextLoad = (z, T) => { for (let i = 0; i < 4; i++) { T.rr = ((T.rr ?? -1) + 1) % 4; if (onPile(z, T.rr) > 0) return T.rr; } return -1; };
+/* 지금 가면 실을 수 있는 물건의 값을 모두 더한다. 위의 순서대로 골고루, 빈자리만큼만 센다 */
+function loadVal(z, room) { const L = [0, 1, 2, 3].map(k => [onPile(z, k), ITEMS[z.i * 4 + k].val]).filter(q => q[0] > 0).sort((a, b) => a[0] - b[0]); let v = 0; L.forEach(([n, val], i) => { const m = min(n, room / (L.length - i)); v += m * val; room -= m; }); return v; }
 /* 가장 비싼 짐을 실을 수 있는 농장으로 간다. 25개가 안 쌓인 농장은 8초 넘게 할 일이 없을 때만 간다. 다른 트럭이 맡은 농장은 뺀다 */
-function truckJob(T, kind) { let b = null, m = 0; if (!sunday()) for (const z of ZONES) if (z.o && (!kind || z.kind === kind) && !TRK.list.some(q => q !== T && q.zone === z)) { const c = cargo(z); if (!!z.myth !== !!T.pixy || !c || c < 25 && (kind || T.wait <= 8)) continue; const v = loadVal(z, truckCap() - T.n) * (c < 25 ? 1e-6 : 1); if (v > m) { m = v; b = z; } } return b; }
+function truckJob(T, kind) { let b = null, m = 0; if (!sunday()) for (const z of ZONES) if (z.o && (!kind || z.kind === kind) && !TRK.list.some(q => q !== T && q.zone === z)) { const c = cargo(z); if (!!z.myth !== !!T.pixy || !c || c < 25 && (kind || T.wait <= 8)) continue; const v = loadVal(z, capOfT(T) - T.n) * (c < 25 ? 1e-6 : 1); if (v > m) { m = v; b = z; } } return b; }
 function stepTrucks(dt) {
   for (const T of TRK.list) {
     if (!truckOn(T)) continue; T.cool -= dt; T.v = 0;
@@ -2504,11 +2507,11 @@ function stepTrucks(dt) {
     if (T.mode === 'idle' || T.mode === 'home') { T.wait += dt; if (T.mode === 'home' && there) { T.mode = 'idle'; T.a = T.pixy ? .35 : PI / 2; } const z = truckJob(T); if (z) { T.zone = z; send(T, z.node, 'come'); } }
     else if (T.mode === 'come') { if (!T.zone.o || sunday()) { T.zone = null; T.n ? sellTrip(T) : goHome(T); } else if (there) { T.mode = 'load'; T.kind = T.zone.kind; } }
     else if (T.mode === 'load') {
-      const z = T.zone, off = sunday(); while (!off && T.cool <= 0 && T.n < truckCap() && z.o && cargo(z)) { T.cool = max(T.cool, -.1) + .05; const k = nextLoad(z); k ? z.f.out[k - 1]-- : z.box--; const id = z.i * 4 + k; T.load[id] = (T.load[id] || 0) + 1; T.n++; if (T.n % 2) fly(ITEMS[id].geo, V(z.piles[k].x, .7, z.home.z), () => T.g.position.clone().add(V(0, .8, 0)), .55, 1.6); }
-      if (off || T.n >= truckCap() || !z.o || !cargo(z)) { T.zone = null; const q = T.n < 60 && truckJob(T, T.kind); if (q) { T.zone = q; send(T, q.node, 'come'); } else T.n ? sellTrip(T) : goHome(T); }
+      const z = T.zone, off = sunday(); while (!off && T.cool <= 0 && T.n < capOfT(T) && z.o && cargo(z)) { T.cool = max(T.cool, -.1) + liftT(T, LOADT); const k = nextLoad(z, T); k ? z.f.out[k - 1]-- : z.box--; const id = z.i * 4 + k; T.load[id] = (T.load[id] || 0) + 1; T.n++; if (T.n % 2) fly(ITEMS[id].geo, V(z.piles[k].x, .7, z.home.z), () => T.g.position.clone().add(V(0, .8, 0)), .55, 1.6); }
+      if (off || T.n >= capOfT(T) || !z.o || !cargo(z)) { T.zone = null; const q = T.n < 60 && truckJob(T, T.kind); if (q) { T.zone = q; send(T, q.node, 'come'); } else T.n ? sellTrip(T) : goHome(T); }
     } else if (T.mode === 'sell') { if (there) T.mode = 'drop'; }
     else if (T.mode === 'drop') {
-      const s = T.shop; while (T.cool <= 0 && T.n) { T.cool = max(T.cool, -.1) + .04; const id = +Object.keys(T.load).find(k => T.load[k] > 0); T.load[id]--; T.n--; stock[id]++; s.dirty = true; if (T.n % 2) fly(ITEMS[id].geo, T.g.position.clone().add(V(0, .8, 0)), () => binPos(s, id), .6, 1.8); }
+      const s = T.shop; while (T.cool <= 0 && T.n) { T.cool = max(T.cool, -.1) + liftT(T, DROPT); const id = +Object.keys(T.load).find(k => T.load[k] > 0); T.load[id]--; T.n--; stock[id]++; s.dirty = true; if (T.n % 2) fly(ITEMS[id].geo, T.g.position.clone().add(V(0, .8, 0)), () => binPos(s, id), .6, 1.8); }
       if (!T.n) { T.load = {}; goHome(T); T.wait = 0; }
     }
   }
@@ -2519,9 +2522,9 @@ function drawTrucks(dt) {
     T.g.visible = truckOn(T) && seen(T.x, T.z); if (!T.g.visible) return; const k = 1 - Math.exp(-4 * dt), road = !T.pixy && T.mode !== 'idle' && T.path[0] !== -1 ? .42 : 0;   // 오른쪽으로 달려 서로 비켜 간다
     T.ox = mix(T.ox, -cos(T.a) * road, k); T.oz = mix(T.oz, sin(T.a) * road, k); T.g.position.set(T.x + T.ox, T.v ? abs(sin(time.value * 13 + i)) * .025 : 0, T.z + T.oz); turn(T.g, T.a, dt * .45);
     if (T.pixy) { T.g.position.y = T.y + sin(time.value * 2.6) * .1; T.w.forEach((m, j) => { m.rotation.y = (j ? 1 : -1) * (.25 + sin(time.value * (T.v ? 24 : 11)) * .55); }); if (T.v && !paused && rnd() < dt * 9) burst(T.x, T.y + .7, T.z, ['#ffd23e', '#ff9fc6', '#ffffff'], 1, .7, .7); }
-    const key = T.n + '/' + truckCap() + Object.keys(T.load).join(); if (T.key === key) return; T.key = key; const n = T.n ? min(PILE, max(1, Math.ceil(T.n * .36))) : 0; let j = 0; for (const t in T.im) T.im[t].count = 0;
+    const key = T.n + '/' + capOfT(T) + Object.keys(T.load).join(); if (T.key === key) return; T.key = key; const n = T.n ? min(PILE, max(1, Math.ceil(T.n * .36))) : 0; let j = 0; for (const t in T.im) T.im[t].count = 0;
     for (const t in T.load) { if (!T.load[t]) continue; const m = T.im[t] ??= (() => { const m = inst(ITEMS[t].geo, SHINY, PILE); T.g.add(m); return m; })(); let c = 0; for (let q = min(n - j, max(1, Math.round(n * T.load[t] / T.n))); q > 0; q--, j++) put(m, c++, (j % 4 - 1.5) * .25, .66 + floor(j / 20) * .2, .16 - floor(j % 20 / 4) * .27, .76, j * 1.3); m.count = c; m.instanceMatrix.needsUpdate = true; }
-    const g = T.t.c.getContext('2d'); g.clearRect(0, 0, 224, 88); g.fillStyle = T.n >= truckCap() ? '#ffe9a8' : '#fff6dc'; g.strokeStyle = '#c98a45'; g.lineWidth = 7; g.beginPath(); g.roundRect(6, 6, 212, 76, 30); g.fill(); g.stroke(); g.fillStyle = '#4a2c17'; g.font = '48px Jua,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${T.n}/${truckCap()}`, 112, 47); T.t.t.needsUpdate = true;
+    const g = T.t.c.getContext('2d'); g.clearRect(0, 0, 224, 88); g.fillStyle = T.n >= capOfT(T) ? '#ffe9a8' : '#fff6dc'; g.strokeStyle = '#c98a45'; g.lineWidth = 7; g.beginPath(); g.roundRect(6, 6, 212, 76, 30); g.fill(); g.stroke(); g.fillStyle = '#4a2c17'; g.font = '48px Jua,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${T.n}/${capOfT(T)}`, 112, 47); T.t.t.needsUpdate = true;
   });
 }
 
@@ -3597,10 +3600,10 @@ const guide = (() => {
       fold(title('일꾼을 소개할게요', '농장마다 다른 일꾼이 와요'), () => h('div', 'gc', shows().map(z => h('div', 'gk', pic(CREW[z.i].face, 'gface'), h('b', '', CREW[z.i].n), h('em', '', `${z.name} 농장`), h('span', '', CREW[z.i].who))))),
       fold(title('일꾼과 놀기', '친밀도가 3이 되면 같이 놀 수 있어요'), () => [p('하루에 한 명이 같이 놀자고 불러요. 지도에서 별이 있는 곳으로 가서 머리 위에 “놀아요!”가 뜬 일꾼에게 말을 걸어 보세요.'), h('div', 'gc', shows().filter(z => EV[z.i]).map(z => h('div', 'gk', pic(CREW[z.i].face, 'gface'), h('b', '', EV[z.i].name), h('em', '', CREW[z.i].n), h('span', '', EV[z.i].about)))), list('이기거나 성공하면 하트 2개와 농장의 물건 3개를 받아요. 져도 하트 1개를 받아요', '놀지 않아도 잃는 것은 없어요. 노는 동안에도 농장 일은 그대로 돼요', '솜이 할머니가 떠 준 목도리는 캐릭터가 계속 두르고 다녀요')]),
       fold(title('친밀도', '부탁을 들어주면 일꾼과 친해져요'), () => [p('어려운 부탁일수록 하트를 많이 받아요. 하트가 모이면 친밀도가 오르고, 일꾼이 더 다정하게 긴 이야기를 들려줘요. 일꾼을 누르면 이야기를 나눌 수 있어요.'), table('부탁의 난이도', ['난이도', '부탁하는 물건', '하트'], [1, 2, 3].map(n => [HARD[n], `${n}가지`, `${HEART[n]}개`])), table('친밀도', ['친밀도', '사이', '필요한 하트'], BOND.map((b, i) => [`${i + 1}`, b, i ? `${LOVE[i] - LOVE[i - 1]}개 더` : '없음'])), list('친밀도가 3이 되면 일꾼이 일주일에 한 번 농장의 물건을 선물로 줘요', '친밀도는 저절로 내려가지 않아요. 부탁은 천천히 들어줘도 돼요', ...(topLv >= TOPLV ? ['집이 레벨 15이고 친밀도가 5가 되면, 복길 할아버지와 별하가 숨겨 온 비밀을 들려줘요. 이야기를 끝까지 들어 주세요'] : []))]),
-      h('div', 'gc', [['일꾼', '심고 거두기', '씨앗을 심거나 먹이를 주고, 거둔 것을 공장 앞에 쌓아 줘요. 가끔 물건을 부탁하기도 해요'], ['컨테이너 로봇', '제품 만들기', '거둔 것으로 제품을 만들고, 다 만든 제품을 공장 앞으로 꺼내 줘요. 공장과 일꾼이 먼저 있어야 해요'], ['트럭 로봇', '실어 나르기', '농장을 돌면서 물건을 판매처까지 실어다 줘요'], ...(topLv >= PIXLV ? [['트럭 요정', '환상종 나르기', '황금 복숭아와 유니콘 농장의 물건만 맡아서 하늘로 날아다녀요. 집이 레벨 13이 되면 찾아와요']] : [])].map(([a, b, t], i) => h('div', 'gk', i ? bot(i + 1) : pic(CREW[0].face, 'gface'), h('b', '', a), h('em', '', b), h('span', '', t)))),
+      h('div', 'gc', [['일꾼', '심고 거두기', '씨앗을 심거나 먹이를 주고, 거둔 것을 공장 앞에 쌓아 줘요. 가끔 물건을 부탁하기도 해요'], ['컨테이너 로봇', '제품 만들기', '거둔 것으로 제품을 만들고, 다 만든 제품을 공장 앞으로 꺼내 줘요. 공장과 일꾼이 먼저 있어야 해요'], ['트럭 로봇', '실어 나르기', '농장을 돌면서 물건을 판매처까지 실어다 줘요'], ...(topLv >= PIXLV ? [['트럭 요정', '환상종 나르기', '황금 복숭아와 유니콘 농장의 물건만 맡아서 하늘로 날아다녀요. 한 번에 100개까지 실어요. 집이 레벨 13이 되면 찾아와요']] : [])].map(([a, b, t], i) => h('div', 'gk', i ? bot(i + 1) : pic(CREW[0].face, 'gface'), h('b', '', a), h('em', '', b), h('span', '', t)))),
       table('농장마다 다른 일꾼과 로봇 값', ['농장', ...BOTS], shows().map(z => [h('span', 'gn', icon(z.i * 4), z.name), ...[0, 1].map(l => W(robotCost(z, l)))])),
       table('트럭 로봇', ['트럭', '값'], TRUCKCOST.map((v, i) => [`${i + 1}대째`, W(v)])),
-      list('젖소 농장 자리가 열리면 집 오른쪽에 트럭 차고도 나타나요. 트럭은 4대까지 살 수 있어요', `집 레벨이 오를 때마다 트럭에 물건을 10개씩 더 실을 수 있어요. 집이 레벨 5면 ${truckCap(5)}개를 실어요`, '가장 비싼 짐을 실을 수 있는 농장부터 찾아가고, 셋째 제품, 둘째 제품, 첫째 제품, 거둔 것 순서로 실어요', '트럭은 공장 밖에 쌓인 물건만 실어요. 제품까지 실으려면 그 농장에 컨테이너 로봇이 있어야 해요', '비가 오면 일꾼과 트럭도 느려져요', '일요일에는 트럭이 쉬어요')]],
+      list('젖소 농장 자리가 열리면 집 오른쪽에 트럭 차고도 나타나요. 트럭은 4대까지 살 수 있어요', `집 레벨이 오를 때마다 트럭에 물건을 10개씩 더 실을 수 있어요. 집이 레벨 5면 ${truckCap(5)}개를 실어요`, '가장 비싼 짐을 실을 수 있는 농장부터 찾아가고, 거둔 것과 제품을 하나씩 번갈아 골고루 실어요', '일꾼이 부탁한 물건은 필요한 만큼 농장에 남겨 둬요', '트럭 4대가 있어도 모든 물건을 다 나르지는 못해요. 쌓인 물건은 직접 나르거나, 청년으로 바꾸거나, 무지개 열매를 써서 빨리 옮겨 보세요', '트럭은 공장 밖에 쌓인 물건만 실어요. 제품까지 실으려면 그 농장에 컨테이너 로봇이 있어야 해요', '비가 오면 일꾼과 트럭도 느려져요', '일요일에는 트럭이 쉬어요')]],
     home: ['집', () => [
       p('집 레벨을 올리면 집이 더 크고 멋있어지고, 새로운 능력도 생겨요. 아래에서 집을 누르면 집 안을 구경할 수 있어요.' + (more() ? ' 더 높은 레벨의 집은 직접 키워서 확인해 보세요!' : '')),
       table('집 레벨마다의 능력', ['집 레벨', '걷는 속도', '가방', '트럭에 싣는 개수', '물건 옮기는 속도', ...(topLv > 10 ? ['농장과 공장 속도', '트럭 속도'] : []), '손님 한 명이 사는 개수'], Array.from({ length: topLv }, (_, i) => { const l = i + 1; return [`레벨 ${l}`, `+${Math.round(homeWalk(l) * 100)}%`, `+${homeBag(l)}칸`, `${truckCap(l)}개`, homeHand(l) > 1 ? `${homeHand(l)}배` : '보통', ...(topLv > 10 ? [upPct(homeMake(l)), upPct(homeTruck(l))] : []), `${buyMin(l)}~${buyMax(l)}개`]; })),
@@ -3725,7 +3728,7 @@ const joy = { on: false, x: 0, z: 0, id: null, at: null, R: 66 };
   let last = performance.now();
   renderer.setAnimationLoop(now => { const raw = (now - last) / 1000, dt = clamp(raw, 0, .05); last = now; watchSpeed(raw); step(dt); if (playing && !paused && !demo) { dirty = true; if ((autoT += dt) > 30) { autoT = 0; autosave(); } } renderer.render(scene, camera); });
 }
-window.farm = { ev, EV, evAsk, evBody, evStop, openEv, evPress, evProp, TRACK, hits, crewNear, get bye() { return bye; }, startBye, endBye, camera, turned, canTurn, turnInto, setForm, perk, heroLv, skillOf, setHero, pixy, truckJob, loadVal, truckCap, CREW, LOVE, bond, fresh, openTalk, talkNext, fill,  jobOf, jobLive, adopt, giveTo, meetCrew, giveNear, crewHit, heed, jobHand, walkFor, trainHit, openTrain, openLift, handset, get errand() { return errand; }, inn, MX, MZ, RO, goIn, goOut, cam, camDrag, camReset, turnBy, uCut, FLAT, joy, ui, FOG, toss, stepLand, landDone, DOZE, wildGeo, get quality() { return quality; }, setQuality, size, watchSpeed, land, landNow, landSet, board, openBoard, newJob, stepBoard, REST, tut, TUT, tutStart, tutArrow, angel, tap, adv, rain, bow, tree, treeHit, openTree, byTree, bridge, FOOT, useFruit, funAct, pack, unpack, get trip() { return trip; }, endRide, LAND, STOPS, sky2, skyRide, boots, wearBoots, drake, colossus, setStatue, quest, QUEST, tomorrow, dress, buyMin, homeBag, homeWalk, homeHand, heroWait, putList, look, stepSales, upHouse: () => upHouse(), refreshHouse, questLeft, music, SONGS, makeBand, CHEATS, vip, callVip, rollVip, dogs, buff, newDay, perk, capOf, speedOf, live, lineMax, buyMax, farmCost, robotCost, homeCost, park, spa, enterFun, leaveFun, funAct, drive: () => fun, get fun() { return fun; }, get day() { return day; }, set day(v) { day = v; }, get clock() { return clock; }, get plan() { return plan; }, rollFoes, DOGCOST, TRUCKCOST, get ch() { return ch; }, oddsAt, guide, ONLINE, get slot() { return slot; }, wx, setWx, rollWx, wxAct, TRK, strike, torPos, drawTexts, get hold() { return hold; }, get room() { return room; }, goIn, goOut, enterHome, goFloor, leaveHome, get home() { return home; }, mansion, HOMES, setQuality, get quality() { return quality; }, step, key, ZONES, CH, ITEMS, FOES, SHOPS, foes, house, renderer, camera, begin, pack, unpack, open, close, moveTo, findPath, spawnFoe, install, inv, stock, saveFile, loadFile, buyPad: i => buy(PADS[i]), PADS, zoomTo: v => { zoomTo = v; }, get me() { return me; }, get bag() { return bag; }, set clock(v) { clock = v; }, set plan(v) { plan = v; }, set money(v) { money = v; }, get money() { return money; }, get tip() { return $('tip').textContent; }, tipNow: tip, get trail() { return trail; }, draw: () => renderer.render(scene, camera), stop: () => renderer.setAnimationLoop(null) };
+window.farm = { kept, onPile, capOfT, ev, EV, evAsk, evBody, evStop, openEv, evPress, evProp, TRACK, hits, crewNear, get bye() { return bye; }, startBye, endBye, camera, turned, canTurn, turnInto, setForm, perk, heroLv, skillOf, setHero, pixy, truckJob, loadVal, truckCap, CREW, LOVE, bond, fresh, openTalk, talkNext, fill,  jobOf, jobLive, adopt, giveTo, meetCrew, giveNear, crewHit, heed, jobHand, walkFor, trainHit, openTrain, openLift, handset, get errand() { return errand; }, inn, MX, MZ, RO, goIn, goOut, cam, camDrag, camReset, turnBy, uCut, FLAT, joy, ui, FOG, toss, stepLand, landDone, DOZE, wildGeo, get quality() { return quality; }, setQuality, size, watchSpeed, land, landNow, landSet, board, openBoard, newJob, stepBoard, REST, tut, TUT, tutStart, tutArrow, angel, tap, adv, rain, bow, tree, treeHit, openTree, byTree, bridge, FOOT, useFruit, funAct, pack, unpack, get trip() { return trip; }, endRide, LAND, STOPS, sky2, skyRide, boots, wearBoots, drake, colossus, setStatue, quest, QUEST, tomorrow, dress, buyMin, homeBag, homeWalk, homeHand, heroWait, putList, look, stepSales, upHouse: () => upHouse(), refreshHouse, questLeft, music, SONGS, makeBand, CHEATS, vip, callVip, rollVip, dogs, buff, newDay, perk, capOf, speedOf, live, lineMax, buyMax, farmCost, robotCost, homeCost, park, spa, enterFun, leaveFun, funAct, drive: () => fun, get fun() { return fun; }, get day() { return day; }, set day(v) { day = v; }, get clock() { return clock; }, get plan() { return plan; }, rollFoes, DOGCOST, TRUCKCOST, get ch() { return ch; }, oddsAt, guide, ONLINE, get slot() { return slot; }, wx, setWx, rollWx, wxAct, TRK, strike, torPos, drawTexts, get hold() { return hold; }, get room() { return room; }, goIn, goOut, enterHome, goFloor, leaveHome, get home() { return home; }, mansion, HOMES, setQuality, get quality() { return quality; }, step, key, ZONES, CH, ITEMS, FOES, SHOPS, foes, house, renderer, camera, begin, pack, unpack, open, close, moveTo, findPath, spawnFoe, install, inv, stock, saveFile, loadFile, buyPad: i => buy(PADS[i]), PADS, zoomTo: v => { zoomTo = v; }, get me() { return me; }, get bag() { return bag; }, set clock(v) { clock = v; }, set plan(v) { plan = v; }, set money(v) { money = v; }, get money() { return money; }, get tip() { return $('tip').textContent; }, tipNow: tip, get trail() { return trail; }, draw: () => renderer.render(scene, camera), stop: () => renderer.setAnimationLoop(null) };
 
 </script>
 </body>
