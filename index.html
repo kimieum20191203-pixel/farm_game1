@@ -1138,9 +1138,12 @@ upfx.tag.s.material.toneMapped = false; upfx.halo.position.y = 1.4; upfx.g.add(u
 function upSize(r) { const t = 1 - (r.up || 0); if (t >= 1) return 1; const e = k => k * k * (3 - 2 * k), k = t < .22 ? e(t / .22) : t < .7 ? 1 : 1 - e((t - .7) / .3); return 1 + k * (1.15 + sin(time.value * 14) * .07); }
 function shineRobot(r) { const on = r.up > 0; if (!!r.shine === on) return; r.shine = on; r.g.traverse(o => { if (!o.isMesh || o.material === EYE) return; const m = o.userData.mat ??= o.material; o.material = on ? SHINE : m; }); }
 function showUp(z) {
-  const r = z.r; Object.assign(r, { up: 1, x: z.cx - 4.6, z: z.cz + 6.3, to: null, v: 0 }); upfx.z = z; upfx.t = 0;
-  const g = upfx.tag.c.getContext('2d'); g.clearRect(0, 0, 420, 120); g.font = '76px Jua,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 18; g.strokeStyle = '#8f5a27'; const T = BOTS[r.lv - 1] + '!'; g.strokeText(T, 210, 64, 396); g.fillStyle = '#ffe066'; g.fillText(T, 210, 64, 396); upfx.tag.t.needsUpdate = true;
+  const r = z.r; Object.assign(r, { up: 1, x: z.cx - 4.6, z: z.cz + 6.3, to: null, v: 0 }); upLabel(z, BOTS[r.lv - 1] + '!');
 }
+function upLabel(z, T) {
+  upfx.z = z; upfx.t = 0; const g = upfx.tag.c.getContext('2d'); g.clearRect(0, 0, 420, 120); g.font = '76px Jua,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 18; g.strokeStyle = '#8f5a27'; g.strokeText(T, 210, 64, 396); g.fillStyle = '#ffe066'; g.fillText(T, 210, 64, 396); upfx.tag.t.needsUpdate = true;
+}
+const dropOn = () => fun?.w === adv && !!adv.drop;
 function stepUp(dt) {
   const z = upfx.z, r = z?.r; upfx.g.visible = !!z && r.up > 0; if (!z) return; if (!(r.up > 0)) { upfx.z = null; return; }
   const s = upSize(r), t = 1 - r.up, tw = .5 + .5 * sin(time.value * 20); SHINE.emissiveIntensity = (s - 1) * (.12 + tw * .6); upfx.g.position.set(r.x, 0, r.z); upfx.halo.scale.setScalar(max(.01, (s - 1) * 4.6 + tw * .4)); upfx.halo.material.rotation = time.value * .8; upfx.halo.material.opacity = min(1, r.up * 4) * .85;
@@ -1707,13 +1710,14 @@ function rainbowStrip(path, x, w, n = 40) {
 const cloudBits = (x, y, z, r, s = 0) => [...Array(7).keys()].map(i => P(ball(r * (.6 + ((i * 3 + s) % 4) * .13), 14, 10), ['#ffffff', '#f3f9ff', '#e6f2ff'][i % 3], [x + cos(i * 2.4 + s) * r * .85, y + (i % 2) * r * .2, z + sin(i * 2.4 + s) * r * .6], [0, 0, 0], [1.15, .72, 1.05]));
 
 const LEN = 10.6, TOPY = 7.6, FOOT = [-9.5, 6.4], climbAt = u => [TOPY * sin(u * PI / 2), -LEN * u];
+const HANG = [1.98, .95];                                                // 무지개 나무에 열매가 매달린 높이와 앞쪽 자리
 const adv = outing({
   id: 'adv', name: '무지개 모험', x: 0, z: 1500, hx: 12.4, hz: 8.6, gate: FOOT, gz: 8, sign: [2.75, 6.75], mat: 7.35, sub: `일요일 · 집 레벨 ${ADVLV}부터`, who: [4], mood: 'day', tint: '#8a5bd0',
   hello: '하늘 섬에 왔어요! 뱀, 늑대, 호랑이를 모두 이기면 무지개 열매를 얻을 수 있어요', guide: '', thanks: '', prize: '',
   win(msg) {
     adv.rides.forEach(r => r.draw()); if (adv.left()) return say(`${msg} 다음 상대는 ${josa(adv.next().name, '이에요', '예요')}`, 5);
-    const full = rain.n >= FRUITMAX; if (!full) rain.n++; adv.got = 3.4; putSig = '-'; for (let i = 0; i < 3; i++) party(me.g.position.x, me.g.position.z, RAIN[i * 2]); dirty = true;
-    say(full ? `${msg} 무지개 나무에 열매가 가득해서 더 모을 수 없어요` : `${msg} 무지개 열매를 얻었어요! 열매는 집 앞 무지개 나무에 있어요`, 10); autosave();
+    const full = rain.n >= FRUITMAX; if (!full) rain.n++; putSig = '-'; dirty = true; me.g.rotation.y = PI;
+    adv.drop = { t: 0, hit: 0, r: { up: 0, x: 0, z: 0 }, tint: '#ff9fc0', msg: full ? '무지개 나무에 열매가 가득해서 더 모을 수 없어요' : '무지개 열매를 얻었어요! 열매는 집 앞 무지개 나무에 있어요' }; say(`${msg} 무지개 나무에서 열매가 떨어져요!`, 4); autosave();
   },
   build(w) {
     const L = [], isl = [[-7.4, 1.8, 3.9], [7.4, 1.8, 3.9], [0, 5.6, 3.7], [0, -5.4, 3.3], [0, -.6, 2.5]];
@@ -1769,13 +1773,26 @@ const adv = outing({
     }
     w.live = dt => {
       const t = time.value, n = w.next(); w.rides.forEach((r, i) => { const [ax, az] = isl[i], done = !!w.done[r.key], on = fun?.ride?.r === r; r.foe.visible = !done || on; if (on) return; r.foe.position.set(ax + 1.35, r === n ? abs(sin(t * 3)) * .08 : 0, az); r.foe.rotation.y = -.5; const s = [2.5, 1.45, 1.6][i]; r.foe.scale.set(s, s * (1 + sin(t * 2 + i) * .02), s); });
-      w.got = max(0, (w.got || 0) - dt); const p = me.g.position; fruit.visible = w.got > 0 || !!n; if (w.got > 0) { fruit.position.set(p.x - w.x, 2.95 + sin(t * 4) * .08, p.z - w.z); } else fruit.position.set(0, 1.5 + sin(t * 2) * .06, .55); fruit.rotation.y = t * 1.4; if (!paused && rnd() < dt * 6) burst(w.x + fruit.position.x, fruit.position.y, w.z + fruit.position.z, [RAIN[floor(rnd(5.99))]], 1, .8, 1.2);
+      /* 열매를 받는 장면: 나무에서 흔들리다 뚝 떨어지고, 반짝이며 커졌다가 작아진 뒤 캐릭터에게 날아온다 */
+      w.got = max(0, (w.got || 0) - dt); const p = me.g.position, D = w.drop, low = -fruitGeo.boundingBox.min.y * 1.25; fruit.visible = !!D || w.got > 0 || !!n; fruit.scale.setScalar(1.25); fruit.rotation.z = 0; let calm = true;
+      if (D) {
+        calm = false; if (!paused) D.t += dt; const q = D.t - .9, r = D.r, F = .5, X = 0, Z = 1.7; r.x = w.x + X; r.z = w.z + Z; let s = 1;
+        if (q < 0) { fruit.position.set(0, HANG[0], HANG[1]); fruit.rotation.z = sin(t * 26) * .22 * min(1, D.t * 2); if (!paused && rnd() < dt * 14) burst(w.x + rnd(-1, 1), 2.4, w.z, [RAIN[floor(rnd(5.99))]], 1, .8, .6); }
+        else if (q < F) { const k = q / F; fruit.position.set(0, mix(HANG[0], low, k * k), mix(HANG[1], Z, k)); fruit.rotation.z = k * 1.2; }
+        else if (q < F + .55) { if (!D.hit) { D.hit = 1; burst(r.x, .3, r.z, ['#ffffff', '#ffd23e', ...RAIN], 18, 2.8, 3); for (let i = 0; i < 4; i++) puff(r.x + rnd(-.5, .5), .2, r.z + rnd(-.3, .3)); } const k = (q - F) / .55, b = k < .65 ? sin(k / .65 * PI) * .5 : sin((k - .65) / .35 * PI) * .14, u = k < .12 ? 1 - k / .12 : 0; fruit.position.set(0, low * (1 - u * .3) + b, Z); fruit.scale.set(1.25 * (1 + u * .25), 1.25 * (1 - u * .3), 1.25 * (1 + u * .25)); fruit.rotation.z = 1.2 * (1 - k); }
+        else {
+          if (D.hit < 2) { D.hit = 2; r.up = 1; upLabel(D, '무지개 열매!'); for (let i = 0; i < 3; i++) party(r.x, r.z, RAIN[i * 2]); } else if (!paused) r.up = max(0, r.up - dt / UPT);
+          s = upSize(r); const k = clamp((q - F - .55 - UPT) / .6, 0, 1), e = k * k * (3 - 2 * k); fruit.scale.setScalar(1.25 * s); fruit.position.set(mix(X, p.x - w.x, e), mix(low * s + .1 * (s - 1), 2.95, e) + sin(k * PI) * 1.1, mix(Z, p.z - w.z, e)); calm = k > 0;
+          if (k >= 1) { w.drop = null; w.got = 3.4; party(p.x, p.z, '#ff9fc0'); say(D.msg, 9); }
+        }
+        const on = !!w.drop && r.up > 0; fruit.material = on ? SHINE : MAT;
+      } else if (w.got > 0) { fruit.position.set(p.x - w.x, 2.95 + sin(t * 4) * .08, p.z - w.z); } else fruit.position.set(0, HANG[0] + sin(t * 2) * .04, HANG[1]); fruit.rotation.y = D && D.t < 1.95 ? 0 : t * (D && D.r.up > 0 ? 4 : 1.4); if (calm && !paused && rnd() < dt * 6) burst(w.x + fruit.position.x, fruit.position.y, w.z + fruit.position.z, [RAIN[floor(rnd(5.99))]], 1, .8, 1.2);
     };
   }
 });
-adv.next = () => adv.rides.find(r => !adv.done[r.key]);
+fruitGeo.computeBoundingBox(); adv.next = () => adv.rides.find(r => !adv.done[r.key]);
 adv.near = () => { const p = funLocal(me.g.position), r = adv.next(); return r && hypot(p.x - r.mat[0], p.z - r.mat[1]) < 1.6 ? r : undefined; };
-adv.tip = () => { if (fun.ride) return ''; const r = adv.next(); return r ? `${r.name}에게 다가가서 겨뤄 보세요` : '무지개 열매를 얻었어요. 위쪽 다리로 내려가면 월요일 아침이에요'; };
+adv.tip = () => { if (fun.ride || adv.drop) return ''; const r = adv.next(); return r ? `${r.name}에게 다가가서 겨뤄 보세요` : '무지개 열매를 얻었어요. 위쪽 다리로 내려가면 월요일 아침이에요'; };
 
 /* 목장의 무지개 다리: 일요일에만 무지개가 뜨고, 평소에는 구름 받침과 문패만 보인다 */
 const bridge = (() => {
@@ -2491,9 +2508,9 @@ function step(dt) {
   time.value += calm ? dt * .3 : dt; if (playing && !paused) logic(dt);
   const p = me.g.position; let L = 0;
   if (playing && !paused) {
-    if (fun?.ride || sky2.ride || land.show) { key.clear(); trail = null; }
+    if (fun?.ride || sky2.ride || land.show || dropOn()) { key.clear(); trail = null; }
     let ix = (key.has('ArrowRight') || key.has('KeyD')) - (key.has('ArrowLeft') || key.has('KeyA')), iz = (key.has('ArrowDown') || key.has('KeyS')) - (key.has('ArrowUp') || key.has('KeyW')), slow = 1;
-    if (joy.on && !land.show && !(ix || iz) && (joy.x || joy.z)) { ix = joy.x; iz = joy.z; slow = clamp(hypot(ix, iz) * 1.15, .3, 1); }
+    if (joy.on && !land.show && !dropOn() && !(ix || iz) && (joy.x || joy.z)) { ix = joy.x; iz = joy.z; slow = clamp(hypot(ix, iz) * 1.15, .3, 1); }
     if (!ix && !iz) cam.keep = null;
     if (ix || iz) { trail = null; const K = cam.keep, d = hypot(ix, iz); if (K && !K.x && !K.z) { K.x = ix / d; K.z = iz / d; } if (K && (ix * K.x + iz * K.z) / d < .7) cam.keep = null; const { s, c } = cam.keep || cam; if (s || c !== 1) [ix, iz] = [ix * c + iz * s, iz * c - ix * s]; }
     else if (trail) { while (trail.length && hypot(trail[0][0] - p.x, trail[0][1] - p.z) < (trail.length > 1 ? .3 : .1)) trail.shift(); if (!trail.length) trail = null; else { ix = trail[0][0] - p.x; iz = trail[0][1] - p.z; if (trail.length === 1) slow = clamp(hypot(ix, iz) * 2.2, .15, 1); } }
@@ -2846,8 +2863,8 @@ const camDoor = i => { if (cam.in === i) return; cam.in = i; cam.keep = { s: cam
 const camReset = () => { cam.yaw = 0; cam.e = TILT; }, camDrag = (dx, dy) => { cam.keep = null; cam.yaw -= dx * .0065; cam.e = clamp(cam.e + dy * .0045, .28, 1.2); const t = PI * 2; if (cam.yaw > PI) { cam.yaw -= t; cam.a -= t; } else if (cam.yaw < -PI) { cam.yaw += t; cam.a += t; } };
 function view(dt, snap) {
   const tilt = stepCam(dt, snap);
-  const p = me.g.position, k = snap ? 1 : 1 - Math.exp(-5 * dt); zoom = mix(zoom, playing ? zoomTo * (!room && !home && !fun ? stormOn() ? 1.35 : rain.show > 1 ? 1.5 : 1 : 1) : 1.25, snap ? 1 : 1 - Math.exp(-(stormOn() ? 2 : 10) * dt)); dist = (home ? camera.aspect > .8 ? 23 : min(baseDist, 28) : fun?.ride ? camera.aspect > .8 ? 21 : 26 : baseDist) * zoom; scene.fog.near = dist + 14; scene.fog.far = dist + 48;
-  if (fun) { const w = fun.w, r = fun.ride?.r, s = dist * Math.tan(camera.fov * PI / 360) * camera.aspect, lx = max(0, w.hx + 1 - s); r ? C3.set(w.x + r.look[0], r.look[1], w.z + r.look[2]) : C3.set(w.x + clamp(p.x - w.x, -lx, lx), .6, clamp(p.z - .6, w.z - w.hz + 4, w.z + w.hz - 5)); }
+  const p = me.g.position, k = snap ? 1 : 1 - Math.exp(-5 * dt); zoom = mix(zoom, playing ? zoomTo * (!room && !home && !fun ? stormOn() ? 1.35 : rain.show > 1 ? 1.5 : 1 : 1) : 1.25, snap ? 1 : 1 - Math.exp(-(stormOn() ? 2 : 10) * dt)); dist = (home ? camera.aspect > .8 ? 23 : min(baseDist, 28) : fun?.ride || dropOn() ? camera.aspect > .8 ? 21 : 26 : baseDist) * zoom; scene.fog.near = dist + 14; scene.fog.far = dist + 48;
+  if (fun) { const w = fun.w, r = fun.ride?.r, s = dist * Math.tan(camera.fov * PI / 360) * camera.aspect, lx = max(0, w.hx + 1 - s); dropOn() ? C3.set(w.x, 1.5, w.z + 2) : r ? C3.set(w.x + r.look[0], r.look[1], w.z + r.look[2]) : C3.set(w.x + clamp(p.x - w.x, -lx, lx), .6, clamp(p.z - .6, w.z - w.hz + 4, w.z + w.hz - 5)); }
   else if (home) { const h = HOMES[home.lv], w = dist * Math.tan(camera.fov * PI / 360) * camera.aspect, lx = max(0, h.hx + 1.2 - w), q = homeLocal(p); C3.set(HO.x + clamp(q.x, -lx, lx), .6, HO.z + clamp(q.z - .8, -max(.7, h.hz - 6.6), max(-.7, h.hz - 5.2))); }
   else if (room) { const w = dist * Math.tan(camera.fov * PI / 360) * camera.aspect; C3.set(RO.x + (p.x - RO.x) * clamp(1 - (w - 6) / 6 * .7, .3, 1), .6, RO.z - 1.9 + (p.z - RO.z) * .25); }
   else if (playing && land.show) { const D = DOZE[land.show.doz]?.position, s = land.show; C3.set(s.x + (D ? clamp(D.x - s.x, -9, 9) * .4 : 0), .6, s.z + 2.5 + (D ? clamp(D.z - s.z, -11, 11) * .55 : 0)); }
@@ -2969,7 +2986,7 @@ addEventListener('beforeunload', e => { if (ONLINE) autosave(); if (playing && !
 
 function reset(d, opt = {}) {
   if (fun) { fun.ride?.r.stop?.(); fun.w.g.visible = false; heroes.forEach(h => { h.g.visible = false; h.g.rotation.set(0, 0, 0); }); basket.visible = true; fun = null; } room = null; inn.g.visible = false; home = null; mansion.root.visible = false;
-  day = d?.day ?? opt.day ?? 0; trip = d?.trip ?? -1; buff.park = d?.buff.park ?? 0; buff.spa = d?.buff.spa ?? 0; rain.n = d?.rainbow[0] ?? (opt.demo ? 1 : 0); rain.t = d?.rainbow[1] ?? 0; rain.arm = rain.show = 0; bow.t = 9; doorArm = false; upfx.z = null; upfx.g.visible = false;
+  day = d?.day ?? opt.day ?? 0; trip = d?.trip ?? -1; buff.park = d?.buff.park ?? 0; buff.spa = d?.buff.spa ?? 0; rain.n = d?.rainbow[0] ?? (opt.demo ? 1 : 0); rain.t = d?.rainbow[1] ?? 0; rain.arm = rain.show = 0; adv.drop = null; adv.got = 0; bow.t = 9; doorArm = false; upfx.z = null; upfx.g.visible = false;
   demo = !!opt.demo; bag = []; late = 0; stock.fill(0); key.clear(); vel.set(0, 0, 0); hold = 0; holdZ = null; edge.flash = 0; armed = true; noteT = 0; autoT = 0; dirty = false; trail = null; putSig = '-'; onPad = null; padZone = null;
   for (const a of air) scene.remove(a.m); air.length = 0; for (const e of [...foes]) dropFoe(e);
   money = d?.money ?? opt.money ?? 350; shown = money; $('money').querySelector('b').textContent = cash(money); cd = d?.cd ?? 0; clock = d?.clock ?? opt.clock ?? 0; play = d?.play ?? 0; learned = d?.learned ?? (demo ? 3 : 0);
