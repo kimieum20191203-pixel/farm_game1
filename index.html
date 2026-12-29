@@ -72,7 +72,7 @@ button:disabled{cursor:default;color:#a48d72;background:#efe2bf}button.plate:act
 @media(max-width:760px){#act{bottom:188px;width:max-content;max-width:calc(var(--vw,100vw) - 24px)}#act button{font-size:20px}}
 @media(prefers-reduced-motion:reduce){#act button{animation:none}}
 #by{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));margin:0;max-width:calc(100% - 32px);text-align:right;font-size:18px;color:#fff;-webkit-text-stroke:5px #5e3817;paint-order:stroke fill}
-#slots{width:min(560px,calc(var(--vw,100vw) - 24px))}#sl-list{display:grid;gap:10px;margin-bottom:14px}#sl-file{width:100%}.slot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;background:#fff;border:3px solid var(--edge);border-radius:16px}.slot img{width:52px;height:52px;border-radius:50%}.slot>div:not(.acts){flex:1;min-width:150px}.slot span,.slot small{display:block}.slot small{font-size:15px;color:#7a5636}.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{height:44px;padding:0 12px}
+#slots{width:min(560px,calc(var(--vw,100vw) - 24px))}#sl-list{display:grid;gap:10px;margin-bottom:14px}#sl-file{width:100%}.slot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;background:#fff;border:3px solid var(--edge);border-radius:16px}.slot img{width:52px;height:52px;border-radius:50%}.slot>div:not(.acts){flex:1;min-width:150px}.slot span,.slot small{display:block}.slot small{font-size:15px;color:#7a5636}.slot small.now{color:var(--leaf)}.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{height:44px;padding:0 12px}
 @media(max-height:560px){#title{gap:10px;padding:10px}#title h1{font-size:44px}#title>div{grid-template-columns:repeat(2,minmax(0,1fr));width:min(560px,100%)}#title .big{height:46px;font-size:19px}#by{font-size:15px}}
 .on #b-map{display:none!important}.on.nomap #b-map{display:grid!important}.on.nomap #map{display:none!important}#b-map{right:14px;top:128px;width:50px;height:50px;padding:0;place-items:center;pointer-events:auto;touch-action:manipulation}
 #tip{line-height:1.25}
@@ -2894,16 +2894,16 @@ const ONLINE = /^https?:$/.test(location.protocol), SLOTS = 3; let slot = -1;
 const shelf = { key: i => 'ranch-game.slot.' + (i + 1), get: i => { try { return localStorage.getItem(shelf.key(i)); } catch { return null; } }, set: (i, t) => localStorage.setItem(shelf.key(i), t), del: i => { try { localStorage.removeItem(shelf.key(i)); } catch {} } };
 function keepSlot() { try { shelf.set(slot, JSON.stringify(pack())); dirty = false; autoT = 0; return true; } catch { return false; } }
 function beginSlot(i, d, opt) { slot = i; begin(d, opt); if (!keepSlot()) say('이 브라우저에는 게임을 저장할 수 없어요. 메뉴의 설정에서 파일로 내보내기를 눌러 주세요', 6); navigator.storage?.persist?.().catch(() => {}); }
-/* 빈칸이 있으면 바로 쓰고, 모두 찼으면 어느 칸을 덮어쓸지 묻는다 */
-function pickSlot(done, note) { for (let i = 0; i < SLOTS; i++) if (shelf.get(i) === null) return done(i); slotCards({ done, note }); open('slots'); }
+/* 어느 칸에 저장할지 늘 직접 고르게 한다 */
+function pickSlot(done, o) { slotCards({ done, ...o }); open('slots'); }
 let slotMode = null;
 function slotCards(m = null) {
-  slotMode = m; $('sl-title').textContent = m ? '어느 칸에 저장할까요?' : '이어하기'; $('sl-note').textContent = m ? m.note || '저장 칸이 모두 찼어요. 저장할 칸을 골라 주세요. 그 칸에 있던 게임은 지워져요' : '이어서 할 게임을 골라 주세요. 내보내기를 누르면 다른 기기로 옮길 수 있어요'; $('sl-file').hidden = !!m;
+  slotMode = m; $('sl-title').textContent = m ? m.title : '이어하기'; $('sl-note').textContent = m ? m.note : '이어서 할 게임을 골라 주세요. 내보내기를 누르면 다른 기기로 옮길 수 있어요'; $('sl-file').hidden = !!m;
   $('sl-list').replaceChildren(...Array.from({ length: SLOTS }, (_, i) => {
     const raw = shelf.get(i), box = el('div', 'slot'), txt = el('div'), acts = el('div', 'acts'); let d = null, at = ''; if (raw !== null) try { d = unpack(raw); at = new Date(JSON.parse(raw).at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch {}
-    const im = el('img'); im.alt = ''; if (d) { im.src = CH[d.ch].face; box.append(im); } txt.append(el('strong', '', `${i + 1}번 칸`), el('span', '', raw === null ? '비어 있어요' : d ? `집 레벨 ${d.house}, ${won(Math.floor(d.money))}원` : '저장된 게임을 열 수 없어요')); if (d) txt.append(el('small', '', at)); box.append(txt, acts);
+    const im = el('img'); im.alt = ''; if (d) { im.src = CH[d.ch].face; box.append(im); } txt.append(el('strong', '', `${i + 1}번 칸`), el('span', '', raw === null ? '비어 있어요' : d ? `집 레벨 ${d.house}, ${won(Math.floor(d.money))}원` : '저장된 게임을 열 수 없어요')); if (d) txt.append(el('small', '', at)); const mine = m?.save && i === slot && d; if (mine) txt.append(el('small', 'now', '지금 하는 게임이 저장되는 칸')); box.append(txt, acts);
     const twice = (label, sure, cls, fn) => { const b = el('button', 'plate' + cls, label); let on = 0; b.onclick = () => { if (on) return fn(); on = 1; b.textContent = sure; b.classList.add('red'); }; acts.append(b); };
-    if (m) twice('여기에 저장', '지우고 저장하기', ' main', () => { close(); m.done(i); });
+    if (m && (raw === null || mine)) { const b = el('button', 'plate main', m.go); b.onclick = () => { close(); m.done(i); }; acts.append(b); } else if (m) twice(m.go, m.sure, ' main', () => { close(); m.done(i); });
     else if (raw !== null) { if (d) { const go = el('button', 'plate main', '이어하기'), out = el('button', 'plate', '내보내기'); go.onclick = () => { beginSlot(i, d); say(`${i + 1}번 칸의 게임을 이어서 해요`, 3); }; out.onclick = () => { download(raw); $('sl-note').textContent = '저장 파일을 내려받았어요. 다운로드 폴더에서 찾을 수 있어요'; }; acts.append(go, out); } twice('지우기', '정말 지우기', '', () => { shelf.del(i); slotCards(); }); }
     return box;
   }));
@@ -2925,7 +2925,7 @@ function download(text) { const a = el('a'); a.href = URL.createObjectURL(new Bl
 async function saveFile(fresh) {
   if (demo) return say('둘러보기에서는 저장할 수 없어요. 새 게임을 시작하면 저장할 수 있어요', 4); if (!playing || writing) return;
   if (ONLINE && fresh) { download(JSON.stringify(pack())); return menuNote('저장 파일을 내려받았어요. 다운로드 폴더에서 찾을 수 있어요'); }
-  if (ONLINE) { const put = i => { slot = i; say(keepSlot() ? `${i + 1}번 칸에 저장했어요` : '이 브라우저에는 게임을 저장할 수 없어요. 메뉴의 설정에서 파일로 내보내기를 눌러 주세요', 4); }; return slot < 0 ? pickSlot(put) : put(slot); }
+  if (ONLINE) { const put = i => { slot = i; say(keepSlot() ? `${i + 1}번 칸에 저장했어요. 이제부터 이 칸에 저절로 저장돼요` : '이 브라우저에는 게임을 저장할 수 없어요. 메뉴의 설정에서 파일로 내보내기를 눌러 주세요', 4); }; return pickSlot(put, { save: 1, title: '어느 칸에 저장할까요?', go: '여기에 저장', sure: '지우고 저장하기', note: '게임을 저장할 칸을 골라 주세요. 다른 게임이 있는 칸을 고르면 그 게임은 지워져요' }); }
   if (window.showSaveFilePicker) try {
     if (!file || fresh) { key.clear(); file = await showSaveFilePicker({ suggestedName: fname(), types: FT }); }
     await write(); say(`${file.name} 파일에 저장했어요`, 3); return menuNote();
@@ -2939,7 +2939,7 @@ async function loadFile() {
   if (window.showOpenFilePicker) try { [h] = await showOpenFilePicker({ types: FT }); f = await h.getFile(); } catch (e) { if (e.name === 'AbortError') return; h = null; }
   if (!f) f = await new Promise(ok => { const i = $('pick'); i.value = ''; i.onchange = () => ok(i.files[0]); i.oncancel = () => ok(null); i.click(); });
   if (!f) return; let d; try { d = unpack(await f.text()); } catch { const m = '이 파일은 열 수 없어요. 목장 게임에서 저장한 파일인지 확인해 주세요'; $('t-note').textContent = m; $('t-note').hidden = false; return say(m, 4), menuNote(m); }
-  if (ONLINE) { autosave(); return pickSlot(i => { beginSlot(i, d); say(`${f.name} 파일을 ${i + 1}번 칸으로 가져왔어요`, 4); }, '저장 칸이 모두 찼어요. 가져온 게임을 저장할 칸을 골라 주세요. 그 칸에 있던 게임은 지워져요'); }
+  if (ONLINE) { autosave(); return pickSlot(i => { beginSlot(i, d); say(`${f.name} 파일을 ${i + 1}번 칸으로 가져왔어요`, 4); }, { title: '어느 칸으로 가져올까요?', go: '여기로 가져오기', sure: '지우고 가져오기', note: '가져온 게임을 저장할 칸을 골라 주세요. 다른 게임이 있는 칸을 고르면 그 게임은 지워져요' }); }
   file = null; begin(d); say(`${f.name} 파일을 불러왔어요`, 3);
   if (h) try { if (await h.requestPermission({ mode: 'readwrite' }) === 'granted') file = h; } catch {}
 }
@@ -2975,7 +2975,7 @@ let cardsFor = '', leaving = 0;
 function heroCards(force) {
   if (openId !== 'heroes') return; const fresh = !playing, wait = Math.ceil(cd), sig = fresh + '/' + ch + '/' + (wait > 0); $('h-note').textContent = fresh ? '함께할 캐릭터를 골라 주세요. 게임을 하다가 다른 캐릭터로 바꿀 수도 있어요' : !heroWait(house.lv) ? '언제든지 다른 캐릭터로 바꿀 수 있어요' : wait > 0 ? `${wait}초 뒤에 다른 캐릭터로 바꿀 수 있어요` : '다른 캐릭터로 바꿀 수 있어요. 한 번 바꾸면 1분 뒤에 또 바꿀 수 있어요';
   if (!force && sig === cardsFor) return; cardsFor = sig; $('h-title').textContent = fresh ? '누구와 농사를 지을까요?' : '캐릭터 바꾸기';
-  $('h-list').replaceChildren(...CH.map((o, i) => { const b = el('button', 'hero'), im = el('img'); im.src = o.face; im.alt = ''; b.id = 'h-' + o.id; b.append(im, el('strong', '', o.name), el('em', '', o.skill), el('span', '', o.note)); const now = !fresh && i === ch; if (now) b.append(el('small', '', '지금 함께하는 중')); b.disabled = !fresh && (now || cd > 0); b.onclick = () => { if (fresh) { file = null; if (ONLINE) return pickSlot(k => beginSlot(k, null, { ch: i, tut: 1 }), '저장 칸이 모두 찼어요. 새 게임을 저장할 칸을 골라 주세요. 그 칸에 있던 게임은 지워져요'); return begin(null, { ch: i, tut: 1 }); } setHero(i); cd = heroWait(house.lv); burst(me.g.position.x, 1, me.g.position.z, ['#ffffff', '#ffd23e', '#ffc4d2'], 18, 2.6, 4); say(`이제 ${josa(o.name, '과', '와')} 함께해요! ${o.note}`, 4); lastClock = ''; close(); }; return b; }));
+  $('h-list').replaceChildren(...CH.map((o, i) => { const b = el('button', 'hero'), im = el('img'); im.src = o.face; im.alt = ''; b.id = 'h-' + o.id; b.append(im, el('strong', '', o.name), el('em', '', o.skill), el('span', '', o.note)); const now = !fresh && i === ch; if (now) b.append(el('small', '', '지금 함께하는 중')); b.disabled = !fresh && (now || cd > 0); b.onclick = () => { if (fresh) { file = null; if (ONLINE) return pickSlot(k => beginSlot(k, null, { ch: i, tut: 1 }), { title: '어느 칸에서 시작할까요?', go: '여기서 시작', sure: '지우고 시작하기', note: '새 게임을 저장할 칸을 골라 주세요. 다른 게임이 있는 칸을 고르면 그 게임은 지워져요' }); return begin(null, { ch: i, tut: 1 }); } setHero(i); cd = heroWait(house.lv); burst(me.g.position.x, 1, me.g.position.z, ['#ffffff', '#ffd23e', '#ffc4d2'], 18, 2.6, 4); say(`이제 ${josa(o.name, '과', '와')} 함께해요! ${o.note}`, 4); lastClock = ''; close(); }; return b; }));
 }
 /* 상점의 물건 한 칸: 그림, 이름, 설명, 단추 */
 function goodCard(id, src, name, note, sub, own, price, can, label, fn, extra) {
@@ -3045,7 +3045,7 @@ const guide = (() => {
         fold(title('판매처와 손님', '목장 왼쪽 끝과 오른쪽 끝에 있어요'), () => [list('왼쪽 끝 식물 판매처에서는 밭에서 거둔 것과 그것으로 만든 제품을 팔아요', '오른쪽 끝 축산물 판매처에서는 동물 농장에서 거둔 것과 그것으로 만든 제품을 팔아요', '판매대 앞에 캐릭터가 서 있거나 알바생이 있으면 손님이 물건을 사 가요', '손님 머리 위에 사고 싶은 물건과 개수가 나와요'), p('집 레벨이 오를수록 손님이 한 번에 물건을 더 많이 사 가요. 찾는 물건이 모자라면 다른 물건을 대신 사 가요.'), table('손님 한 명이 사는 개수', ['집 레벨', '개수'], Array.from({ length: topLv }, (_, i) => [`레벨 ${i + 1}`, `${buyMin(i + 1)}~${buyMax(i + 1)}개`]))]),
         fold(title('알바생', '물건을 대신 팔아 줘요'), () => list('판매처 앞에 있는 알바생 부르기 버튼 위에 서면 알바생이 와요. 판매처마다 한 명씩 부를 수 있어요', '알바생이 있으면 내가 다른 일을 하는 동안에도 물건이 팔려요', `알바생은 판 돈의 ${CUT * 100}%를 받아요. 내가 판매대 앞에 서서 직접 팔 때는 돈을 받지 않아요`, '같은 버튼 위에 다시 서면 알바생을 쉬게 할 수 있어요. 언제든지 다시 부를 수 있어요', '일요일에는 일하는 알바생도 놀이공원에 함께 가요')),
         fold(title('특별 손님 VIP', `판매대의 물건을 모두 ${VIPK}배 값에 사 가요`), () => [table('하루에 VIP 손님이 올 확률', ['집 레벨', '확률'], [['1~5', 5], ['6부터', 6]].map(([t, l]) => [`레벨 ${t}`, `${vipOdds(l)}%`])), list('턱시도를 입은 VIP 손님이 황금 트럭을 타고 집 옆으로 와요', `VIP 손님은 ${VIPWAIT}초 동안 기다려요. 그동안 판매대에 물건을 가득 채워 주세요`, `${VIPWAIT}초가 지나면 판매대 두 곳의 물건을 모두 사 가요`, 'VIP 손님이 기다리는 동안 다른 손님은 물건을 사지 않아요')]),
-        fold(title('저장하기', '게임은 저절로 저장돼요'), () => ONLINE ? list(`게임을 ${SLOTS}개까지 따로 저장할 수 있어요`, '30초쯤마다, 그리고 물건을 사거나 화면을 떠날 때 저절로 저장돼요', '메뉴의 설정에서 파일로 내보내기를 누르면 게임을 다른 기기로 옮길 수 있어요') : list('메뉴에서 저장 버튼을 누르고 저장할 파일을 정해 주세요', '파일을 정하면 30초쯤마다 같은 파일에 저절로 저장돼요', '첫 화면에서 저장 파일 불러오기를 누르면 이어서 할 수 있어요'))
+        fold(title('저장하기', '게임은 저절로 저장돼요'), () => ONLINE ? list(`게임을 ${SLOTS}개까지 따로 저장할 수 있어요. 메뉴에서 저장 버튼을 누르면 저장할 칸을 고를 수 있어요`, '고른 칸에는 30초쯤마다, 그리고 물건을 사거나 화면을 떠날 때 저절로 저장돼요', '메뉴의 설정에서 파일로 내보내기를 누르면 게임을 다른 기기로 옮길 수 있어요') : list('메뉴에서 저장 버튼을 누르고 저장할 파일을 정해 주세요', '파일을 정하면 30초쯤마다 같은 파일에 저절로 저장돼요', '첫 화면에서 저장 파일 불러오기를 누르면 이어서 할 수 있어요'))
       ])]],
     hero: ['캐릭터', () => [
       p(`캐릭터 ${CH.length}명은 저마다 잘하는 일이 달라요. 게임을 하다가 왼쪽 위 얼굴을 누르면 다른 캐릭터로 바꿀 수 있어요.`),
