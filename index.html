@@ -313,6 +313,25 @@ const ROBOT = [3, 9], BOTS = ['일꾼', '컨테이너 로봇'];                 
 /* ===== 일꾼 10명: 농장 차례대로. 이름과 말은 여기만 고치면 게임 전체에 바뀐다 =====
    t 친밀도 1~5마다 들려주는 이야기 두 개({나}는 지금 캐릭터), ok2 친밀도 3부터 하는 고마운 말
    n 이름, who 성격, eat 먹을 것을 부탁할 때, use 털실이나 옷 같은 것을 부탁할 때, mix 여러 가지를 함께 부탁할 때, ok 받았을 때, look 모습, k 키 */
+/* 일꾼 모자: 농장에서 키우는 것을 본떠 만든다. 캐릭터와 한눈에 구분된다 */
+const capHat = (() => {
+  const at = (x, y, z) => [x, .41 + y * .955 + z * .296, -.05 - y * .296 + z * .955], tilt = (a = 0, b = 0, c = 0) => [a - .3, b, c];
+  const dome = (c, r = .44, sy = 1, n = .5) => P(new THREE.SphereGeometry(r, 28, 14, 0, PI * 2, 0, PI * n), c, at(0, 0, 0), tilt(), [1.03, sy, 1.03]);
+  const on = (a, h, r = .44, sy = 1) => at(sin(a) * cos(h) * r * 1.03, sin(h) * r * sy, cos(a) * cos(h) * r * 1.03);
+  const leaves = (c, n, y, s = 1) => [...Array(n).keys()].map(i => { const a = i / n * PI * 2; return P(ball(.13 * s, 10, 7), c, at(sin(a) * .15 * s, y - .02, cos(a) * .15 * s), tilt(0, a), [.55, .28, 1.35]); });
+  return {
+    tomato: () => [dome('#ee3826', .46, .98), P(ball(.07, 10, 8), '#ffffff', on(-.5, .75, .44), [0, 0, 0], [1, .7, .35]), ...leaves('#4fa83a', 6, .46), P(cyl(.03, .04, .16, 8), '#3f8a2e', at(0, .53, 0), tilt(.2))],
+    hen: () => [dome('#fff6e0', .46), ...[[.18, .11], [0, .145], [-.18, .11]].map(([z, r]) => P(ball(r, 12, 9), '#e5402e', at(0, .47, z), tilt(), [.5, 1.15, 1])), P(new THREE.ConeGeometry(.085, .2, 10), '#ff9d2e', at(0, .13, .52), [PI / 2 - .1, 0, 0], [1.2, 1, .8]), ...[-1, 1].flatMap(s => [P(ball(.05, 10, 8), '#3a2317', on(s * .42, .5, .455)), P(ball(.017, 6, 5), '#ffffff', on(s * .42 + .04, .56, .5)), P(ball(.13, 10, 8), '#ffe2a8', at(s * .47, .06, -.04), tilt(0, 0, s * .35), [.4, 1, 1.15])])],
+    corn: () => [dome('#f5b91f', .41, 1.5), ...[0, 1, 2, 3, 4].flatMap(r => { const h = .12 + r * .29, n = [14, 13, 11, 8, 4][r]; return [...Array(n).keys()].map(i => P(ball(.085, 9, 7), (i + r) % 4 ? '#ffd83a' : '#ffe97a', on((i + r * .5) / n * PI * 2, h, .41, 1.5), [0, 0, 0], [1, .95, 1])); }), ...[-1, 1].flatMap(s => [P(ball(.2, 12, 9), '#6cba45', at(s * .42, .16, -.02), tilt(0, 0, -s * .22), [.35, 1.75, 1.2]), P(ball(.17, 12, 9), '#8ad455', at(s * .3, .14, -.3), tilt(.35, 0, -s * .2), [.7, 1.7, .4])])],
+    cow: () => [dome('#ffffff', .46), ...[[.75, .7, .15], [-1, .4, .17], [2.6, .6, .2], [-.25, 1.15, .1]].map(([a, h, r]) => P(ball(r, 12, 9), '#3a3540', on(a, h, .385), [0, 0, 0], [1, .9, 1])), ...[-1, 1].flatMap(s => [P(cyl(.025, .07, .2, 10), '#f3dfae', at(s * .27, .44, 0), tilt(0, 0, -s * .5)), P(ball(.13, 12, 9), '#ffffff', at(s * .53, .2, 0), tilt(0, 0, s * .15), [1.35, .65, .5]), P(ball(.085, 10, 8), '#ffb0c0', at(s * .54, .195, .04), tilt(0, 0, s * .15), [1.3, .6, .5])]), P(ball(.055, 10, 8), '#ffd23e', on(0, .22, .49))],
+    pumpkin: () => [...[...Array(9).keys()].map(i => { const a = i / 9 * PI * 2; return P(ball(.27, 14, 12), i % 2 ? '#ff8a1f' : '#f57a14', at(sin(a) * .245, .2, cos(a) * .245), tilt(0, a), [.78, .88, .85]); }), dome('#e86f10', .43, .9), P(cyl(.045, .07, .2, 8), '#4f8a34', at(.01, .5, 0), tilt(.25, 0, -.2)), P(ball(.13, 10, 7), '#6cba45', at(.17, .45, .05), tilt(0, .3, -.25), [1.3, .3, .8]), P(new THREE.TorusGeometry(.06, .014, 6, 14, PI * 1.5), '#4f8a34', at(-.13, .47, .05), tilt(.4))],
+    sheep: () => [dome('#fffaf0', .42), ...[...Array(26).keys()].map(i => { const h = Math.asin(1 - (i + .6) / 26 * .97), a = i * 2.4; return P(ball(.125, 10, 8), i % 3 ? '#ffffff' : '#f3e9da', on(a, h, .42)); }), ...[-1, 1].flatMap(s => [P(ball(.12, 12, 9), '#5b4a4a', at(s * .54, .06, .02), tilt(0, 0, -s * .7), [1.35, .6, .5]), P(ball(.07, 10, 8), '#ffb0c0', at(s * .55, .055, .05), tilt(0, 0, -s * .7), [1.3, .6, .5])])],
+    berry: () => [dome('#ff3f6e', .45, 1.18), ...[0, 1, 2, 3].flatMap(r => [...Array([9, 8, 6, 4][r]).keys()].map(i => P(ball(.026, 7, 5), '#ffe98a', on((i + r * .5) / [9, 8, 6, 4][r] * PI * 2, .16 + r * .3, .452, 1.18), [0, 0, 0], [.8, 1.3, .8]))), ...leaves('#4fa83a', 6, .54, .95), P(cyl(.028, .035, .14, 8), '#3f8a2e', at(0, .6, 0), tilt())],
+    ostrich: () => [dome('#4b4350', .45, .92), ...[...Array(7).keys()].map(i => { const u = (i - 3) / 3; return P(ball(.15, 12, 9), i % 2 ? '#ffe9ee' : '#ffffff', at(u * .46, .46 - u * u * .22, -.22), tilt(-.15, 0, -u * .85), [.62, 1.75, .5]); }), P(new THREE.TorusGeometry(.45, .035, 8, 30), '#ffd23e', at(0, .03, 0), [PI / 2 - .3, 0, 0]), P(cap(.055, .22), '#efc3a4', at(0, .5, .12), tilt(.25)), P(ball(.12, 14, 10), '#efc3a4', at(0, .7, .18), tilt(.3)), P(ball(.07, 10, 8), '#ff9d2e', at(0, .67, .31), tilt(.3), [1.1, .5, 1.3]), ...[-1, 1].map(s => P(ball(.026, 8, 6), '#3a2317', at(s * .065, .74, .28)))],
+    peach: () => [P(ball(.45, 26, 18), '#ffb21f', at(-.05, .13, -.03), tilt(0, 0, .12), [.95, .86, 1]), P(ball(.45, 26, 18), '#ffc24a', at(.05, .13, -.03), tilt(0, 0, -.12), [.95, .86, 1]), ...[-1, 1].map(s => P(ball(.15, 12, 9), '#ff8f6a', at(s * .33, .2, .2), tilt(0, s * .9, 0), [1, .9, .45])), ...[-1, 1].map(s => P(ball(.14, 10, 7), s > 0 ? '#6cba45' : '#55a53a', at(s * .15, .53, 0), tilt(0, 0, -s * .3), [1.35, .3, .75])), P(cyl(.03, .038, .16, 8), '#8a5a34', at(0, .57, 0), tilt(.15))],
+    star: () => [P(cyl(.6, .63, .04, 30), '#6a4fd0', at(0, .1, 0), tilt()), P(cyl(.24, .42, .34, 24), '#7f5fe0', at(0, .27, 0), tilt()), P(new THREE.ConeGeometry(.245, .44, 20), '#7f5fe0', at(.02, .62, -.03), tilt(-.12, 0, -.1)), P(new THREE.TorusGeometry(.405, .035, 8, 28), '#ffd23e', at(0, .14, 0), [PI / 2 - .3, 0, 0]), P(new THREE.OctahedronGeometry(.1), '#ffe04a', at(.05, .87, -.07), [0, 0, 0], [1, 1.1, .6]), ...[[0, .29, .36, .095], [-.27, .3, .22, .06], [.24, .42, .14, .055], [-.1, .52, .19, .05], [0, .36, -.33, .08]].map(([x, y, z, r]) => P(new THREE.OctahedronGeometry(r), '#ffe98a', at(x, y, z), tilt(-.3, Math.atan2(x, z), 0), [1, 1.1, .45]))]
+  };
+})();
 const CREW = [
   { n: '봄이', who: '웃음이 많은 요리사예요. 새로운 요리를 만들어 모두에게 나눠 줘요',
     eat: ['새로운 요리를 만들어 볼 거예요', '맛있게 요리해서 모두에게 나눠 줄 거예요', '할머니 댁에 보낼 반찬을 만들 거예요'], use: ['요리할 때 쓸 앞치마를 만들 거예요', '동생들에게 깜짝 선물을 할 거예요'], mix: '세상에 없던 요리 잔치를 열 거예요', ok: '우아, 고마워요!', ok2: '역시 최고예요! 완성되면 제일 먼저 맛보여 줄게요!',
@@ -322,7 +341,7 @@ const CREW = [
       [['저는 어릴 때 할머니 부엌에서 요리를 배웠어요.', '할머니는 늘 말씀하셨어요. 음식은 나눠 먹어야 더 맛있어진다고요.'], ['어제는 우람에게 매운 토마토 국수를 줬어요.', '얼굴이 토마토보다 빨개졌는데도 예의 바르게 다 먹었어요. 미안해서 우유를 두 잔 줬어요!']],
       [['있잖아요, 고민이 하나 있어요.', '새 요리가 맛없으면 사람들이 실망할까 봐 가끔 겁이 나요.', '그래도 {나}가 웃으며 먹어 주니까 자꾸 용기가 생겨요. 고마워요!'], ['제 꿈은 작은 식당을 여는 거예요.', '간판에는 토마토를 그리고, 창가에는 꽃을 놓을 거예요.', '제일 좋은 자리는 언제나 {나}의 자리로 비워 둘게요!']],
       [['오늘 제일 잘 익은 토마토에 무슨 이름을 붙였는지 알아요?', '바로 {나}예요! 볼 때마다 기분이 좋아지거든요.', '우리 목장 식구들이 다 모여서 밥 먹는 시간이 저는 제일 좋아요.', '앞으로도 맛있는 건 꼭 함께 먹어요!'], ['드디어 비밀 요리법을 완성했어요!', '토마토 열 개, 웃음 한 컵, 그리고 좋은 친구 한 명이 필요해요.', '마지막 재료를 찾느라 오래 걸렸는데, 이미 제 옆에 있었어요. 바로 {나}예요!']]],
-    k: .94, look: { style: 'tails', top: '#fff4e0', pants: '#e2503c', pocket: '#ff8a72', bib: 1, hair: '#7a4526', straw: '#ef4b38', shoe: '#5b3a29' } },
+    k: .94, look: { style: 'bob', cap: 'tomato', top: '#fff4e0', pants: '#4f8a3f', apron: '#e2503c', pocket: '#ffb09c', glove: '#ffffff', hair: '#7a4526', shoe: '#4f8a3f' } },
   { n: '두리', who: '닭보다 먼저 일어나는 부지런쟁이예요. 언제나 열정이 넘쳐요',
     eat: ['내일 아침 도시락을 미리 쌀 거예요', '열심히 일했더니 벌써 배가 고파요', '아침밥을 거른 친구들과 먹을 거예요'], use: ['새벽 공기가 차가워서 필요해요', '늦잠꾸러기 마루에게 선물할 거예요'], mix: '새벽 운동 모임을 준비하고 있어요', ok: '좋았어! 힘이 납니다!', ok2: '최고예요! 우리 둘이 함께라면 못 할 일이 없어요!',
     t: [
@@ -331,7 +350,7 @@ const CREW = [
       [['사실 저도 처음부터 부지런하지는 않았어요.', '어느 날 우연히 일찍 일어나 해 뜨는 모습을 봤는데, 정말 멋졌거든요. 그날부터 매일 봐요!'], ['마루를 깨우려고 새벽마다 북을 쳐 봤어요.', '마루는 계속 자고, 온 목장의 닭이 다 일어났어요. 작전 실패입니다!']],
       [['{나}에게만 말하는 건데요, 저도 가끔은 지쳐요.', '쉬면 게을러 보일까 봐 아무 말도 못 했어요.', '그런데 솜이 할머니가 잘 쉬는 것도 일이라고 하셨어요. 오늘은 10분만 쉴래요!'], ['언젠가 이 목장을 세상에서 제일 활기찬 곳으로 만들고 싶어요.', '아침마다 모두 모여 체조를 하는 거예요!', '첫 번째 회원은 당연히 {나}입니다. 이미 이름을 적어 놨어요!']],
       [['해 뜨는 모습이 제일 잘 보이는 자리를 찾았어요!', '지금까지는 혼자만 알고 있었는데, {나}에게는 알려 줄게요.', '해가 뜨는 순간에 소원을 빌면 하루가 신나져요.', '제 소원은 늘 같아요. 우리 모두 오늘도 건강하게 웃기!'], ['예전에는 일을 많이 하는 게 최고인 줄 알았어요.', '이제는 누구와 함께 일하는지가 더 중요하다는 걸 알아요.', '{나}와 함께라서 저는 매일 아침이 기다려져요!']]],
-    k: 1, look: { style: 'boy', top: '#ffb347', pants: '#4f6f9f', pocket: '#7f9fd0', bib: 1, hair: '#3a2a22', hat: '#ffffff', hat2: '#ef4b38', shoe: '#5b3a29' } },
+    k: 1, look: { style: 'short', cap: 'hen', top: '#ffb347', pants: '#8a5a34', apron: '#fff6e0', pocket: '#e5402e', glove: '#ffe04a', hair: '#3a2a22', shoe: '#e5402e' } },
   { n: '하늬', who: '옥수수를 마이크 삼아 노래하는 활기찬 가수 지망생이에요',
     eat: ['노래를 많이 불렀더니 배가 고파요', '노래를 들으러 온 손님들과 나눠 먹을 거예요', '목이 쉬지 않게 잘 챙겨 먹을래요'], use: ['무대 옷을 멋지게 꾸밀 거예요', '무대에서 반짝반짝 빛나고 싶어요'], mix: '첫 공연에 온 손님들에게 줄 선물이에요', ok: '라라라, 신난다!', ok2: '이 기쁨을 담아 노래 한 곡 바칠게요! 라라라!',
     t: [
@@ -340,7 +359,7 @@ const CREW = [
       [['저는 원래 사람들 앞에 서면 목소리가 작아졌어요.', '그런데 옥수수들 앞에서 부르니까 하나도 안 떨리더라고요. 그래서 여기가 제 첫 무대예요!'], ['보리가 제 옥수수 마이크를 팝콘으로 바꿔 놓은 적이 있어요.', '화를 내려고 했는데 너무 맛있어서 그만 웃어 버렸어요!']],
       [['있잖아요, 노래자랑에서 떨어진 적이 세 번 있어요.', '그날은 옥수수밭에 앉아서 조금 울었어요.', '그래도 다시 부르니까 또 신나더라고요. 저는 노래를 정말 좋아하나 봐요!'], ['요즘은 목장 식구들의 노래를 만들고 있어요.', '두리 노래는 엄청 빠르고, 마루 노래는 듣다 보면 잠이 와요.', '{나}의 노래는 아직 비밀이에요. 제일 멋지게 만들 거거든요!']],
       [['드디어 {나}의 노래를 완성했어요! 들어 볼래요?', '♪ 바구니 메고 달려오는 발소리, 듣기만 해도 웃음이 나네 ♪', '♪ 비가 와도 눈이 와도 함께라면 랄랄라 ♪', '어때요? 큰 무대에 서면 이 노래를 첫 곡으로 부를 거예요!'], ['유명한 가수가 되면 뭐가 제일 하고 싶은지 알아요?', '이 옥수수밭으로 돌아와서 공연을 여는 거예요.', '맨 앞자리는 {나}의 자리예요. 표는 필요 없어요. 우리는 가족이니까요!']]],
-    k: 1, look: { style: 'bun', top: '#ffd02e', pants: '#5ab7a8', skirt: 1, hair: '#2f2a35', skin: '#e2a877', headband: '#ff8fa8', shoe: '#ef7a4a' } },
+    k: 1, look: { style: 'bob', cap: 'corn', top: '#8ad455', pants: '#3f7a3a', apron: '#ffd02e', pocket: '#fff2b0', glove: '#ffffff', hair: '#2f2a35', skin: '#e2a877', shoe: '#3f7a3a' } },
   { n: '우람', who: '힘은 장사지만 작고 귀여운 것을 아주 좋아하는 예의 바른 일꾼이에요',
     eat: ['힘을 쓰려면 많이 먹어야 합니다', '작은 동물들과 나눠 먹으려고 합니다', '저는 밥을 다섯 그릇이나 먹습니다'], use: ['아기 동물들의 잠자리를 만들어 주려고 합니다', '작은 병아리들이 춥지 않게 해 주고 싶습니다'], mix: '아기 동물들에게 작은 잔치를 열어 주려고 합니다', ok: '정말 감사합니다!', ok2: '늘 감사합니다! 무거운 것은 제가 다 들어 드리겠습니다!',
     t: [
@@ -349,7 +368,7 @@ const CREW = [
       [['저는 어릴 때부터 힘이 아주 셌습니다.', '문을 살짝 열었는데 문이 통째로 빠진 적도 있습니다. 그래서 무엇이든 살살 만지는 연습을 했습니다.'], ['솜이 할머니께서 병아리 모양 장갑을 떠 주셨습니다.', '아까워서 아직 한 번도 못 꼈습니다. 매일 밤 꺼내 보기만 합니다.']],
       [['{나}에게는 말씀드려도 될 것 같습니다.', '사람들이 제 큰 몸을 보고 무서워하면 마음이 조금 아픕니다.', '그런데 {나}는 처음부터 웃으며 다가와 주셨지요. 정말 고마웠습니다.'], ['제 방에는 작은 인형이 서른 개 있습니다.', '밤마다 하나하나 잘 자라고 인사합니다. 다 하는 데 20분쯤 걸립니다.', '부끄러워서 숨겼는데, {나}에게는 언젠가 소개해 드리고 싶습니다.']],
       [['예전에는 힘이 센 게 싫을 때도 있었습니다.', '작은 것을 다치게 할까 봐 늘 조심스러웠거든요.', '이제는 압니다. 이 힘은 소중한 것을 지키라고 있는 것입니다.', '{나}와 목장 식구들은 제가 꼭 지키겠습니다!'], ['오늘 병아리가 제 손바닥 위에서 잠들었습니다.', '이렇게 큰 손인데도 무섭지 않았나 봅니다.', '제 마음이 전해진 것 같아서 눈물이 조금 났습니다. {나}에게 제일 먼저 말하고 싶었습니다.']]],
-    k: 1.16, look: { style: 'spiky', top: '#5aa9e6', pants: '#3f4a63', pocket: '#5c6b8a', bib: 1, hair: '#3a2317', headband: '#ffffff', skin: '#e2a877', shoe: '#2f2a35' } },
+    k: 1.16, look: { style: 'short', cap: 'cow', top: '#5aa9e6', pants: '#3f4a63', apron: '#ffffff', pocket: '#3a3540', glove: '#ffb0c0', hair: '#3a2317', skin: '#e2a877', shoe: '#2f2a35' } },
   { n: '마루', who: '호박을 베고 낮잠 자는 잠꾸러기예요. 언제나 느긋해요',
     eat: ['꿈에서 먹다가 깨서 아쉬웠어요', '누워서도 먹을 수 있어서 좋아요', '밤참으로 먹고 푹 잘 거예요'], use: ['포근하게 덮고 낮잠을 잘 거예요', '호박 베개를 더 푹신하게 만들 거예요'], mix: '다 같이 뒹굴뒹굴하는 잠옷 파티를 할 거예요', ok: '하암, 잠이 확 깼어요. 고마워요!', ok2: '고마워요. 내 낮잠 자리 반쪽을 줄게요!',
     t: [
@@ -358,7 +377,7 @@ const CREW = [
       [['두리는 나를 깨우려고 새벽마다 북을 쳐요.', '그런데 그 소리가 자장가처럼 들려서 더 잘 자게 됐어요. 두리에게는 비밀이에요.'], ['누워 있으면 구름이 잘 보여요.', '오늘은 토끼 구름이 거북이 구름한테 졌어요. 역시 느린 게 최고예요.']],
       [['사실 예전에는 도시에서 아주 바쁘게 살았어요.', '하루 종일 뛰어다녔는데, 어느 날 하늘이 무슨 색인지 기억이 안 나더라고요.', '그래서 여기로 왔어요. 지금은 하늘색을 매일 알아요. 참 좋죠?'], ['{나}, 요즘 너무 바쁜 거 아니에요?', '힘들면 언제든 와서 내 옆 호박을 베고 누워요.', '아무것도 안 하는 시간도 꼭 필요한 시간이에요.']],
       [['오늘은 웬일로 일찍 일어났어요. 놀랐죠?', '{나}한테 제일 큰 호박을 보여 주고 싶었거든요.', '자는 것보다 더 하고 싶은 일이 생기다니, 나도 참 신기해요.', '하암… 이제 보여 줬으니까, 같이 낮잠 잘까요?'], ['호박은 천천히 자라서 더 달대요.', '우리 사이도 그런 것 같아요. 천천히, 조금씩 친해졌잖아요.', '앞으로도 서두르지 말고 오래오래 같이 있어요, {나}.']]],
-    k: 1.04, look: { style: 'short', top: '#7fae5a', pants: '#8a6a4b', hair: '#8a4a2a', straw: '#ff8a1f', shoe: '#5b3a29' } },
+    k: 1.04, look: { style: 'short', cap: 'pumpkin', top: '#6f5aa8', pants: '#4a3f6a', apron: '#ff8a1f', pocket: '#ffd08a', glove: '#8ad455', hair: '#8a4a2a', shoe: '#4f8a34' } },
   { n: '솜이 할머니', who: '모두를 따뜻하게 챙겨 주는 뜨개질 박사님이에요',
     eat: ['뜨개질 모임에 가져갈 간식이란다', '손주들이 온다고 해서 준비한단다', '이웃들과 도란도란 나눠 먹을 거란다'], use: ['목장 식구들에게 하나씩 나눠 줄 거란다', '겨울이 오기 전에 챙겨 두려고 한단다'], mix: '외로운 이웃들에게 보낼 꾸러미를 싼단다', ok: '아이고, 고마워라!', ok2: '우리 강아지, 정말 고맙구나. 네 덕분에 할미가 웃는다!',
     t: [
@@ -367,7 +386,7 @@ const CREW = [
       [['내가 처음 뜬 목도리는 길이가 십 미터였단다.', '멈추는 법을 몰랐거든. 그래서 온 가족이 다 함께 둘렀지. 참 따뜻했어.'], ['두리는 너무 열심히 하고, 마루는 너무 안 하지.', '둘을 섞어서 반으로 나누면 딱 좋겠는데 말이야. 호호호!']],
       [['우리 손주들은 먼 도시에 살아서 자주 못 온단다.', '그래서 가끔은 저녁이 조금 길게 느껴졌어.', '그런데 요즘은 네가 찾아와 주니 하루가 금방 가는구나.'], ['뜨개질을 하다 보면 실이 엉킬 때가 있단다.', '그럴 때 세게 당기면 더 꼬여. 천천히 살살 풀어야지.', '사람 마음도 똑같단다. 힘든 일이 있으면 할미에게 와서 풀고 가렴.']],
       [['{나}야, 이제는 너도 내 손주나 다름없단다.', '양털로 실을 잣다 보면 가느다란 실이 모여 튼튼해지지.', '우리 목장 식구들도 그렇게 한 올 한 올 이어진 거란다.', '언제든 문은 열려 있으니, 배고프거나 추우면 꼭 오렴.'], ['목장 식구들 이름을 하나씩 수놓은 이불을 만들고 있단다.', '봄이, 두리, 하늬… 그리고 한가운데에는 네 이름을 넣었지.', '네가 모두를 모이게 해 줬으니까 말이야. 고맙다, 우리 {나}.']]],
-    k: .96, look: { style: 'bun', top: '#b79cf0', pants: '#f2e4c8', skirt: 1, hair: '#efeaf2', glasses: 1, shoe: '#7a5a8a' } },
+    k: .96, look: { style: 'curl', cap: 'sheep', top: '#3f8f9a', pants: '#2f6f86', skirt: 1, apron: '#ffe3ea', pocket: '#ff8fa8', glove: '#ffffff', hair: '#efeaf2', glasses: 1, frame: '#d8406c', shoe: '#d8406c' } },
   { n: '보리', who: '모두를 웃게 하고 싶은 장난꾸러기예요. 가끔은 장난이 지나쳐요',
     eat: ['깜짝 상자에 넣어서 놀라게 할 거예요', '비밀 기지에 숨겨 두고 먹을 거예요', '웃긴 표정으로 먹기 대회를 할 거예요'], use: ['멋지게 변장하고 놀라게 할 거예요', '비밀 기지를 꾸밀 거예요'], mix: '비밀 기지에서 깜짝 잔치를 열 거예요', ok: '야호! 신난다!', ok2: '최고의 짝꿍! 다음 장난은 꼭 같이 해요!',
     t: [
@@ -376,7 +395,7 @@ const CREW = [
       [['두리 북에 밀가루를 넣어 둔 적이 있어요.', '새벽에 펑! 하고 하얗게 됐는데 아무도 안 웃더라고요. 그날은 제가 청소를 다 했어요.'], ['장난에도 규칙이 있어요. 첫째, 아무도 다치면 안 돼요.', '둘째, 당한 사람도 웃어야 해요. 둘째가 진짜 어려워요!']],
       [['사실 어릴 때 이사를 많이 다녀서 친구가 별로 없었어요.', '그런데 웃긴 표정을 지으면 처음 보는 아이도 웃어 주더라고요.', '그때부터 사람들을 웃게 하는 게 제일 좋아졌어요.'], ['어제는 장난이 너무 심해서 우람을 울릴 뻔했어요.', '인형을 숨겼거든요. 바로 돌려주고 진심으로 사과했어요.', '우람은 괜찮다고 했지만, 저는 밤새 미안해서 인형 옷을 만들어 줬어요.']],
       [['{나}, 이번에는 장난이 아니라 진짜로 할 말이 있어요.', '제가 썰렁한 농담을 해도 늘 끝까지 들어 줘서 고마워요.', '모두가 조용할 때 {나}가 웃어 주면, 저는 세상에서 제일 웃긴 사람이 된 것 같아요.', '…등에 딸기 스티커 붙인 건 미안해요. 헤헤!'], ['제 비밀 기지에 온 걸 환영해요! 사실 딸기 상자 뒤예요.', '여기 벽에는 사람들이 제일 크게 웃은 날을 적어 놨어요.', '세어 보니까 {나}와 함께 웃은 날이 제일 많더라고요!']]],
-    k: .92, look: { style: 'boy', top: '#ff6f96', pants: '#5a7f4a', pocket: '#7fae5a', bib: 1, hair: '#c9622e', hat: '#ff4d7e', hat2: '#3f9a3a', shoe: '#ffffff' } },
+    k: .92, look: { style: 'bob', cap: 'berry', top: '#ffffff', pants: '#3f9a3a', apron: '#ff5f8a', pocket: '#ffd0dc', glove: '#8ad455', hair: '#c9622e', shoe: '#ff3f6e' } },
   { n: '달리', who: '타조와 날마다 달리기 시합을 하는 용감한 육상부 출신이에요',
     eat: ['시합이 끝나면 다 같이 먹을 거예요', '빨리 달리려면 든든하게 먹어야 해요', '타조와 내기에서 져서 구해야 해요'], use: ['달리기 선수들에게 하나씩 나눠 줄 거예요', '일등 한 타조에게 상으로 줄 거예요'], mix: '달리기 대회 상품으로 줄 거예요', ok: '와, 번개처럼 왔네요!', ok2: '역시 내 달리기 짝꿍! 우리는 최고의 팀이에요!',
     t: [
@@ -385,7 +404,7 @@ const CREW = [
       [['저 타조 이름은 번개예요. 제 첫 번째 맞수죠.', '처음에는 열 번 뛰면 열 번 다 졌어요. 지금은 열 번에 네 번은 이겨요!'], ['육상부 때 별명이 넘어져도 달리였어요.', '넘어져도 벌떡 일어나서 끝까지 뛰었거든요. 무릎은 늘 반창고투성이였어요!']],
       [['큰 대회 결승에서 다리를 다친 적이 있어요.', '다시는 못 뛸까 봐 정말 무서웠어요.', '그때 이 목장에 왔는데, 번개가 제 옆에서 천천히 걸어 줬어요. 그래서 다시 달릴 수 있었어요.'], ['용감한 건 무섭지 않은 게 아니에요.', '무서워도 한 걸음 내딛는 거예요.', '{나}도 새 농장을 만들 때마다 그 한 걸음을 내디뎠잖아요. 진짜 용감해요!']],
       [['예전에는 혼자 제일 먼저 들어오는 게 좋았어요.', '그런데 요즘은 {나}와 나란히 들어오는 상상을 해요.', '일등보다 함께 웃으면서 달리는 게 더 신나더라고요.', '우리 결승선은 아주 멀리 있으면 좋겠어요. 오래 같이 달리게요!'], ['제 금메달을 보여 줄게요. 육상부 때 처음 받은 거예요.', '제일 소중한 보물인데, {나}라면 한번 걸어 봐도 돼요.', '우아, 정말 잘 어울려요! 진짜 챔피언 같아요!']]],
-    k: 1.05, look: { style: 'spiky', top: '#3fb8a0', pants: '#ffffff', hair: '#2f2a2a', headband: '#ffd23e', skin: '#c98f63', shoe: '#ef4b38' } },
+    k: 1.05, look: { style: 'short', cap: 'ostrich', top: '#3fb8a0', pants: '#2f6f6a', apron: '#4b4350', pocket: '#ffd23e', glove: '#ffffff', hair: '#2f2a2a', skin: '#c98f63', shoe: '#ef4b38' } },
   { n: '복길 할아버지', who: '옛날이야기를 백 개도 넘게 아는 농담꾼이에요. 가끔 허풍도 쳐요',
     eat: ['이야기를 들으러 온 아이들에게 줄 거란다', '용사는 원래 잘 먹어야 하는 법이지', '옛날에 용과 나눠 먹던 맛이 그립구나'], use: ['옛날이야기 속 보물처럼 간직할 거란다', '낡은 망토를 새로 고쳐 볼 거란다'], mix: '먼 길을 떠나는 용사에게 필요한 것들이란다. 허허, 농담이야', ok: '허허, 고맙구나!', ok2: '허허허! 옛 동료들보다 네가 훨씬 든든하구나!',
     t: [
@@ -394,7 +413,7 @@ const CREW = [
       [['용사에게는 좋은 칼보다 좋은 친구가 필요하단다.', '내 친구 중에는 밥을 많이 먹는 용도 있었지. 믿기 어렵지? 허허!'], ['이 허리는 바위 거인과 팔씨름을 하다가 다쳤단다.', '…사실은 어제 복숭아를 줍다가 삐끗했어. 비밀이다!']],
       [['오늘은 허풍이 아니라 진짜 이야기를 하나 해 주마.', '어느 용사가 큰 싸움을 끝내고 칼을 땅에 묻었단다. 더는 싸울 일이 없기를 바라면서 말이야.', '그 자리에서 황금빛 싹이 하나 돋았지. …허허, 그냥 옛날이야기란다.'], ['이 낡은 망토는 어디서 났느냐고?', '음… 시장에서 샀단다. 용 비늘 자국은 그냥 얼룩이야, 얼룩.', '{나}는 눈이 참 밝구나. 언젠가 다 말해 주마.']],
       [['{나}야, 내 이야기를 끝까지 들어 준 사람은 네가 처음이구나.', '다들 허풍이라며 웃었는데, 너는 늘 다음 이야기를 물어 줬지.', '황금 복숭아에는 신기한 힘이 있단다. 많이 먹으면 오래된 시간이 거꾸로 흐르지.', '전설의 성이 우뚝 서는 날, 이 할아비의 진짜 모습을 보게 될지도 모르겠구나.'], ['사람들은 용사가 용을 무찔렀다고 하지.', '사실은 아니란다. 배고픈 용에게 복숭아를 나눠 주고 친구가 됐거든.', '제일 강한 힘은 다정함이란다. 너는 이미 그 힘을 가지고 있어.']]],
-    k: 1.02, look: { style: 'bald', top: '#ffb21f', pants: '#7a5a43', pocket: '#92705a', bib: 1, hair: '#f4f1ea', beard: 1, straw: '#c0392b', shoe: '#5b3a29' } },
+    k: 1.02, look: { style: 'bald', cap: 'peach', top: '#fff8ea', pants: '#a8402c', apron: '#ffb21f', pocket: '#ff8f6a', glove: '#a8402c', hair: '#f4f1ea', beard: 1, shoe: '#a8402c' } },
   { n: '별하', who: '밤마다 별과 이야기하는 친절한 수다쟁이 몽상가예요',
     eat: ['별을 보면서 먹을 간식이에요', '별나라에는 없는 맛이라서 꼭 먹고 싶어요', '유니콘과 소풍을 갈 거예요'], use: ['별을 담을 주머니를 만들 거예요', '밤하늘처럼 예쁘게 꾸밀 거예요'], mix: '별나라 친구들에게 보여 줄 선물이에요', ok: '별님도 기뻐해요!', ok2: '고마워요! 별나라에서는 이럴 때 빙글빙글 세 바퀴를 돌아요!',
     t: [
@@ -403,7 +422,7 @@ const CREW = [
       [['별나라에서는 인사할 때 귀를 두 번 쫑긋해요.', '집에는 의자가 없어요. 둥둥 떠 있으면 되니까요! …라고 별이 말해 줬어요.'], ['지구의 우유는 왜 네모난 곳에 들어 있어요?', '앗, 우리 마을 우유요! 저도 여기 사람이에요. 아주 평범한 사람!']],
       [['아주 먼 별에 유니콘을 좋아하는 아이가 있었대요.', '그 별에는 유니콘이 없어서, 망원경으로 매일 지구만 바라봤대요.', '그래서 어느 날 작은 배를 타고… 앗, 이건 비밀인데! 못 들은 걸로 해 주세요!'], ['가끔 밤하늘을 보면 마음이 간질간질해요.', '저기 어딘가에서 누가 저를 기다리는 것 같거든요.', '그래도 여기에는 유니콘도 있고 {나}도 있으니까, 저는 여기가 참 좋아요.']],
       [['{나}에게는 거짓말을 하고 싶지 않아요.', '제가 들려준 별나라 이야기는 책에서 본 게 아니에요. 전부 제가 살던 곳이에요.', '놀랐죠? 그래도 도망가지 않아 줘서 고마워요.', '전설의 성이 완성되는 날, 별빛이 가장 밝을 때 제 진짜 모습을 보여 줄게요.'], ['별나라 말로 친구를 뭐라고 하는지 알아요?', '반짝이는 집이라고 해요. 함께 있으면 어디든 집이 되니까요.', '{나}는 제 반짝이는 집이에요. 어라, 저 지금 조금 울고 있나요? 별나라에서는 눈에서 별이 난다고 해요.']]],
-    k: .98, look: { style: 'tails', top: '#c58bf2', pants: '#4a4a8a', skirt: 1, hair: '#6a5acd', band: '#ffd23e', shoe: '#ffffff' } }
+    k: .98, look: { style: 'tails', cap: 'star', top: '#c58bf2', pants: '#4a4a8a', skirt: 1, apron: '#4a3fa0', pocket: '#ffe04a', glove: '#a6efcd', hair: '#8f7cf0', shoe: '#ffd23e' } }
 ];
 /* ===== 진짜 모습: 집 레벨 15에 친밀도 5가 되면 두 사람이 비밀을 털어놓고 변신한다 ===== */
 CREW[8].form = { ...CREW[8], n: '용사 복길', k: 1.1, cry: '전설의 용사!',
@@ -861,11 +880,11 @@ ZONES.forEach(z => {
   const rg = robotGeo(z.tint), R = z.bot = { g: new THREE.Group(), x: 0, z: 0, up: 0 };
   R.head = new THREE.Group(); R.head.position.y = .8; R.head.add(mesh(rg.head)); for (const s of [-1, 1]) { const e = new THREE.Mesh(eyeGeo, EYE); e.position.set(s * .11, .215, .265); R.head.add(e); }
   R.gold = mesh(rg.gold, SHINY); R.head.add(R.gold);
-  R.g.add(mesh(rg.base), R.head); z.open.add(R.g);
+  R.g.add(mesh(rg.base), R.head); z.open.add(R.g); R.cargo = new THREE.Group(); R.cargo.position.set(0, .52, .5); R.cargo.add(mesh(bake([P(box(.86, .07, .5, .02), '#b87c41', [0, .04, 0]), ...[-1, 1].flatMap(s => [P(box(.86, .22, .05, .02), '#d9a05e', [0, .14, s * .24]), P(box(.05, .22, .5, .02), '#cf9450', [s * .41, .14, 0])])], .15))); R.im = [1, 2, 3].map(t => { const m = inst(ITEMS[z.i * 4 + t].geo, SHINY, 4); m.count = 0; R.cargo.add(m); return m; }); R.cargo.visible = false; R.g.add(R.cargo); R.trip = [];
   /* 공장 앞에 원물과 가공물 1·2·3을 따로 쌓아 두는 자리 */
   z.piles = [0, 1, 2, 3].map(t => { const x = t ? cx + .45 + t * 1.3 : z.home.x, g = new THREE.Group(), m = inst(ITEMS[z.i * 4 + t].geo, SHINY, PILE); g.add(mesh(CRATE), m); g.position.set(x, 0, cz - 3.4); heap(m); m.count = 0; const c = tag(192, 88, .92), p = mat2(x, cz - 2.2, z.i * 4 + t, t ? z.made[t - 1] : z.item, t ? '#e8743b' : '#3f9a3a'); p.m.scale.setScalar(.7); c.s.position.set(x, 1.2, cz - 3.4); z.open.add(g, c.s, p.m); return { g, m, c, p, x, n: -1 }; });
   /* 가공 시설 */
-  z.f = { lv: 0, inq: 0, q: [0, 0, 0], out: [0, 0, 0], prog: [0, 0, 0] }; z.work = new THREE.Group(); z.open.add(z.work);
+  z.f = { lv: 0, inq: 0, q: [0, 0, 0], out: [0, 0, 0], hold: [0, 0, 0], haul: [0, 0, 0], prog: [0, 0, 0] }; z.work = new THREE.Group(); z.open.add(z.work);
   /* 공장 문 앞 칸: 서 있으면 안으로 들어간다 */
   z.door = doorMat('들어가기'); z.work.add(z.door.m);
   /* 컨테이너 로봇이 없으면 공장 안에 쌓인 제품 수를 문 위에 보여 준다 */
@@ -1013,6 +1032,8 @@ function person(o) {
   const torso = [P(cap(.235, .2), o.top, [0, .72, 0], [0, 0, 0], [1.05, 1, .86]), P(cap(.25, .06), o.pants, [0, .56, 0], [0, 0, 0], [1.03, .86, .9])];
   if (o.bib) torso.push(P(box(.3, .26, .1, .04), o.pants, [0, .76, .19]), P(box(.13, .1, .04, .02), o.pocket, [0, .76, .25]), ...[-1, 1].flatMap(s => [P(box(.06, .36, .05, .02), o.pants, [s * .13, .92, .12], [-.5, 0, s * .12]), P(ball(.026, 8, 6), '#ffd23e', [s * .12, .86, .235])]));
   if (o.skirt) torso.push(P(cyl(.24, .4, .34, 18), o.pants, [0, .5, 0]));
+  /* 일꾼 작업복: 농장 색 앞치마와 주머니, 등 뒤의 리본 */
+  if (o.cap) torso.push(P(new THREE.CylinderGeometry(.262, .3, .44, 20, 1, false, -1.15, 2.3), o.apron, [0, .63, .012], [0, 0, 0], [1.06, 1, .98]), P(box(.26, .2, .05, .03), o.apron, [0, .87, .205], [-.16, 0, 0]), P(box(.24, .13, .05, .025), o.pocket, [0, .58, .285], [-.06, 0, 0]), ...[-1, 1].map(s => P(ball(.085, 10, 8), o.apron, [s * .09, .68, -.25], [0, 0, s * .5], [1.3, .8, .5])), P(ball(.04, 8, 6), o.pocket, [0, .68, -.28]));
   /* 턱시도: 하얀 셔츠, 검은 깃, 나비넥타이, 금 단추, 가슴 주머니 손수건, 꼬리 */
   if (o.tux) torso.push(P(ball(.2, 14, 10), '#ffffff', [0, .8, .1], [0, 0, 0], [.62, 1.1, .74]), ...[-1, 1].flatMap(s => [P(box(.09, .34, .05, .02), '#15131a', [s * .115, .83, .2], [-.12, 0, s * .32]), P(new THREE.ConeGeometry(.055, .12, 10), '#d92d3a', [s * .06, .985, .225], [0, 0, s * PI / 2]), P(box(.16, .4, .06, .03), o.top, [s * .11, .42, -.2], [.18, 0, s * .06])]), P(ball(.032, 8, 6), '#b01f2c', [0, .985, .235]), ...[.88, .79, .7].map(y => P(ball(.018, 8, 6), '#ffd23e', [0, y, .25])), P(box(.08, .05, .03, .01), '#ff5a68', [.17, .87, .2], [0, .5, .1]));
   body.add(mesh(bake(torso, .2)));
@@ -1020,10 +1041,17 @@ function person(o) {
   for (const s of [-1, 1]) H.push(P(ball(.052, 12, 10), '#3a2317', [s * .135, .345, .328], [0, 0, 0], [.85, 1.25, .5]), P(ball(.018, 8, 6), '#ffffff', [s * .135 + .016, .378, .357]), P(ball(.06, 10, 8), '#ff9c86', [s * .225, .24, .285], [0, s * .6, 0], [1, .65, .35]), P(cap(.013, .06), o.hair, [s * .14, .455, .325], [0, 0, PI / 2 - s * .15]));
   /* 밀짚모자 */
   if (o.straw) H.push(P(cyl(.6, .63, .04, 30), '#edc877', [0, .6, -.1], [-.24, 0, 0]), P(new THREE.SphereGeometry(.385, 24, 12, 0, PI * 2, 0, PI * .5), '#f3d68c', [0, .6, -.1], [-.24, 0, 0], [1, .86, 1]), P(new THREE.TorusGeometry(.385, .035, 8, 28), o.straw, [0, .635, -.11], [PI / 2 - .24, 0, 0]));
-  if (o.glasses) for (const s of [-1, 1]) H.push(P(new THREE.TorusGeometry(.092, .013, 6, 20), '#5b4636', [s * .135, .345, .375], [0, s * .25, 0]), P(cap(.01, .2), '#5b4636', [s * .29, .36, .24], [PI / 2, 0, 0], 1));
+  if (o.glasses) for (const s of [-1, 1]) H.push(P(new THREE.TorusGeometry(.092, .013, 6, 20), o.frame || '#5b4636', [s * .135, .345, .375], [0, s * .25, 0]), P(cap(.01, .2), o.frame || '#5b4636', [s * .29, .36, .24], [PI / 2, 0, 0], 1));
   H.push(P(new THREE.TorusGeometry(.065, .014, 6, 12, PI), '#a8402c', [0, .215, .345], [.2, 0, PI]));
   const hair = lump(new THREE.SphereGeometry(.4, 20, 10, 0, PI * 2, 0, PI * .52), .02, 9);
-  if (o.style === 'boy') {
+  if (o.cap) {
+    if (!o.beard) { H.push(P(hair, o.hair, [0, .35, -.035], [-.34, 0, 0], [1, .9, 1])); for (const [x, y, z, b] of [[-.25, .5, .25, .6], [-.11, .535, .31, .25], [.05, .54, .325, -.2], [.2, .515, .28, -.55]]) H.push(P(ball(.088, 10, 8), o.hair, [x, y, z], [.7, 0, b], [1, 1, .6])); }
+    if (o.style === 'bob') for (const s of [-1, 1]) H.push(P(ball(.15, 12, 10), o.hair, [s * .345, .26, -.08], [0, 0, s * .1], [.65, 1.35, 1.1]));
+    if (o.style === 'tails') for (const s of [-1, 1]) H.push(P(ball(.13, 12, 10), o.hair, [s * .43, .2, -.08], [0, 0, s * .25], [.8, 1.5, .8]), P(ball(.05, 8, 6), o.pocket, [s * .4, .37, -.07]));
+    if (o.style === 'curl') for (const s of [-1, 1]) for (let i = 0; i < 3; i++) H.push(P(ball(.085, 10, 8), o.hair, [s * (.38 - i * .03), .3 - i * .09, .02 - i * .06]));
+    if (o.beard) H.push(P(ball(.19, 14, 11), o.hair, [0, .05, .25], [0, 0, 0], [1.3, 1, .7]), P(ball(.13, 12, 9), o.hair, [0, -.1, .27], [0, 0, 0], [1, 1.3, .7]), ...[-1, 1].flatMap(s => [P(ball(.08, 10, 8), o.hair, [s * .075, .22, .35], [0, 0, -s * .4], [1.45, .6, .6]), P(ball(.05, 8, 6), o.hair, [s * .14, .47, .325], [0, 0, -s * .2], [1.4, .6, .5]), P(ball(.12, 10, 8), o.hair, [s * .35, .27, -.02], [0, 0, 0], [.7, 1.4, 1])]));
+    H.push(...capHat[o.cap]());
+  } else if (o.style === 'boy') {
     H.push(P(hair, o.hair, [0, .36, -.045], [-.42, 0, 0]));
     for (const [x, y, z, a, b] of [[-.24, .56, .25, .7, .5], [-.08, .6, .31, .8, .2], [.1, .6, .31, .8, -.25], [.25, .55, .24, .7, -.6]]) H.push(P(ball(.105, 10, 8), o.hair, [x, y, z], [a, 0, b], [.8, 1.25, .7]));
     H.push(P(new THREE.SphereGeometry(.405, 24, 12, 0, PI * 2, 0, PI * .43), o.hat, [0, .43, -.05], [-.32, 0, 0], [1.03, .92, 1.03]), P(cyl(.24, .24, .045, 20), o.hat2, [0, .44, -.44], [-.42, 0, 0], [1.1, 1, .85]), P(ball(.045, 8, 6), o.hat2, [0, .79, -.17]), P(new THREE.TorusGeometry(.385, .028, 8, 28), o.hat2, [0, .5, -.075], [PI / 2 - .32, 0, 0], [1.03, 1.03, 1]));
@@ -1041,8 +1069,8 @@ function person(o) {
   }
   const head = mesh(bake(H, .1)); head.position.y = .98; head.rotation.x = -.1; body.add(head);
   const limb = (list, x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); p.add(mesh(bake(list, .15))); return p; };
-  const arm = s => limb([P(cap(.075, .14), o.top, [0, -.08, 0]), P(cap(.06, .1), o.tux ? o.top : skin, [0, -.22, .01]), P(ball(.08, 10, 8), o.tux ? '#ffffff' : skin, [0, -.33, .02])], s * .29, .9);
-  const leg = s => limb([P(cap(.095, .14), o.skirt ? skin : o.pants, [0, -.12, 0]), P(cyl(.11, .115, .18, 12), o.shoe, [0, -.27, 0]), P(ball(.13, 12, 10), o.shoe, [0, -.35, .05], [0, 0, 0], [.95, .6, 1.3])], s * .125, .43);
+  const arm = s => limb([P(cap(.075, .14), o.top, [0, -.08, 0]), P(cap(.06, .1), o.tux || o.cap ? o.top : skin, [0, -.22, .01]), ...(o.cap ? [P(cyl(.082, .07, .06, 12), o.glove, [0, -.265, .015])] : []), P(ball(.08, 10, 8), o.tux ? '#ffffff' : o.glove || skin, [0, -.33, .02], [0, 0, 0], o.cap ? [1.12, 1.12, 1.12] : [1, 1, 1])], s * .29, .9);
+  const leg = s => limb([P(cap(.095, .14), o.skirt ? skin : o.pants, [0, -.12, 0]), P(cyl(.11, .115, .18, 12), o.shoe, [0, -.27, 0]), ...(o.cap ? [P(cyl(.135, .12, .13, 14), o.shoe, [0, -.2, 0]), P(cyl(.142, .142, .04, 14), o.pocket, [0, -.135, 0])] : []), P(ball(.13, 12, 10), o.shoe, [0, -.35, .05], [0, 0, 0], [.95, .6, 1.3])], s * .125, .43);
   const aL = arm(-1), aR = arm(1), lL = leg(-1), lR = leg(1); aL.rotation.z = -.22; aR.rotation.z = .22;
   body.add(aL, aR); g.add(lL, lR); scene.add(g);
   return { g, body, head, aL, aR, lL, lR, ph: rnd(6), v: 0 };
@@ -1072,7 +1100,7 @@ let me = heroes[0], ch = 0;
   const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(24, 1, .1, 20), l = new THREE.DirectionalLight('#fff', 2.6); l.position.set(-2, 3, 4); s.add(l, new THREE.HemisphereLight('#fff', '#ffd9b0', 2.2));
   c.position.set(0, 1.5, 3.15); c.lookAt(0, 1.34, 0); renderer.setPixelRatio(1); renderer.setSize(176, 176, false);
   CH.forEach((o, i) => { s.background = new THREE.Color(['#7cc7ea', '#ffc4d2', '#c5e39a', '#dcc8f5', '#ffd3a0'][i]); const h = heroes[i].body.clone(); h.rotation.y = .35; s.add(h); renderer.render(s, c); o.face = renderer.domElement.toDataURL(); s.remove(h); });
-  [...CREW, ...CREW.filter(o => o.form).map(o => o.form)].forEach((o, i) => { const up = i >= CREW.length; if (up) i = CREW.findIndex(q => q.form === o); s.background = new THREE.Color(ZONES[i].tint).lerp(new THREE.Color('#ffffff'), .55); const h = (up ? ZONES[i].r.forms[1] : ZONES[i].r).p.body.clone(); h.rotation.y = .35; s.add(h); renderer.render(s, c); o.face = renderer.domElement.toDataURL(); s.remove(h); });
+  [...CREW, ...CREW.filter(o => o.form).map(o => o.form)].forEach((o, i) => { const up = i >= CREW.length; if (up) i = CREW.findIndex(q => q.form === o); s.background = new THREE.Color(ZONES[i].tint).lerp(new THREE.Color('#ffffff'), .55); const h = (up ? ZONES[i].r.forms[1] : ZONES[i].r).p.body.clone(); h.rotation.y = .35; s.add(h); const tall = o.look.cap && !up; c.position.set(0, tall ? 1.62 : 1.5, tall ? 3.85 : 3.15); c.lookAt(0, tall ? 1.47 : 1.34, 0); renderer.render(s, c); o.face = renderer.domElement.toDataURL(); s.remove(h); });
 }
 /* 등에 멘 바구니 */
 const basket = new THREE.Group(); basket.name = 'bag'; basket.position.set(0, .62, -.4);
@@ -1277,7 +1305,7 @@ function reap(z, c, to, h, done) { const n = c.n; c.t = -1; c.wait = .9; burst(c
 /* ---------- 사기와 레벨업 ---------- */
 const party = (x, z, c) => { for (let k = 0; k < 4; k++) burst(x + rnd(-3, 3), 1.2, z + rnd(-2, 2), [c, '#ffd23e', '#ffffff', '#ff9fb8'], 10, 3, 5); };
 function openFarm(z) { z.o = 1; z.show = 0; z.b.show = 0; z.cells.forEach(c => { c.t = -1; }); refreshZone(z); shopOf(z.i * 4).line.forEach(u => { if (!ZONES[ITEMS[u.type].zone].o) order(u); }); say(z.kind === 'p' ? `${z.name} 농장이 생겼어요! 캐릭터가 밭 위에 서 있으면 씨앗을 골고루 뿌려요` : `${z.name} 농장이 생겼어요! 캐릭터가 우리 안에 서 있으면 먹이를 골고루 던져 줘요`, 5); party(z.x, z.z, z.tint); }
-function upRobot(z) { z.r.lv++; refreshZone(z); showUp(z); if (z.r.lv === 1) { adopt(); board.sig = ''; } say([`일꾼 ${josa(CREW[z.i].n, '이', '가')} 왔어요! 이제 농장 일을 대신 하고, 거둔 것을 농장 앞에 쌓아 줘요`, '로봇이 왔어요! 이제 공장에서 제품을 만들고, 공장 앞으로 꺼내 줘요'][z.r.lv - 1], 4); party(z.x, z.z, z.tint); }
+function upRobot(z) { z.r.lv++; if (z.r.lv === 2) botReset(z, true); refreshZone(z); showUp(z); if (z.r.lv === 1) { adopt(); board.sig = ''; } say([`일꾼 ${josa(CREW[z.i].n, '이', '가')} 왔어요! 이제 농장 일을 대신 하고, 거둔 것을 농장 앞에 쌓아 줘요`, '로봇이 왔어요! 이제 공장에서 제품을 만들고, 공장 앞으로 꺼내 줘요'][z.r.lv - 1], 4); party(z.x, z.z, z.tint); }
 /* 일꾼과 로봇이 처음 올 때: 칸 앞으로 불러와 반짝이며 커졌다가 작아진다 */
 const UPT = 2.8, SHINE = toy({ emissive: '#ffd24a', emissiveIntensity: 0, roughness: .3 });
 const upfx = { g: new THREE.Group(), z: null, t: 0, tag: tag(420, 120, 3) };
@@ -1313,10 +1341,10 @@ const WORK = [.6, .8, 1];
 /* 제품마다 보관대가 하나씩 있고, 공장 레벨이 오르면 보관대 한 칸의 한도도 커진다 */
 const SHELF = [0, 40, 60, 80], shelfCap = z => SHELF[z.f.lv];
 /* 컨테이너 로봇이 있어야 제품이 공장 밖으로 나온다. 없으면 공장 안 보관대에서 직접 가져간다 */
-const hauls = z => z.r.lv > 1, takeOne = (z, t, from) => { takeT += LIFT / handOf(); z.f.out[t - 1]--; bag.push(z.i * 4 + t); late++; hudBag(); fly(ITEMS[z.i * 4 + t].geo, from, backTop, .3, .8, () => { late = max(0, late - 1); }); };
+const hauls = z => z.r.lv > 1, takeOne = (z, t, from, ins) => { takeT += LIFT / handOf(); z.f.out[t - 1]--; if (ins && hauls(z)) z.f.hold[t - 1]--; bag.push(z.i * 4 + t); late++; hudBag(); fly(ITEMS[z.i * 4 + t].geo, from, backTop, .3, .8, () => { late = max(0, late - 1); }); };
 function process(z, dt) {
   const f = z.f; if (!f.lv) return; let busy = false;
-  for (let i = 0; i < f.lv; i++) if (f.prog[i] > 0) { f.prog[i] += dt / WORK[i]; if (f.prog[i] >= 1) { f.prog[i] = 0; f.out[i]++; if (room === z) inn.made(i); } }
+  for (let i = 0; i < f.lv; i++) if (f.prog[i] > 0) { f.prog[i] += dt / WORK[i]; if (f.prog[i] >= 1) { f.prog[i] = 0; f.out[i]++; if (hauls(z)) f.hold[i]++; if (room === z) inn.made(i); } }
   /* 캐릭터가 넣은 원물은 넣은 기계가 쓴다. 로봇이 나른 원물은 적게 쌓인 제품부터 만든다 */
   for (let i = 0; i < f.lv; i++) if (f.q[i] > 0 && !f.prog[i] && f.out[i] < shelfCap(z)) { f.q[i]--; f.prog[i] = 1e-4; }
   if (f.inq > 0) for (const i of [0, 1, 2].filter(i => i < f.lv && !f.prog[i] && f.out[i] < shelfCap(z)).sort((a, b) => f.out[a] - f.out[b] || b - a)) if (f.inq > 0) { f.inq--; f.prog[i] = 1e-4; }
@@ -1325,6 +1353,38 @@ function process(z, dt) {
 }
 
 /* 컨테이너 로봇: 로봇 팔이 모아 둔 원물을 한 번에 3개씩 벨트에 올린다. 원물도 가공물만큼은 남겨서 네 가지가 고르게 쌓인다 */
+/* 컨테이너 로봇: 보관대에 쌓인 제품을 안아 들고 문으로 나가 공장 앞 상자에 쌓는다.
+   f.hold는 공장 안 보관대에 있는 개수, f.haul은 로봇이 안고 있는 개수, 나머지(f.out - hold - haul)는 밖에 나와 있다 */
+const held = (z, k) => hauls(z) ? z.f.hold[k] : z.f.out[k], outer = (z, k) => hauls(z) ? max(0, z.f.out[k] - z.f.hold[k] - z.f.haul[k]) : 0;
+const BOTIN = 5.5, BOTOUT = 3.6, BOTX = 8.05;
+function botTrip(z) {
+  const b = z.bot, L = [], ks = [0, 1, 2].filter(k => z.f.hold[k] > 0).reverse(), zz = inn.front(shelfCap(z) / 20) + .95;
+  L.push([0, z.door.x, z.door.z - .1], [2], [1, 2.6, 4.45], [1, BOTX, 3.9], [1, BOTX, zz]); for (const k of ks) L.push([1, SX[k], zz, 'take', k]);
+  L.push([1, BOTX, zz], [1, BOTX, 3.9], [1, 2.6, 4.45], [1, 0, 5.5], [3]); for (const k of ks.slice().reverse()) L.push([0, z.piles[k + 1].x, z.cz - 2.55, 'drop', k]); b.trip = L; b.rest = 0;
+}
+function stepBot(z, dt) {
+  const b = z.bot, f = z.f; if (!hauls(z) || !f.lv || b.up > 0) return; b.v = 0;
+  if (!b.trip.length) {
+    b.rest += dt; const n = sum(f.hold); if (n && !sunday() && (n > 3 || b.rest > 6)) return botTrip(z);
+    const dx = z.cx - 2.75 - b.x, dz = z.cz - 3.4 - b.z, d = hypot(dx, dz); if (d > .05) { const m = min(d, BOTOUT * dt); b.x += dx / d * m; b.z += dz / d * m; b.a = Math.atan2(dx, dz); b.v = 1; } else b.a = 0; return;
+  }
+  const s = b.trip[0]; if (s[0] === 2) { b.in = 1; b.ix = 0; b.iz = 5.5; b.a = PI; b.trip.shift(); return; } if (s[0] === 3) { b.in = 0; b.x = z.door.x; b.z = z.door.z - .1; b.a = 0; b.trip.shift(); return; }
+  const x = s[0] ? 'ix' : 'x', y = s[0] ? 'iz' : 'z', dx = s[1] - b[x], dz = s[2] - b[y], d = hypot(dx, dz), m = (s[0] ? BOTIN : BOTOUT) * dt;
+  if (d > m) { b[x] += dx / d * m; b[y] += dz / d * m; b.a = Math.atan2(dx, dz); b.v = 1; b.wait = .45; return; } b[x] = s[1]; b[y] = s[2];
+  if (s[3]) { const k = s[4]; b.a = PI;
+    if (b.wait === .45) { if (s[3] === 'take') { const n = max(0, f.hold[k] - (room === z ? inn.pend[k] : 0)); f.hold[k] -= n; f.haul[k] += n; if (room === z) for (let i = 0; i < min(5, n); i++) fly(ITEMS[z.i * 4 + k + 1].geo, inn.last(k, f.hold[k] + n - i), () => V(RO.x + b.ix, .85, RO.z + b.iz - .3), .3 + i * .05, .6); } else { const n = f.haul[k]; f.haul[k] = 0; if (n && !room && !home && z.g.visible) for (let i = 0; i < min(5, n); i++) fly(ITEMS[z.i * 4 + k + 1].geo, V(b.x, .85, b.z - .3), () => V(z.piles[k + 1].x, .6, z.cz - 3.4), .3 + i * .05, .6); } }
+    if ((b.wait -= dt) > 0) return; }
+  b.trip.shift(); if (!b.trip.length) b.rest = 3;
+}
+/* 로봇이 처음 오거나 게임을 새로 열 때: 안고 있던 것은 없던 일로 하고 제자리에 세운다 */
+function botReset(z, inside) { const b = z.bot; z.f.hold = inside ? [...z.f.out] : [0, 0, 0]; z.f.haul = [0, 0, 0]; Object.assign(b, { trip: [], in: 0, ix: 0, iz: 5.5, a: 0, v: 0, wait: 0, rest: 0 }); }
+function drawBot(z, dt) {
+  const b = z.bot, f = z.f, here = b.in && room === z, home2 = here ? inn.g : z.open; if (b.g.parent !== home2) home2.add(b.g); b.g.visible = hauls(z) && (!b.in || here); if (!b.g.visible) return;
+  if (b.up > 0) turn(b.g, sin(time.value * 9) * .22, dt); else turn(b.g, b.a, dt);
+  if (here) b.g.position.set(b.ix, 0, b.iz); else b.g.position.set(b.x, abs(b.x - z.x) < 5.2 && abs(b.z - z.z) < 3.3 ? z.kind === 'p' ? .3 : .1 : 0, b.z); b.g.scale.setScalar(1.05 * upSize(b)); shineRobot(b);
+  b.head.position.y = .82 + sin(time.value * 5 + z.i) * .015 + (b.v ? abs(sin(time.value * 11)) * .02 : 0); b.head.rotation.y = b.v ? 0 : z.b.busy ? sin(time.value * 3) * .6 : sin(time.value * 1.1 + z.i) * .35;
+  let j = 0; b.cargo.visible = sum(f.haul) > 0; b.im.forEach((m, k) => { const n = f.haul[k], c = n ? min(4, Math.ceil(n / 4)) : 0; m.count = c; for (let i = 0; i < c; i++, j++) put(m, i, (j % 4 - 1.5) * .17, .2 + floor(j / 4) * .17, (floor(j / 4) % 2) * .06 - .02, .62, j * 1.3); m.instanceMatrix.needsUpdate = true; });
+}
 function belt(z, dt) {
   const f = z.f; if (z.r.lv < 2 || !f.lv) return; z.armT = (z.armT || 0) - dt; if (z.armT > 0) return;
   const cap = shelfCap(z), low = min(...f.out.slice(0, f.lv).filter(v => v < cap)); let n = 0;
@@ -1611,11 +1671,12 @@ const inn = (() => {
   const beltT = canvasTex(64, 64, g => { g.fillStyle = '#4d5668'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#677186'; g.beginPath(); g.moveTo(8, 6); g.lineTo(30, 32); g.lineTo(8, 58); g.lineTo(24, 58); g.lineTo(46, 32); g.lineTo(24, 6); g.fill(); }); beltT.wrapS = THREE.RepeatWrapping; beltT.repeat.set(22, 1); const beltM = new THREE.MeshStandardMaterial({ map: beltT, roughness: .8 });
   const exit = doorMat('나가기'); exit.m.position.set(0, .03, 5.15); exit.m.scale.setScalar(1.25);
   const boards = SX.map(() => signTex(512, 208)), rawT = tag(300, 104, 1.9), lamps = MX.map(() => new THREE.MeshStandardMaterial({ color: '#cfd6de', emissive: '#000000' }));
-  const O = { g, shelves: [], mach: [], raw: null, ride: [], pend: [0, 0, 0], armP: 1, next: 0 };
+  const O = { g, shelves: [], mach: [], raw: null, ride: [], pend: [0, 0, 0], armP: 1, next: 0, front: T => front(T) };
   const own = (geo, m, cast) => { const o = mesh(geo, m, cast); o.userData.own = 1; return o; };
   /* 보관대 j번째 자리: 앞줄부터 10개씩 두 줄, 다 차면 뒤쪽 높은 단으로 */
   const front = T => -5.85 + T * .84, slot = (i, j, T) => { const k = floor(j / 20), r = floor(j % 20 / 10); return [SX[i] - 1.98 + (j % 10) * .44, .4 + k * .5, front(T) - .22 - r * .39 - k * .84]; };
   function build(z) {
+    for (const q of ZONES) if (q.bot.g.parent === g) q.open.add(q.bot.g);
     g.traverse(o => { if (o.userData.own) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); g.clear(); O.shelves = []; O.mach = []; O.ride = []; O.pend = [0, 0, 0]; O.armP = 1; O.boom = null;
     const lv = z.f.lv, cap = shelfCap(z), T = cap / 20, c = z.tint, L = [];
     for (let i = 0; i < 12; i++) L.push(P(box(RO.hx * 2 + .3, .2, .98, .02), i % 2 ? '#dcae78' : '#d2a26b', [0, -.1, -5.5 + i]));
@@ -1657,9 +1718,9 @@ const inn = (() => {
     O.rawN = -1; g.visible = true; O.step(0);
   }
   function board(i) {
-    const z = room, b = boards[i], q = b.g, on = i < z.f.lv, n = z.f.out[i], cap = shelfCap(z); q.fillStyle = on ? '#fff1cf' : '#e6dcc6'; q.fillRect(0, 0, 512, 208); q.textAlign = 'center'; q.textBaseline = 'middle';
+    const z = room, b = boards[i], q = b.g, on = i < z.f.lv, n = z.f.out[i], cap = shelfCap(z), two = hauls(z); q.fillStyle = on ? '#fff1cf' : '#e6dcc6'; q.fillRect(0, 0, 512, 208); q.textAlign = 'center'; q.textBaseline = 'middle';
     q.globalAlpha = on ? 1 : .4; q.drawImage(ICON[z.i * 4 + i + 1], 8, 26, 150, 150); q.globalAlpha = 1; q.fillStyle = on ? '#4a2c17' : '#8a7a62'; q.font = '46px Jua,sans-serif'; q.fillText(ITEMS[z.i * 4 + i + 1].name, 330, 46, 330);
-    if (on) { q.font = '76px Jua,sans-serif'; q.fillStyle = n >= cap ? '#d8321f' : '#2f8a2c'; q.fillText(`${won(n)}/${cap}`, 330, 114, 330); q.fillStyle = '#e4d2a6'; q.beginPath(); q.roundRect(180, 164, 300, 24, 12); q.fill(); if (n) { q.fillStyle = n >= cap ? '#e5402e' : '#3f9a3a'; q.beginPath(); q.roundRect(180, 164, max(24, 300 * min(1, n / cap)), 24, 12); q.fill(); } }
+    if (on) { q.font = two ? '58px Jua,sans-serif' : '76px Jua,sans-serif'; q.fillStyle = n >= cap ? '#d8321f' : '#2f8a2c'; q.fillText(two ? `안 ${z.f.hold[i]} · 밖 ${n - z.f.hold[i]}` : `${won(n)}/${cap}`, 330, 114, 330); q.fillStyle = '#e4d2a6'; q.beginPath(); q.roundRect(180, 164, 300, 24, 12); q.fill(); if (n) { q.fillStyle = n >= cap ? '#e5402e' : '#3f9a3a'; q.beginPath(); q.roundRect(180, 164, max(24, 300 * min(1, n / cap)), 24, 12); q.fill(); } }
     else { q.font = '42px Jua,sans-serif'; q.fillText(`농장 레벨 ${i + 2}에 열려요`, 330, 124, 330); } b.t.needsUpdate = true;
   }
   O.redraw = () => { exit.draw(); if (room) { SX.forEach((_, i) => board(i)); O.rawN = -1; O.mach.forEach(q => { q.F.n = -1; }); } };
@@ -1670,11 +1731,11 @@ const inn = (() => {
   /* 벨트 위를 타고 가는 물건 */
   const rider = (geo, x, z, to, done) => { const m = mesh(geo, SHINY); geo.boundingBox || geo.computeBoundingBox(); m.scale.setScalar(.9); m.position.set(x, .65 - geo.boundingBox.min.y * .9, z); g.add(m); O.ride.push({ m, to, done }); };
   O.arm = n => { O.armP = 0; O.armN = n; O.drop = false; };
-  O.made = i => { const n = room.f.out[i] - 1; if (n >= shelfCap(room)) return;
+  O.made = i => { const n = held(room, i) - 1; if (n >= shelfCap(room)) return;
     if (O.auto) { const z0 = room, geo = ITEMS[room.i * 4 + i + 1].geo, x0 = MX[i] - .45, P0 = O.pend, [sx, sy, sz] = slot(i, n, shelfCap(room) / 20); P0[i]++; const end = () => { P0[i] = max(0, P0[i] - 1); }; fly(geo, V(RO.x + MX[i], 1.1, RO.z + MZ - .7), () => V(RO.x + x0, .85, RO.z + BZ - .16), .25, .3, () => { if (room !== z0) return end(); rider(geo, x0, BZ - .16, MX[i] + .75, q => fly(geo, V(RO.x + q.x, q.y, RO.z + q.z), () => V(RO.x + sx, sy + .2, RO.z + sz), .5, 1.2, end)); }); return; } const [x, y, d] = slot(i, n, shelfCap(room) / 20), to = V(RO.x + x, y + .2, RO.z + d); fly(ITEMS[room.i * 4 + i + 1].geo, V(RO.x + MX[i], 1.6, RO.z + MZ), () => to, .55, 1.6); };
   O.step = dt => {
     const f = room.f, cap = shelfCap(room);
-    O.shelves.forEach(s => { const n = f.out[s.i], v = clamp(n - O.pend[s.i], 0, cap); if (s.m.count !== v) s.m.count = v; if (n !== s.n) { s.n = n; board(s.i); } });
+    O.shelves.forEach(s => { const h = held(room, s.i), n = f.out[s.i] * 1000 + h, v = clamp(h - O.pend[s.i], 0, cap); if (s.m.count !== v) s.m.count = v; if (n !== s.n) { s.n = n; board(s.i); } });
     O.mach.forEach((q, i) => { const busy = f.prog[i] > 0, full = f.out[i] >= cap, t = time.value, F = q.F, n = f.q[i]; q.gulp = max(0, q.gulp - dt * 5); const w = sin(q.gulp * PI) * .07; q.q.scale.set(1 + w + (busy ? sin(t * 22 + i) * .012 : 0), 1 - w + (busy ? sin(t * 22 + i + 2) * .025 : 0), 1 + w);
       F.s.visible = !O.auto || n > 0; if (F.n !== n) { F.n = n; const g = F.c.getContext('2d'); g.clearRect(0, 0, 232, 96); g.fillStyle = '#fff6dc'; g.strokeStyle = '#c98a45'; g.lineWidth = 7; g.beginPath(); g.roundRect(6, 6, 220, 84, 32); g.fill(); g.stroke(); g.drawImage(ICON[room.i * 4], 16, 10, 76, 76); g.fillStyle = n ? '#4a2c17' : '#a08a6a'; g.font = '54px Jua,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(won(n), 154, 51, 118); F.t.needsUpdate = true; } q.show.rotation.y += dt * (busy ? 3 : .5); lamps[i].emissive.set(busy ? '#35d04a' : full ? '#ff3a28' : '#333333'); lamps[i].emissiveIntensity = busy ? .7 + sin(t * 10) * .3 : .9; if (busy && !paused && rnd() < dt * 3) puff(RO.x + MX[i] + .52, 2.2, RO.z + MZ - .3); });
     if (O.auto && !paused) {
@@ -2485,7 +2546,7 @@ const lotSign = signTex(424, 214);
 const spotOf = T => T.pixy ? [7.6, -6.4] : [LOT.x, [-1.65, 1.65, -3.25, 3.25][T.id]], cargo = z => onPile(z, 0) + onPile(z, 1) + onPile(z, 2) + onPile(z, 3);
 /* 일꾼들이 부탁한 물건은 아직 모자란 만큼 농장에 남겨 둔다. 이미 가방에 담은 것은 뺀다. onPile은 트럭이 실어도 되는 개수 */
 const kept = (z, k) => { const id = z.i * 4 + k; let n = 0; for (const q of board.list) if (jobLive(q)) for (const d of q.it) if (d[0] === id) n += d[1] - d[2]; return n && max(0, n - bag.reduce((a, t) => a + (t === id), 0)); };
-const onPile = (z, k) => k && !hauls(z) ? 0 : max(0, (k ? z.f.out[k - 1] : z.box) - kept(z, k));
+const onPile = (z, k) => k && !hauls(z) ? 0 : max(0, (k ? outer(z, k - 1) : z.box) - kept(z, k));
 function resetTrucks(n) { TRK.n = n; drawTexts(); for (const T of TRK.list) { const [x, z] = spotOf(T); Object.assign(T, { x, z, a: T.pixy ? .35 : PI / 2, at: DEPOT, path: [], mode: 'idle', zone: null, shop: null, load: {}, n: 0, cool: 0, wait: 0, v: 0, ox: 0, oz: 0, y: .5, key: '' }); T.g.position.set(x, 0, z); T.g.rotation.y = T.a; } }
 function send(T, node, mode) { if (T.pixy) { T.path = [node]; T.mode = mode; return; } const a = T.path.length && T.path[0] >= 0 ? T.path[0] : T.at; T.path = drive(a, node); T.mode = mode; }
 function goHome(T) { if (T.pixy) { T.path = []; T.mode = 'home'; } else send(T, DEPOT, 'home'); T.path.push(-1); T.wait = 0; }
@@ -2554,7 +2615,7 @@ function wxAct() {
   if (!playing || paused || !canAct()) return; const late = wx.fail; wx.done = true; wx.fail = false; dirty = true;
   if (wx.k === 'snow') { for (const z of ZONES) for (let i = 0; i < 4; i++) burst(z.x + rnd(-4, 4), .5, z.z + rnd(-3, 3), ['#ffffff', '#e3f1fb'], 8, 3, 4); say(late ? '눈을 치웠어요. 이제 다시 자랄 수 있어요' : '눈을 모두 치웠어요! 농장이 무사해요', 4); }
   else if (wx.k === 'heat') say(late ? '농장에 물을 뿌렸어요. 이제 다시 자랄 수 있어요' : '농장에 물을 뿌렸어요! 농장이 시원해졌어요', 4);
-  else { for (const z of ZONES) if (z.o) z.piles.forEach((q, t) => { if (!q.on) return; const n = t ? z.f.out[t - 1] : z.box; for (let k = 0; k < min(5, n); k++) fly(ITEMS[z.i * 4 + t].geo, V(q.x, .7, z.home.z), () => V(z.cx, .7, z.cz - 4.6), .4 + k * .08, 1); }); SHOPS.forEach(s => { s.dirty = true; }); say('동물과 물건이 안전한 곳으로 들어갔어요!', 4); }
+  else { for (const z of ZONES) if (z.o) z.piles.forEach((q, t) => { if (!q.on) return; const n = t ? outer(z, t - 1) : z.box; for (let k = 0; k < min(5, n); k++) fly(ITEMS[z.i * 4 + t].geo, V(q.x, .7, z.home.z), () => V(z.cx, .7, z.cz - 4.6), .4 + k * .08, 1); }); SHOPS.forEach(s => { s.dirty = true; }); say('동물과 물건이 안전한 곳으로 들어갔어요!', 4); }
 }
 /* 회오리가 지나는 길 */
 const TOR = [[-42, -27], [-19.6, -17], [0, -17], [19.6, -17], [19.6, 2], [28, 9.45], [19.6, 20.8], [0, 20.8], [-19.6, 20.8], [-28, 9.45], [-19.6, 2], [-56, -8]], TORL = TOR.map((p, i) => i ? hypot(p[0] - TOR[i - 1][0], p[1] - TOR[i - 1][1]) : 0), TORS = sum(TORL);
@@ -2563,7 +2624,7 @@ const REST = 150;
 function strike(z) {
   wx.hit.add(z.id); if (!z.o || z.myth) return; const gone = !wx.done; party(z.x, z.z, z.tint);
   z.cells.forEach(c => { c.t = -1; c.wait = 0; });   // 비상태세를 눌러도 밭과 동물 농장에 나와 있던 원물은 바람에 날아간다
-  if (!gone) return; z.box = 0; z.f.inq = 0; z.f.q.fill(0); z.f.out.fill(0); z.f.prog.fill(0);
+  if (!gone) return; z.box = 0; z.f.inq = 0; z.f.q.fill(0); z.f.out.fill(0); z.f.hold.fill(0); z.f.haul.fill(0); z.f.prog.fill(0);
   if (z.kind === 'a') { z.rest = REST; z.r.to = null; drawSign(z); }          // 놀란 동물들은 하루 동안 쉰다
 }
 function stepWx(dt) {
@@ -2624,18 +2685,18 @@ function logic(dt) {
       if (mine) { const d = hypot(p.x - c.x, p.z - c.z); c.d = d; if (c.t < 0) { if (d < 1.12 && c.wait <= 0 && !stop) { sow(z, c); learned = max(learned, 1); } } else if (c.t === 1 && !stop && d < 1.2 && bag.length + c.n <= cap) { late += c.n; const n = reap(z, c, backTop, 1.3, () => { late = max(0, late - 1); basket.scale.setScalar(1.12); }); for (let k = 0; k < n; k++) bag.push(z.i * 4); hudBag(); learned = max(learned, 2); } } else c.d = 9;
     }
     if (mine && !stop && (tossT -= dt) <= 0) { let b = null; for (const c of z.cells) if (c.t < 0 && c.wait <= 0 && (!b || c.d < b.d)) b = c; if (b) { tossT = .1; toss(z, b); } }
-    if (!stormOn()) { robot(z, made); belt(z, made * perk('make')); process(z, made * perk('make')); }
+    if (!stormOn()) { robot(z, made); belt(z, made * perk('make')); process(z, made * perk('make')); stepBot(z, made * perk('make')); }
     if (shut || abs(p.z - z.cz + 2.6) > 1.3) continue;
     /* 공장 앞에 쌓인 원물과 가공물: 앞에 서면 그 물건을 집는다 */
     const k = z.piles.findIndex((q, t) => q.on && !(t && sunday()) && abs(p.x - q.x) < .64);
-    if (k >= 0) { mark = 'out' + z.i + '_' + k; while (takeT <= 0 && (k ? z.f.out[k - 1] : z.box) > 0 && bag.length < cap) { const from = V(z.piles[k].x, .7, z.home.z); if (k) { takeOne(z, k, from); continue; } takeT += LIFT / hand; z.box--; bag.push(z.i * 4); late++; hudBag(); fly(ITEMS[z.i * 4].geo, from, backTop, .3, .8, () => { late = max(0, late - 1); }); } }
+    if (k >= 0) { mark = 'out' + z.i + '_' + k; while (takeT <= 0 && (k ? outer(z, k - 1) : z.box) > 0 && bag.length < cap) { const from = V(z.piles[k].x, .7, z.home.z); if (k) { takeOne(z, k, from); continue; } takeT += LIFT / hand; z.box--; bag.push(z.i * 4); late++; hudBag(); fly(ITEMS[z.i * 4].geo, from, backTop, .3, .8, () => { late = max(0, late - 1); }); } }
   }
   /* 공장 안: 기계 앞에 서면 그 기계에 원물을 넣는다 */
   if (room && !stormOn()) { const z = room, k = abs(p.z - RO.z - MZ) < 1.95 ? MX.findIndex((x, i) => i < z.f.lv && abs(p.x - RO.x - x) < 1.25) : -1;
     if (k >= 0) { mark = 'in' + z.i; for (let i; sellT <= 0 && (i = bag.lastIndexOf(z.i * 4)) >= 0;) { sellT += LIFT / hand; const from = backTop(); bag.splice(i, 1); late = min(late, bag.length); z.f.q[k]++; fed = true; hudBag(); dirty = true; fly(z.k.item, from, () => V(RO.x + MX[k] - .28, 1.75, RO.z + MZ - .1), .34, .9, () => { if (room === z) inn.gulp(k); }); } } }
   /* 공장 안: 보관대 앞에 서면 그 제품을 가방에 담는다 */
   if (room && !stormOn()) { const z = room, k = SX.findIndex((x, i) => i < z.f.lv && abs(p.x - RO.x - x) < 2.3 && abs(p.z - inn.spot(i).z) < .85);
-    if (k >= 0) { mark = 'shelf' + z.i; while (takeT <= 0 && z.f.out[k] > 0 && bag.length < cap) { takeOne(z, k + 1, inn.last(k, z.f.out[k])); dirty = true; } } }
+    if (k >= 0) { mark = 'shelf' + z.i; while (takeT <= 0 && held(z, k) > 0 && bag.length < cap) { takeOne(z, k + 1, inn.last(k, held(z, k)), true); dirty = true; } } }
   if (!stormOn()) stepTrucks(dt);
   /* 판매 칸: 그 판매처가 다루는 물건만 내려놓는다 */
   onPad = SHOPS.find(s => max(abs(p.x - s.pad.x), abs(p.z - s.pad.z)) < s.pad.r) || null;
@@ -2722,11 +2783,11 @@ function step(dt) {
     if ((z.matT -= dt) <= 0) { z.matT = 3; z.piles.forEach(q => { if (q.on) q.p.draw(); }); if (z.f.lv) z.door.draw(); } veil(z.b, z.cx, z.cz - 5.8, 5.5); z.show = min(1, (z.show ?? 1) + dt * 1.6); const pop = z.show < 1 ? 1 - Math.pow(1 - z.show, 3) * cos(z.show * 9) : 1; z.base.scale.set(FS * max(.01, pop), max(.01, pop), FS * max(.01, pop));
     drawZone(z); if (z.r.lv) poseRobot(z, dt);
     { const q = z.kept, n = hauls(z) ? 0 : sum(z.f.out), full = n > 0 && z.f.out.slice(0, z.f.lv).every(v => v >= shelfCap(z)); q.s.visible = n > 0 && !sheltered(); if (q.s.visible && (q.n !== n || q.full !== full)) { q.n = n; q.full = full; const g = q.c.getContext('2d'); g.clearRect(0, 0, 288, 88); g.fillStyle = '#fff6dc'; g.strokeStyle = '#c98a45'; g.lineWidth = 7; g.beginPath(); g.roundRect(6, 6, 276, 76, 30); g.fill(); g.stroke(); g.fillStyle = full ? '#d8321f' : '#4a2c17'; g.font = '48px Jua,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`제품 ${won(n)}개`, 144, 47, 252); q.t.needsUpdate = true; } q.s.position.set(z.door.x, 2.05, z.door.z - .3); }
-    { const hid = sheltered(), cap = shelfCap(z); z.piles.forEach((q, t) => { if (!q.on) return; const no = hid || t > 0 && sunday(), n = no ? 0 : t ? z.f.out[t - 1] : z.box; q.c.s.visible = !no; q.m.count = vis(n); drawCount(q.c, n, t > 0 && n >= cap); q.c.s.position.y = .62 + max(1, layers(n)) * .2; q.p.m.scale.setScalar(mark === 'out' + z.i + '_' + t ? .77 : .7); }); }
+    { const hid = sheltered(), cap = shelfCap(z); z.piles.forEach((q, t) => { if (!q.on) return; const no = hid || t > 0 && sunday(), n = no ? 0 : t ? outer(z, t - 1) : z.box; q.c.s.visible = !no; q.m.count = vis(n); drawCount(q.c, n, t > 0 && z.f.out[t - 1] >= cap); q.c.s.position.y = .62 + max(1, layers(n)) * .2; q.p.m.scale.setScalar(mark === 'out' + z.i + '_' + t ? .77 : .7); }); }
     if (z.beasts) { z.beasts.forEach(b => beast(z, b, dt)); drinkWater(z, dt); }
   });
 
-  drawEdge(dt); stepUp(dt); drawTrucks(dt); sky(dt); drawVip(dt); drawDogs(dt); drawMyth(dt); drawAngel(dt); drawRain(dt); drawTut(dt); if (room) inn.step(dt); if (home) mansion.step(dt); if (fun) fun.w.step(dt); drawEv(); funBox();
+  drawEdge(dt); stepUp(dt); drawTrucks(dt); sky(dt); drawVip(dt); drawDogs(dt); drawMyth(dt); drawAngel(dt); drawRain(dt); drawTut(dt); if (room) { inn.step(dt); drawBot(room, dt); } if (home) mansion.step(dt); if (fun) fun.w.step(dt); drawEv(); funBox();
   SHOPS.forEach(s => { s.padMat.color.lerp(C1.set(onPad === s ? '#ffd23e' : '#ffffff'), .15); s.padM.scale.setScalar(mix(s.padM.scale.x, onPad === s ? 1.07 : 1 + sin(time.value * 3) * .015, .2)); });
   moveGuests(dt);
   music.step(dt); flies2.forEach(({ g, a, b, i, x, z }) => { const t = time.value * .35 + i * 2.1; g.position.set(x + sin(t * 1.3) * 1.8, 1.1 + sin(t * 4) * .25, z + cos(t) * 1.1); g.rotation.y = -t; const f = sin(time.value * 17 + i) * .95; a.rotation.z = f; b.rotation.z = PI - f; });
@@ -3112,7 +3173,7 @@ const TUT = [
   ['공장 지을 돈 모으기', () => { const [t, a] = tutHave() >= 10 && onPad !== tutShop() ? ['가방에 든 물건을 팔러 가요', tutShop().pad] : tutStock() ? tutSell() : tutGrow(); return [`${won(tutCost())}원을 모으면 공장을 지을 수 있어요. ${t}`, a]; }, () => tutZ().f.lv > 0 || money >= tutCost(), () => money / tutCost()],
   ['공장 짓기', () => [padZone === tutZ().pads[2] ? '좋아요! 그대로 2초 동안 서 있어 주세요' : '돈을 다 모았어요! 농장으로 돌아가서 공장 짓기 버튼 위에 서 주세요', tutZ().pads[2]], () => tutZ().f.lv > 0, () => hold],
   ['공장에 재료 넣기', () => { const z = tutZ(), n = bag.filter(t => t === z.i * 4).length; return room === z && n ? [`기계 앞에 서서 ${josa(z.item, '을', '를')} 넣어 주세요`, { x: RO.x + MX[0], z: RO.z + MZ + 1.2 }] : n >= min(5, 5 - tutFed()) ? [`${josa(z.item, '을', '를')} 들고 공장 안으로 들어가 주세요`, z.door] : tutGrow(); }, () => tutFed() >= 5, () => tutFed() / 5],
-  ['첫 제품 만들기', () => { const z = tutZ(), n = z.made[0]; return z.f.out[0] ? hauls(z) && room !== z ? [`${josa(n, '이', '가')} 나왔어요! 공장 앞에 있는 ${josa(n, '을', '를')} 가져가 주세요`, { x: z.piles[1].x, z: z.cz - 2.2 }] : room === z ? [`${josa(n, '이', '가')} 나왔어요! 보관대 앞에 서서 가방에 담아 주세요`, inn.spot(0)] : [`${josa(n, '이', '가')} 나왔어요! 공장 안으로 들어가서 가져가 주세요`, z.door] : [`공장에서 ${josa(n, '을', '를')} 만들고 있어요. 조금만 기다려 주세요`, null]; }, () => bag.includes(tut.z * 4 + 1) || stock[tut.z * 4 + 1] > 0, () => 0]
+  ['첫 제품 만들기', () => { const z = tutZ(), n = z.made[0]; return z.f.out[0] ? hauls(z) && room !== z && !outer(z, 0) ? [`로봇이 ${josa(n, '을', '를')} 밖으로 나르고 있어요. 조금만 기다려 주세요`, null] : hauls(z) && room !== z ? [`${josa(n, '이', '가')} 나왔어요! 공장 앞에 있는 ${josa(n, '을', '를')} 가져가 주세요`, { x: z.piles[1].x, z: z.cz - 2.2 }] : room === z ? [`${josa(n, '이', '가')} 나왔어요! 보관대 앞에 서서 가방에 담아 주세요`, inn.spot(0)] : [`${josa(n, '이', '가')} 나왔어요! 공장 안으로 들어가서 가져가 주세요`, z.door] : [`공장에서 ${josa(n, '을', '를')} 만들고 있어요. 조금만 기다려 주세요`, null]; }, () => bag.includes(tut.z * 4 + 1) || stock[tut.z * 4 + 1] > 0, () => 0]
 ];
 function tutStart(step = 1, z = 0) { Object.assign(tut, { on: step > 0 ? 1 : 0, step: max(0, step - 1), z, base: tutShopSold(z), pop: 0, end: 0, skip: 0, at: null }); tutSig = ''; document.body.classList.toggle('tut', !!tut.on); }
 const tutShopSold = z => shopOf(z * 4).sold || 0;
@@ -3243,7 +3304,7 @@ function beast(z, b, dt) {
 /* 일꾼의 말풍선: 부탁한 물건과 남은 개수를 번갈아 보여 주고, 다 받으면 고맙다고 한다 */
 function crewBubble(z) {
   const r = z.r, b = r.b, C = canTurn(z), q = boardOn() && playing ? jobOf(z) : null, L = q ? q.it.filter(d => d[2] < d[1]) : [], ty = r.joy > 0 && !q && r.sig !== '-', nu = !ty && fresh(z); if (nu) L.push(null); if (!ty && playing && evAsk(z)) L.unshift('ev'); b.s.visible = r.g.visible && !(r.up > 0) && (ty || L.length > 0); if (!b.s.visible) return;
-  b.s.position.set(r.g.position.x, r.g.position.y + (r.form && crewOf(z).tall || 2.35) * (crewOf(z).k) + (q && jobHand(q) || L[0] === 'ev' ? abs(sin(time.value * 5)) * .2 : 0), r.g.position.z); const d = ty ? null : L[floor(time.value / 2) % L.length], s = ty ? '♥' : d === 'ev' ? '놀이' : !d ? C ? '비밀' : '말' : d[0] + '/' + (d[1] - d[2]); if (s === r.sig) return; r.sig = s;
+  b.s.position.set(r.g.position.x, r.g.position.y + (r.form && crewOf(z).tall || 2.6) * (crewOf(z).k) + (q && jobHand(q) || L[0] === 'ev' ? abs(sin(time.value * 5)) * .2 : 0), r.g.position.z); const d = ty ? null : L[floor(time.value / 2) % L.length], s = ty ? '♥' : d === 'ev' ? '놀이' : !d ? C ? '비밀' : '말' : d[0] + '/' + (d[1] - d[2]); if (s === r.sig) return; r.sig = s;
   if (d && d !== 'ev') return bubble({ b, type: d[0], want: d[1] - d[2] });
   const g = b.c.getContext('2d'); g.clearRect(0, 0, 208, 144); g.fillStyle = '#fff6dc'; g.strokeStyle = '#e8638a'; g.lineWidth = 7; g.beginPath(); g.roundRect(8, 8, 192, 96, 34); g.fill(); g.stroke(); g.beginPath(); g.moveTo(88, 101); g.lineTo(104, 132); g.lineTo(120, 101); g.fill(); g.stroke(); g.fillRect(91, 92, 26, 12); g.fillStyle = '#d8406c'; g.font = '40px Jua,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; if (!ty) g.font = '54px Jua,sans-serif'; g.fillText(ty ? '고마워요!' : d ? '놀아요!' : C ? '비밀!' : '이야기!', 104, 58, 176); b.t.needsUpdate = true;
 }
@@ -3256,8 +3317,7 @@ function poseRobot(z, dt) {
   if (r.joy > 0 || r.up > 0) { const h = abs(sin(time.value * 9)); r.g.position.y += r.up > 0 ? 0 : h * .28 * min(1, r.joy); p.aL.rotation.x = p.aR.rotation.x = -2.5 - h * .3; } else if (r.act > 0) { const s = sin(r.act * PI); p.aL.rotation.x = p.aR.rotation.x = -1.1 * s; p.body.rotation.x += .35 * s; }
   if (r.star) { if (r.form) rideSky(z, dt, near); else { r.star.visible = false; r.air = 0; } } else if (r.form) r.forms[1].cape.rotation.x = .1 + min(1, p.v / 3) * .5 + sin(time.value * (v ? 8 : 2.2)) * .05;
   if (E) { poseEv(r, E, dt); r.posed = 1; } else if (r.posed) { r.posed = 0; p.body.scale.setScalar(1); p.aL.rotation.z = -.22; p.aR.rotation.z = .22; }
-  crewBubble(z); const b = z.bot; if (r.lv < 2) return; if (!(b.up > 0)) { const dx = z.cx - 2.75 - b.x, dz = z.cz - 3.4 - b.z, d = hypot(dx, dz); if (d > .05 && !paused) { const m = min(d, 3 * dt); b.x += dx / d * m; b.z += dz / d * m; turn(b.g, Math.atan2(dx, dz), dt); } else turn(b.g, 0, dt); } else turn(b.g, sin(time.value * 9) * .22, dt);
-  b.g.position.set(b.x, abs(b.x - z.x) < 5.2 && abs(b.z - z.z) < 3.3 ? z.kind === 'p' ? .3 : .1 : 0, b.z); b.g.scale.setScalar(1.05 * upSize(b)); shineRobot(b); b.head.position.y = .82 + sin(time.value * 5 + z.i) * .015; b.head.rotation.y = z.b.busy ? sin(time.value * 3) * .6 : sin(time.value * 1.1 + z.i) * .35;
+  crewBubble(z); if (room !== z) drawBot(z, dt);
 }
 
 /* ---------- 하루: 낮 90초, 노을 15초, 밤 45초 ---------- */
@@ -3423,7 +3483,7 @@ function reset(d, opt = {}) {
   house.lv = d?.house ?? opt.house ?? 1; house.part = d?.part ?? opt.part ?? 0; quest.vip = d?.quest.vip ?? 0; quest.storm = d?.quest.storm ?? 0; boots.own = d?.boots[0] ?? (demo ? 1 : 0); drake.own = d?.drake ?? 0; angel.own = d?.angel ?? 0; angel.x = angel.hx; angel.z = angel.hz; drake.x = d?.x ?? -4.6; drake.z = d?.z ?? 5; setStatue(d?.statue || null); sky2.ride = null; sky2.at = null; house.show = 1; refreshHouse(); for (const k of FK) inv[k] = d?.inv?.[k] ?? opt.inv ?? 0;
   ZONES.forEach(z => { z.wild = 0; }); land.n = d ? d.tut[0] ? max(1, ...d.zones.slice(0, FARMS).map((q, i) => q.o ? i + 1 : 0)) : landReach(d.zones.map(q => ({ o: q.o, f: q.factory }))) : opt.open ? FARMS : 1; board.list = d ? d.jobs.map(q => q && q.it.every(e => d.zones[floor(e[0] / 4)].o) ? { w: q.w, pay: q.pay, it: q.it.map(e => [...e]) } : null) : []; board.day = d ? d.jobday : -1; board.sig = '';
   ZONES.forEach((z, i) => { const s = d?.zones[i], r = z.r; z.rest = s?.rest || 0; z.o = openAt(z) ? s ? s.o : opt.open ? 1 : 0 : 0; z.box = s ? s.box : 0; z.acc = s?.acc || 0; z.show = z.b.show = 1; z.f.lv = s ? s.factory : opt.farms?.[i] || 0; z.f.inq = s ? s.inq : 0; z.f.q.fill(0); if (s && z.f.lv) { for (let i = 0; i < z.f.lv; i++) { const n = min(z.f.inq, s.q[i]); z.f.q[i] = n; z.f.inq -= n; } if (s.robot < 2) { for (let i = 0; i < z.f.lv; i++) z.f.q[i] += floor((z.f.inq + i) / z.f.lv); z.f.inq = 0; } } z.f.out = s ? [...s.out] : z.f.lv ? [5, 4, 6].map((n, k) => k < z.f.lv ? n : 0) : [0, 0, 0]; z.f.prog.fill(0); z.guard = {}; (s?.guard || opt.guards?.[i] || []).forEach(k => { z.guard[k] = 1; });
-    Object.assign(r, { lv: s ? s.robot : opt.robots?.[i] || 0, x: z.home.x + 1.2, z: z.home.z + .3, to: null, cool: 0, v: 0, pop: 0, up: 0, joy: 0, near: 0, sig: '' }); Object.assign(z.bot, { x: z.cx - 2.75, z: z.cz - 3.4, up: 0 }); z.armT = 0; if (z.beasts) { z.wl = 1; z.dry = 0; z.beasts.forEach(b => { b.dr = 0; b.g.visible = true; }); } z.cells.forEach((c, j) => { c.t = s ? s.t[j] : opt.open ? [1, .97, .85, .7, .5, .3, .12][(j * 3 + i) % 7] : -1; c.n = s ? s.n[j] : 2; c.pop = 1; c.wait = 0; }); refreshZone(z); });
+    Object.assign(r, { lv: s ? s.robot : opt.robots?.[i] || 0, x: z.home.x + 1.2, z: z.home.z + .3, to: null, cool: 0, v: 0, pop: 0, up: 0, joy: 0, near: 0, sig: '' }); Object.assign(z.bot, { x: z.cx - 2.75, z: z.cz - 3.4, up: 0 }); botReset(z); z.armT = 0; if (z.beasts) { z.wl = 1; z.dry = 0; z.beasts.forEach(b => { b.dr = 0; b.g.visible = true; }); } z.cells.forEach((c, j) => { c.t = s ? s.t[j] : opt.open ? [1, .97, .85, .7, .5, .3, .12][(j * 3 + i) % 7] : -1; c.n = s ? s.n[j] : 2; c.pop = 1; c.wait = 0; }); refreshZone(z); });
   ZONES.forEach((z, i) => { [z.love, z.heard, z.gift] = d?.crew?.[i] || [0, 0, -9]; z.talk = 0; z.r.turn = 0; z.r.air = turned(z) ? 1 : 0; setForm(z, turned(z) ? 1 : 0); }); board.last = []; adopt(); resetTrucks(d?.trucks ?? opt.trucks ?? 0); resetDogs(d?.dogs ?? opt.dogs ?? 0); SHOPS.forEach((s, i) => { s.hired = d ? d.clerks[i] : opt.clerks ? 1 : 0; }); vip.st = ''; vip.at = d?.vip ?? -1; if (d?.foes) plan = d.foes; else { rollFoes(); plan = plan.filter(q => q[1] > clock); } vipPark(false); music.calm(); Object.assign(wx, { k: 'clear', t: 0, done: false, fail: false }, d?.weather); boots.on = d && wx.k === 'rain' ? d.boots[1] && boots.own : 0; if (d?.next) Object.assign(tomorrow, d.next); else rollNext(); wx.hit.clear(); if (stormOn()) wx.t = min(wx.t, LIMIT.storm);   // 폭풍 도중에 저장했으면 회오리를 처음부터 다시 돌린다
   if (d) { bag = [...d.bag]; d.stock.forEach((n, i) => { stock[i] = n; }); }
   PADS.forEach(q => { q.key = ''; }); SHOPS.forEach(s => { s.dirty = true; s.comeT = .5; s.guests.forEach(u => { u.state = 'away'; }); s.line = s.guests.slice(0, min(6, lineOf(s))); s.line.forEach((u, i) => { const [x, z] = s.slot(i); u.state = 'queue'; dress(u); u.g.position.set(x, 0, z); order(u); }); });
@@ -3467,13 +3527,13 @@ function startBye() {
 }
 /* 모인 사람들의 자세를 처음으로 되돌린다 */
 function clearBye() {
-  if (!bye) return; for (const o of bye.cast) { if (o.p) { o.p.aL.rotation.set(0, 0, -.22); o.p.aR.rotation.set(0, 0, .22); } o.g.rotation.x = o.g.rotation.z = 0; } heroes.forEach(h => { h.g.visible = h === me; }); SHOPS.forEach(s => { s.clerk.g.visible = false; }); TRK.list.forEach(T => { T.t.s.visible = true; }); camera.fov = 34; basket.visible = true; bows.visible = false; glow.front(true); colossus.g.position.set(PLAZA.x, 0, PLAZA.z); colossus.g.scale.setScalar(1); colossus.g.rotation.y = 0; bye = null; $('bye').hidden = true; document.body.classList.remove('byeon'); size();
+  if (!bye) return; ZONES.forEach(z => { if (z.r.g.parent === scene) z.open.add(z.r.g); }); for (const o of bye.cast) { if (o.p) { o.p.aL.rotation.set(0, 0, -.22); o.p.aR.rotation.set(0, 0, .22); } o.g.rotation.x = o.g.rotation.z = 0; } heroes.forEach(h => { h.g.visible = h === me; }); SHOPS.forEach(s => { s.clerk.g.visible = false; }); TRK.list.forEach(T => { T.t.s.visible = true; }); camera.fov = 34; basket.visible = true; bows.visible = false; glow.front(true); colossus.g.position.set(PLAZA.x, 0, PLAZA.z); colossus.g.scale.setScalar(1); colossus.g.rotation.y = 0; bye = null; $('bye').hidden = true; document.body.classList.remove('byeon'); size();
 }
 function endBye(back) { const b = bye; if (!b) return; clearBye(); if (!back) return toTitle(); [slot, file] = b.who; begin(unpack(b.keep), { demo: b.demo }); dirty = b.dirty; say('다시 목장으로 돌아왔어요!', 3); }
 function stepBye(dt) {
   if (!bye) return; const B = bye, t = B.t += dt; if (abs(B.aspect - camera.aspect) > .01) { B.aspect = camera.aspect; byeSpots(); }
   if (t > B.next) { B.next = t + 3.4; if (!B.order.length) B.order = [...B.cast.keys()]; const i = B.order.splice(B.on === null ? 0 : floor(rnd(B.order.length - .001)), 1)[0]; B.on = i; B.said = t; }
-  colossus.g.visible = colossus.who !== null; ZONES.forEach(z => { z.r.b.s.visible = false; if (z.r.star) z.r.star.visible = false; z.kept.s.visible = false; z.piles.forEach(q => { q.c.s.visible = false; }); if (z.cz > 14 && abs(z.cx) < 9) z.g.visible = false; });
+  colossus.g.visible = colossus.who !== null; ZONES.forEach(z => { z.r.b.s.visible = false; if (z.r.star) z.r.star.visible = false; z.kept.s.visible = false; z.piles.forEach(q => { q.c.s.visible = false; }); if (z.cz > 14 && abs(z.cx) < 9) { z.g.visible = false; if (z.r.g.parent !== scene) scene.add(z.r.g); } });
   TRK.list.forEach(T => { T.t.s.visible = false; }); STOPS.forEach(q => { q.m.visible = false; }); PADS.forEach(q => { q.m.visible = false; }); if (sky2.g.visible) { const a = t * .12 + 2.4; sky2.g.position.set(cos(a) * 15, 9 + sin(t) * .3, -11 + sin(a) * 5); sky2.g.rotation.y = -a; }
   B.cast.forEach((o, i) => {
     const g = o.g, s = Math.sign(o.x) || (i % 2 ? 1 : -1), k = clamp((t - .2 - (i * 7 % 11) * .09) / 1.7, 0, 1), e = 1 - (1 - k) ** 2, talk = B.on === i && t - B.said < 3.1, fx = o.x + s * (o.fly ? 13 : 9), fz = o.z + (o.fly ? -6 : 1.5), beat = abs(sin(t * 6 + i));
@@ -3591,7 +3651,7 @@ const guide = (() => {
     farm: ['농장', () => [
       p(`채소와 과일을 키우는 식물 농장과 동물을 돌보는 동물 농장이 있어요. 농장 한 곳에서 한 번에 ${ROUND}개를 거둘 수 있어요.`),
       table('농장 한눈에 보기', ['농장', '농장 값', '자라는 시간', '거둔 것 1개 값', '첫째 제품 값', '둘째 제품 값', '셋째 제품 값'], shows().map(z => [h('span', 'gn', icon(z.i * 4), z.name), W(z.price), `${z.grow}초`, ...[0, 1, 2, 3].map(t => W(ITEMS[z.i * 4 + t].val))])),
-      p('농장이 레벨 2가 되면 공장이 생겨요. 공장에 들어가 기계 앞에 서면 재료를 넣을 수 있고, 다 만든 제품은 공장 안 보관대에 쌓여요. 보관대 앞에 서면 가방에 담을 수 있어요. 컨테이너 로봇이 있으면 제품을 공장 앞으로 꺼내 줘서 밖에서도 가져갈 수 있어요. 레벨을 올릴 때마다 공장에서 더 비싼 제품을 만들 수 있어요. 아래에서 농장을 누르면 자세히 볼 수 있어요.'),
+      p('농장이 레벨 2가 되면 공장이 생겨요. 공장에 들어가 기계 앞에 서면 재료를 넣을 수 있고, 다 만든 제품은 공장 안 보관대에 쌓여요. 보관대 앞에 서면 가방에 담을 수 있어요. 컨테이너 로봇이 있으면 보관대의 제품을 안고 나가 공장 앞 상자에 쌓아 줘서 밖에서도 가져갈 수 있어요. 레벨을 올릴 때마다 공장에서 더 비싼 제품을 만들 수 있어요. 아래에서 농장을 누르면 자세히 볼 수 있어요.'),
       ...folds(shows().map(z => fold([icon(z.i * 4), title(`${z.name} 농장`, `${z.myth ? `환상종 ${kindOf(z)}, 집 레벨 ${z.myth}` : kindOf(z)}, 농장 값 ${W(z.price)}`, `${josa(z.item, '이', '가')} ${z.kind === 'p' ? '자라는' : '나오는'} 데 ${z.grow}초가 걸려요`)], () => [
         table('농장 레벨업', ['레벨', '올리는 값', '새로 나오는 것', '1개 값', '공장에 둘 수 있는 개수'], [0, 1, 2, 3].map(t => [`레벨 ${t + 1}`, W(t ? farmCost(z, t - 1) : z.price), good(z.i * 4 + t), W(ITEMS[z.i * 4 + t].val), t ? `제품마다 ${SHELF[t]}개` : '-'])),
         ...(z.myth ? [list(`목장 ${z.cx < 0 ? '왼쪽' : '오른쪽'} 위 문으로 나가면 있어요`, '신비한 힘이 지켜 줘서 폭풍이 와도 사라지지 않아요', '용이 훔치러 올 수 있어요. 황금의 종과 경호천사가 농장을 지켜 줘요')] : []), table('이 농장의 도우미', ['도우미', '값', '하는 일'], [0, 1].map(l => [l ? BOTS[1] : `일꾼 ${CREW[z.i].n}`, W(robotCost(z, l)), [`${z.kind === 'p' ? '심고' : '먹이를 주고'} 거두기`, '제품을 만들어 공장 앞으로 꺼내기'][l]]))])))]],
@@ -3600,7 +3660,7 @@ const guide = (() => {
       fold(title('일꾼을 소개할게요', '농장마다 다른 일꾼이 와요'), () => h('div', 'gc', shows().map(z => h('div', 'gk', pic(CREW[z.i].face, 'gface'), h('b', '', CREW[z.i].n), h('em', '', `${z.name} 농장`), h('span', '', CREW[z.i].who))))),
       fold(title('일꾼과 놀기', '친밀도가 3이 되면 같이 놀 수 있어요'), () => [p('하루에 한 명이 같이 놀자고 불러요. 지도에서 별이 있는 곳으로 가서 머리 위에 “놀아요!”가 뜬 일꾼에게 말을 걸어 보세요.'), h('div', 'gc', shows().filter(z => EV[z.i]).map(z => h('div', 'gk', pic(CREW[z.i].face, 'gface'), h('b', '', EV[z.i].name), h('em', '', CREW[z.i].n), h('span', '', EV[z.i].about)))), list('이기거나 성공하면 하트 2개와 농장의 물건 3개를 받아요. 져도 하트 1개를 받아요', '놀지 않아도 잃는 것은 없어요. 노는 동안에도 농장 일은 그대로 돼요', '솜이 할머니가 떠 준 목도리는 캐릭터가 계속 두르고 다녀요')]),
       fold(title('친밀도', '부탁을 들어주면 일꾼과 친해져요'), () => [p('어려운 부탁일수록 하트를 많이 받아요. 하트가 모이면 친밀도가 오르고, 일꾼이 더 다정하게 긴 이야기를 들려줘요. 일꾼을 누르면 이야기를 나눌 수 있어요.'), table('부탁의 난이도', ['난이도', '부탁하는 물건', '하트'], [1, 2, 3].map(n => [HARD[n], `${n}가지`, `${HEART[n]}개`])), table('친밀도', ['친밀도', '사이', '필요한 하트'], BOND.map((b, i) => [`${i + 1}`, b, i ? `${LOVE[i] - LOVE[i - 1]}개 더` : '없음'])), list('친밀도가 3이 되면 일꾼이 일주일에 한 번 농장의 물건을 선물로 줘요', '친밀도는 저절로 내려가지 않아요. 부탁은 천천히 들어줘도 돼요', ...(topLv >= TOPLV ? ['집이 레벨 15이고 친밀도가 5가 되면, 복길 할아버지와 별하가 숨겨 온 비밀을 들려줘요. 이야기를 끝까지 들어 주세요'] : []))]),
-      h('div', 'gc', [['일꾼', '심고 거두기', '씨앗을 심거나 먹이를 주고, 거둔 것을 공장 앞에 쌓아 줘요. 가끔 물건을 부탁하기도 해요'], ['컨테이너 로봇', '제품 만들기', '거둔 것으로 제품을 만들고, 다 만든 제품을 공장 앞으로 꺼내 줘요. 공장과 일꾼이 먼저 있어야 해요'], ['트럭 로봇', '실어 나르기', '농장을 돌면서 물건을 판매처까지 실어다 줘요'], ...(topLv >= PIXLV ? [['트럭 요정', '환상종 나르기', '황금 복숭아와 유니콘 농장의 물건만 맡아서 하늘로 날아다녀요. 한 번에 100개까지 실어요. 집이 레벨 13이 되면 찾아와요']] : [])].map(([a, b, t], i) => h('div', 'gk', i ? bot(i + 1) : pic(CREW[0].face, 'gface'), h('b', '', a), h('em', '', b), h('span', '', t)))),
+      h('div', 'gc', [['일꾼', '심고 거두기', '씨앗을 심거나 먹이를 주고, 거둔 것을 공장 앞에 쌓아 줘요. 가끔 물건을 부탁하기도 해요'], ['컨테이너 로봇', '제품 만들기', '거둔 것으로 제품을 만들고, 다 만든 제품을 안고 나와 공장 앞 상자에 쌓아 줘요. 공장과 일꾼이 먼저 있어야 해요'], ['트럭 로봇', '실어 나르기', '농장을 돌면서 물건을 판매처까지 실어다 줘요'], ...(topLv >= PIXLV ? [['트럭 요정', '환상종 나르기', '황금 복숭아와 유니콘 농장의 물건만 맡아서 하늘로 날아다녀요. 한 번에 100개까지 실어요. 집이 레벨 13이 되면 찾아와요']] : [])].map(([a, b, t], i) => h('div', 'gk', i ? bot(i + 1) : pic(CREW[0].face, 'gface'), h('b', '', a), h('em', '', b), h('span', '', t)))),
       table('농장마다 다른 일꾼과 로봇 값', ['농장', ...BOTS], shows().map(z => [h('span', 'gn', icon(z.i * 4), z.name), ...[0, 1].map(l => W(robotCost(z, l)))])),
       table('트럭 로봇', ['트럭', '값'], TRUCKCOST.map((v, i) => [`${i + 1}대째`, W(v)])),
       list('젖소 농장 자리가 열리면 집 오른쪽에 트럭 차고도 나타나요. 트럭은 4대까지 살 수 있어요', `집 레벨이 오를 때마다 트럭에 물건을 10개씩 더 실을 수 있어요. 집이 레벨 5면 ${truckCap(5)}개를 실어요`, '가장 비싼 짐을 실을 수 있는 농장부터 찾아가고, 거둔 것과 제품을 하나씩 번갈아 골고루 실어요', '일꾼이 부탁한 물건은 필요한 만큼 농장에 남겨 둬요', '트럭 4대가 있어도 모든 물건을 다 나르지는 못해요. 쌓인 물건은 직접 나르거나, 청년으로 바꾸거나, 무지개 열매를 써서 빨리 옮겨 보세요', '트럭은 공장 밖에 쌓인 물건만 실어요. 제품까지 실으려면 그 농장에 컨테이너 로봇이 있어야 해요', '비가 오면 일꾼과 트럭도 느려져요', '일요일에는 트럭이 쉬어요')]],
@@ -3728,7 +3788,7 @@ const joy = { on: false, x: 0, z: 0, id: null, at: null, R: 66 };
   let last = performance.now();
   renderer.setAnimationLoop(now => { const raw = (now - last) / 1000, dt = clamp(raw, 0, .05); last = now; watchSpeed(raw); step(dt); if (playing && !paused && !demo) { dirty = true; if ((autoT += dt) > 30) { autoT = 0; autosave(); } } renderer.render(scene, camera); });
 }
-window.farm = { kept, onPile, capOfT, ev, EV, evAsk, evBody, evStop, openEv, evPress, evProp, TRACK, hits, crewNear, get bye() { return bye; }, startBye, endBye, camera, turned, canTurn, turnInto, setForm, perk, heroLv, skillOf, setHero, pixy, truckJob, loadVal, truckCap, CREW, LOVE, bond, fresh, openTalk, talkNext, fill,  jobOf, jobLive, adopt, giveTo, meetCrew, giveNear, crewHit, heed, jobHand, walkFor, trainHit, openTrain, openLift, handset, get errand() { return errand; }, inn, MX, MZ, RO, goIn, goOut, cam, camDrag, camReset, turnBy, uCut, FLAT, joy, ui, FOG, toss, stepLand, landDone, DOZE, wildGeo, get quality() { return quality; }, setQuality, size, watchSpeed, land, landNow, landSet, board, openBoard, newJob, stepBoard, REST, tut, TUT, tutStart, tutArrow, angel, tap, adv, rain, bow, tree, treeHit, openTree, byTree, bridge, FOOT, useFruit, funAct, pack, unpack, get trip() { return trip; }, endRide, LAND, STOPS, sky2, skyRide, boots, wearBoots, drake, colossus, setStatue, quest, QUEST, tomorrow, dress, buyMin, homeBag, homeWalk, homeHand, heroWait, putList, look, stepSales, upHouse: () => upHouse(), refreshHouse, questLeft, music, SONGS, makeBand, CHEATS, vip, callVip, rollVip, dogs, buff, newDay, perk, capOf, speedOf, live, lineMax, buyMax, farmCost, robotCost, homeCost, park, spa, enterFun, leaveFun, funAct, drive: () => fun, get fun() { return fun; }, get day() { return day; }, set day(v) { day = v; }, get clock() { return clock; }, get plan() { return plan; }, rollFoes, DOGCOST, TRUCKCOST, get ch() { return ch; }, oddsAt, guide, ONLINE, get slot() { return slot; }, wx, setWx, rollWx, wxAct, TRK, strike, torPos, drawTexts, get hold() { return hold; }, get room() { return room; }, goIn, goOut, enterHome, goFloor, leaveHome, get home() { return home; }, mansion, HOMES, setQuality, get quality() { return quality; }, step, key, ZONES, CH, ITEMS, FOES, SHOPS, foes, house, renderer, camera, begin, pack, unpack, open, close, moveTo, findPath, spawnFoe, install, inv, stock, saveFile, loadFile, buyPad: i => buy(PADS[i]), PADS, zoomTo: v => { zoomTo = v; }, get me() { return me; }, get bag() { return bag; }, set clock(v) { clock = v; }, set plan(v) { plan = v; }, set money(v) { money = v; }, get money() { return money; }, get tip() { return $('tip').textContent; }, tipNow: tip, get trail() { return trail; }, draw: () => renderer.render(scene, camera), stop: () => renderer.setAnimationLoop(null) };
+window.farm = { held, outer, stepBot, heroes, kept, onPile, capOfT, ev, EV, evAsk, evBody, evStop, openEv, evPress, evProp, TRACK, hits, crewNear, get bye() { return bye; }, startBye, endBye, camera, turned, canTurn, turnInto, setForm, perk, heroLv, skillOf, setHero, pixy, truckJob, loadVal, truckCap, CREW, LOVE, bond, fresh, openTalk, talkNext, fill,  jobOf, jobLive, adopt, giveTo, meetCrew, giveNear, crewHit, heed, jobHand, walkFor, trainHit, openTrain, openLift, handset, get errand() { return errand; }, inn, MX, MZ, RO, goIn, goOut, cam, camDrag, camReset, turnBy, uCut, FLAT, joy, ui, FOG, toss, stepLand, landDone, DOZE, wildGeo, get quality() { return quality; }, setQuality, size, watchSpeed, land, landNow, landSet, board, openBoard, newJob, stepBoard, REST, tut, TUT, tutStart, tutArrow, angel, tap, adv, rain, bow, tree, treeHit, openTree, byTree, bridge, FOOT, useFruit, funAct, pack, unpack, get trip() { return trip; }, endRide, LAND, STOPS, sky2, skyRide, boots, wearBoots, drake, colossus, setStatue, quest, QUEST, tomorrow, dress, buyMin, homeBag, homeWalk, homeHand, heroWait, putList, look, stepSales, upHouse: () => upHouse(), refreshHouse, questLeft, music, SONGS, makeBand, CHEATS, vip, callVip, rollVip, dogs, buff, newDay, perk, capOf, speedOf, live, lineMax, buyMax, farmCost, robotCost, homeCost, park, spa, enterFun, leaveFun, funAct, drive: () => fun, get fun() { return fun; }, get day() { return day; }, set day(v) { day = v; }, get clock() { return clock; }, get plan() { return plan; }, rollFoes, DOGCOST, TRUCKCOST, get ch() { return ch; }, oddsAt, guide, ONLINE, get slot() { return slot; }, wx, setWx, rollWx, wxAct, TRK, strike, torPos, drawTexts, get hold() { return hold; }, get room() { return room; }, goIn, goOut, enterHome, goFloor, leaveHome, get home() { return home; }, mansion, HOMES, setQuality, get quality() { return quality; }, step, key, ZONES, CH, ITEMS, FOES, SHOPS, foes, house, renderer, camera, begin, pack, unpack, open, close, moveTo, findPath, spawnFoe, install, inv, stock, saveFile, loadFile, buyPad: i => buy(PADS[i]), PADS, zoomTo: v => { zoomTo = v; }, get me() { return me; }, get bag() { return bag; }, set clock(v) { clock = v; }, set plan(v) { plan = v; }, set money(v) { money = v; }, get money() { return money; }, get tip() { return $('tip').textContent; }, tipNow: tip, get trail() { return trail; }, draw: () => renderer.render(scene, camera), stop: () => renderer.setAnimationLoop(null) };
 
 </script>
 </body>
